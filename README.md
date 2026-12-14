@@ -1,8 +1,12 @@
 # Israel Araújo · Portfolio 4
 
-A static portfolio built with TypeScript, Vite and Canvas. The illustration is an interpretation of the lakes in Ouro Fino, Minas Gerais. Fonts are bundled locally.
+An interactive portfolio built with TypeScript, Vite and Canvas. The illustration is an interpretation of the lakes in Ouro Fino, Minas Gerais. Fonts are bundled locally.
 
 Use Node 24 and run `npm ci`, then `npm run dev`. Run `npm run build` for a type-checked static build in `dist/`. To test that build on desktop and mobile, run `npx playwright install chromium --only-shell` once and then `npm test`.
+
+Open `/?view=desktop` for a windowed workspace or `/?view=iphone` for an app grid. Both share the same lake, project views and in-progress challenge. Solve the four challenges to earn a downloadable postcard. Completed stamps persist locally in the browser.
+
+The guided tour and challenges work offline. Use `PINGO_OFFLINE=1 npm run dev` to disable AI locally. For AI answers, provide `OPENROUTER_API_KEY` to the server only. Serve the production build with `npm start` to enable the same-origin Pingo API.
 
 The page content lives in `index.html`. Project buttons select case studies in `src/studies.ts`. Keep benchmark scope and environment alongside each result when updating the copy.
 

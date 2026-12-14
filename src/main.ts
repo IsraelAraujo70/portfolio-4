@@ -1,9 +1,11 @@
-import {mountPilot} from "./pilot"
-import {mountGuide} from "./guide"
-import {mountTour} from './tour'
-import {mountSound} from './sound'
-import type {StudyId} from './studies'
-import { mountStudies,isStudyId } from "./studies";
+import { mountChallenge, mountPassport } from "./challenges";
+import { mountWorkspace } from "./workspace";
+import { mountPilot } from "./pilot";
+import { mountGuide } from "./guide";
+import { mountTour } from "./tour";
+import { mountSound } from "./sound";
+import type { StudyId } from "./studies";
+import { mountStudies, isStudyId } from "./studies";
 import { mountLake } from "./lake";
 
 const clock = document.querySelector("time")!;
@@ -25,115 +27,179 @@ const buttons =
 for (const button of buttons) {
   button.setAttribute("aria-haspopup", "dialog");
   button.onclick = () => {
-    pilot.dismiss()
-    if(isStudyId(button.dataset.study))openStudy(button.dataset.study);
+    pilot.dismiss();
+    if (isStudyId(button.dataset.study)) openStudy(button.dataset.study);
   };
 }
-let studyController:AbortController|undefined;
+let studyController: AbortController | undefined;
 function showStudy() {
-  studyController?.abort()
+  studyController?.abort();
   const button = Array.from(buttons).find(
     (item) => item.dataset.study === location.hash.slice(1),
   );
   if (!button || !isStudyId(button.dataset.study)) {
     dialog.close();
+    workspace.page(location.hash.slice(1));
     return;
   }
-  studyController=new AbortController();
-  dialog.dataset.study=button.dataset.study;
-  button.classList.add("visited")
-  dialog.querySelector(".share")!.textContent='Copy link' 
-  mountStudies(article,button.dataset.study,studyController.signal);
+  studyController = new AbortController();
+  dialog.dataset.study = button.dataset.study;
+  dialog.querySelector(".share")!.textContent = "Copy link";
+  const id = button.dataset.study;
+  mountStudies(article, id, studyController.signal);
+  mountChallenge(article, id, studyController.signal, (next) => {
+    if (next === "work") {
+      pilot.dismiss();
+      tour.end();
+      jump("work");
+    } else if (tour.active) {
+      const destination = Array.from(buttons).findIndex(
+        (b) => b.dataset.study === next,
+      );
+      tour.travel(destination - tour.index);
+    } else {
+      pilot.dismiss();
+      openStudy(next);
+    }
+  });
   dialog.setAttribute(
     "aria-label",
     button.querySelector("strong")!.textContent!,
   );
-  if (!dialog.open) dialog.showModal();
+  workspace.showProject();
   article.scrollTop = 0;
-  pilot.dock()
-  pilot.greet()
+  pilot.dock();
+  pilot.greet();
 }
 window.addEventListener("hashchange", () => {
-  pilot.dismiss()
-  tour.end()
-  showStudy()
+  pilot.dismiss();
+  tour.end();
+  showStudy();
 });
 dialog.onclose = () => {
-  if (!dialog.open) studyController?.abort()
+  if (!dialog.open) studyController?.abort();
   if (!dialog.open && dialog.dataset.study === location.hash.slice(1)) {
-    const from=history.state?.origin??'#work'
-    history.replaceState(null, "", from);
-    if (document.activeElement === document.body && from==='#work')
+    const from = history.state?.origin ?? "#work";
+    history.replaceState(
+      null,
+      "",
+      location.pathname + location.search + (from.startsWith("#") ? from : ""),
+    );
+    if (document.activeElement === document.body && from === "#work")
       document.querySelector("#work")!.scrollIntoView();
   }
 };
-for (const dialog of document.querySelectorAll("dialog"))dialog.onclick = (e) => {
-  if (e.target !== dialog) return;
-  const rect = dialog.getBoundingClientRect();
-  if (
-    e.clientX < rect.left ||
-    e.clientX > rect.right ||
-    e.clientY < rect.top ||
-    e.clientY > rect.bottom
-  )
-    dialog.close();
+for (const dialog of document.querySelectorAll("dialog"))
+  dialog.onclick = (e) => {
+    if (e.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (
+      e.clientX < rect.left ||
+      e.clientX > rect.right ||
+      e.clientY < rect.top ||
+      e.clientY > rect.bottom
+    )
+      dialog.close();
+  };
+
+const header = document.querySelector("header")!;
+const lake = mountLake(header, () => {
+  header.classList.add("sailed");
+  pilot.dismiss();
+  tour.end();
+});
+function openStudy(id: StudyId) {
+  const origin = dialog.open
+    ? (history.state?.origin ?? "#work")
+    : location.hash || location.pathname + location.search;
+  if (dialog.open) history.replaceState({ origin }, "", "#" + id);
+  else history.pushState({ origin }, "", "#" + id);
+  showStudy();
+}
+const tour = mountTour(
+  header,
+  lake,
+  (target, caption) => pilot.inspect(target, caption),
+  () => pilot.interrupt(),
+);
+const sound = mountSound(header.querySelector<HTMLButtonElement>(".sound")!);
+function jump(id: string) {
+  const section = document.getElementById(id);
+  if (!section) return;
+  if (dialog.open) dialog.close();
+  if (workspace.page(id)) return;
+  if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+  section.scrollIntoView({ block: "start" });
+}
+header.querySelector<HTMLButtonElement>(".studio")!.onclick = () => {
+  pilot.dismiss();
+  tour.end();
+  jump("about");
 };
+const pilot = mountPilot({ tour, lake, jump, openStudy });
+const commands = mountGuide({
+  tour: pilot.start,
+  lake,
+  openStudy,
+  sound,
+  pilot,
+  jump,
+});
+const workspace = mountWorkspace({
+  openStudy,
+  tour: pilot.start,
+  chat: () => {
+    if (!pilot.chat()) commands();
+  },
+  leaveTour: () => {
+    pilot.dismiss();
+    tour.end();
+  },
+});
+header.querySelector<HTMLButtonElement>(".boat")!.onclick = () =>
+  tour.active ? tour.openStop() : commands();
+if (matchMedia("(pointer:coarse)").matches) {
+  header.querySelector(".scribble span")!.textContent = "Tap me!";
+  header
+    .querySelector(".boat")!
+    .setAttribute("aria-label", "Tap me! Meet Pingo, the lake guide");
+}
+mountPassport();
+showStudy();
 
-const header=document.querySelector('header')!
-const lake=mountLake(header,()=>{
-  header.classList.add('sailed')
-  pilot.dismiss()
-  tour.end()
-})
-function openStudy(id:StudyId){
-  const origin=dialog.open?history.state?.origin??'#work':location.hash||location.pathname+location.search
-  if(dialog.open)history.replaceState({origin},'','#'+id)
-  else history.pushState({origin},'','#'+id)
-  showStudy()
-}
-const tour=mountTour(header,lake,(target,caption)=>pilot.inspect(target,caption),()=>pilot.interrupt())
-const sound=mountSound(header.querySelector<HTMLButtonElement>('.sound')!)
-function jump(id:string){
-  const section=document.getElementById(id)
-  if(!section)return
-  if(dialog.open)dialog.close()
-  if(location.hash!=='#'+id)history.pushState(null,'','#'+id)
-  section.scrollIntoView({block:'start'})
-}
-header.querySelector<HTMLButtonElement>('.studio')!.onclick=()=>{
-  pilot.dismiss()
-  tour.end()
-  jump('about')
-}
-const pilot=mountPilot({tour,lake,jump,openStudy})
-const commands=mountGuide({tour:pilot.start,lake,openStudy,sound,pilot,jump})
-header.querySelector<HTMLButtonElement>('.boat')!.onclick=()=>tour.active?tour.openStop():commands()
-if(matchMedia('(pointer:coarse)').matches){
-  header.querySelector('.scribble span')!.textContent='Tap me!'
-  header.querySelector('.boat')!.setAttribute('aria-label','Tap me! Meet Pingo, the lake guide')
-}
-showStudy()
-
-function copyAction(button:HTMLButtonElement,output:HTMLElement,value:()=>string){
-  let timer:number
-  const original=output.textContent
-  button.onclick=async()=>{
-    try{
-      await navigator.clipboard.writeText(value())
-      output.textContent='Copied!'
-    }catch{
-      output.textContent='Select to copy'
-      if(button===output) output.textContent=location.href
-      const range=document.createRange()
-      range.selectNodeContents(button===output?output:document.querySelector('.email')!)
-      const selection=window.getSelection()
-      selection?.removeAllRanges()
-      selection?.addRange(range)
+function copyAction(
+  button: HTMLButtonElement,
+  output: HTMLElement,
+  value: () => string,
+) {
+  let timer: number;
+  const original = output.textContent;
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(value());
+      output.textContent = "Copied!";
+    } catch {
+      output.textContent = "Select to copy";
+      if (button === output) output.textContent = location.href;
+      const range = document.createRange();
+      range.selectNodeContents(
+        button === output ? output : document.querySelector(".email")!,
+      );
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
     }
-    clearTimeout(timer)
-    timer=window.setTimeout(()=>output.textContent=original,2400)
-  }
+    clearTimeout(timer);
+    timer = window.setTimeout(() => (output.textContent = original), 2400);
+  };
 }
-const share=dialog.querySelector<HTMLButtonElement>('.share')!
-copyAction(share,share,()=>location.href)
-copyAction(document.querySelector('.copy')!,document.querySelector('.copy-state')!,()=>document.querySelector<HTMLAnchorElement>('.email')!.href.replace('mailto:',''))
+const share = dialog.querySelector<HTMLButtonElement>(".share")!;
+copyAction(share, share, () => location.href);
+copyAction(
+  document.querySelector(".copy")!,
+  document.querySelector(".copy-state")!,
+  () =>
+    document
+      .querySelector<HTMLAnchorElement>(".email")!
+      .href.replace("mailto:", ""),
+);

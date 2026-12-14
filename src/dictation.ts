@@ -751,7 +751,7 @@ function matchCatalog(
   return { kind: "custom", title: titleCase(query) };
 }
 
-function parseUtterance(input: string): ParsePlan {
+export function parseUtterance(input: string): ParsePlan {
   const clauses = splitClauses(input);
   const actions: FillAction[] = [];
   const latest: Partial<Record<FieldKey, string>> = {};
@@ -1116,7 +1116,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
   const foot = document.createElement("p");
   foot.className = "dc__foot";
   foot.textContent =
-    "Local browser illustration — not the macOS Hail app. Runs offline with no requests.";
+    "This demo parses text locally. The optional mic uses your browser’s speech service.";
 
   section.append(head, bar, sheet, statusBox, controls, foot);
   root.replaceChildren(section);

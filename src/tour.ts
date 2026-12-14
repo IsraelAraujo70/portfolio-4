@@ -3,10 +3,10 @@ import type {mountLake} from './lake'
 import './tour.css'
 
 const stops = [
-  {name:'Anabasis',title:'One payment.',end:'Two refunds?',story:'Two workers check the same order. Both think it’s unpaid. Let’s see which sequences turn a $100 refund into $200.',action:'Find the bug',x:.16,y:.48},
-  {name:'Hail',title:'Both hands',end:'on the book.',story:'Imagine holding a rare comic while entering it into inventory. Israel built a browser that fills in the form as you speak.',action:'Follow a voice command',x:.375,y:.34},
-  {name:'Computer Use',title:'Two windows.',end:'One keyboard.',story:'How do you keep typing while an agent uses another app? Israel built a way to send input to a Mac window in the background.',action:'Inspect the benchmark',x:.59,y:.56},
-  {name:'InsiderXL',title:'A bid in',end:'under a second.',story:'Text bids took 21.6 seconds to get a reply. Separating the queues brought the median down to 0.69 seconds in a staging load test.',action:'Compare the runs',x:.83,y:.43},
+  {name:'Anabasis',title:'One payment.',end:'Two refunds?',story:'You control two workers and a $100 refund. Make them pay twice, then patch the bug. Solve each challenge to collect a stamp.',action:'Find the bug',x:.16,y:.48},
+  {name:'Hail',title:'Both hands',end:'on the book.',story:'Two comic books, two messy voice transcripts. Can you fix the inventory without mixing up issue numbers and quantities?',action:'Follow a voice command',x:.375,y:.34},
+  {name:'Computer Use',title:'Two windows.',end:'One keyboard.',story:'Keep typing while an agent works in a second window. Your job is to get the right input to the right place.',action:'Take control',x:.59,y:.56},
+  {name:'InsiderXL',title:'A bid in',end:'under a second.',story:'A crowd of bidders is slowing the auction down. Build a route that lets your bid get through.',action:'Place a bid',x:.83,y:.43},
 ] as const
 
 export function mountTour(header:HTMLElement,lake:ReturnType<typeof mountLake>,openStep:(target:Destination, caption:string)=>void,onEnd:()=>void) {

@@ -614,7 +614,7 @@
 
 /* Responsive Breakpoints */
 
-@media (max-width: 620px) {
+@container study (max-width: 620px) {
   .study__flow,
   .study__stats {
     grid-template-columns: minmax(0, 1fr);
@@ -631,7 +631,7 @@
   }
 }
 
-@media (max-width: 420px) {
+@container study (max-width: 420px) {
   .study__panel {
     padding: 0.85rem;
   }
@@ -670,3 +670,4 @@
     transition: none;
   }
 }
+#study-root{container:study / inline-size}

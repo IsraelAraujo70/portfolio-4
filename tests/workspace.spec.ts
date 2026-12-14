@@ -1,0 +1,70 @@
+import { test, expect } from "@playwright/test";
+
+test("switching between the lake, desktop and iPhone keeps the in-progress mission", async ({
+  page,
+}) => {
+  await page.goto("/#anabasis");
+  const worker = page.locator("[data-worker=A]");
+  await worker.click();
+  await page.locator("#project [data-view=desktop]").click();
+  await expect(worker).toContainText("Pay $100");
+  await page.locator("#top [data-view=iphone]").click();
+  await expect(worker).toContainText("Pay $100");
+  await worker.click();
+  await page.locator("#top [data-view=lake]").click();
+  await expect(page.locator(".payout strong")).toHaveText("$100");
+  await expect(page.locator("#project")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#project")).toBeHidden();
+});
+
+test("desktop windows move, minimize, restore and maximize", async ({
+  page,
+}) => {
+  await page.goto("/?view=desktop");
+  await page.locator("[data-app=about]").click();
+  const win = page.getByRole("dialog", { name: "About" });
+  const grip = win.locator(".window-head");
+  const rect = await grip.boundingBox();
+  if (!rect) throw Error("No title bar");
+  await page.mouse.move(rect.x + 120, rect.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + 120, rect.y + 62, { steps: 4 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await grip.boundingBox())?.y)
+    .toBeGreaterThan(rect.y + 20);
+  await win.getByLabel("Minimize window").click();
+  await expect(win).toBeHidden();
+  await page.locator("[data-app=about]").click();
+  await win.getByLabel("Maximize window").click();
+  await expect(win.getByLabel("Restore window")).toBeVisible();
+  await win.getByLabel("Close window").click();
+  await expect(win).toBeHidden();
+  await page.locator("[data-app=work]").click();
+  await page.locator(".projects [data-study=agents]").click();
+  await expect(page.locator("#project")).toBeVisible();
+  await page.locator("#project .lights button").first().click();
+  await expect(page.getByRole("dialog", { name: "Projects" })).toBeVisible();
+});
+
+test("iPhone apps open at their title and close back to the home screen", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#top [data-view=iphone]").click();
+  for (const id of ["anabasis", "hail", "agents", "auction"]) {
+    await page.locator("[data-app=" + id + "]").click();
+    await expect(page.locator(".study__title")).toBeInViewport({ ratio: 1 });
+    const article = page.locator("#study-root");
+    expect(
+      await article.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    await page.getByRole("button", { name: "Close project" }).click();
+    await expect(page.locator(".desk-projects")).toBeVisible();
+  }
+  await page.locator("[data-app=contact]").click();
+  await expect(page.locator("a.email")).toBeVisible();
+  await page.getByRole("button", { name: "Home", exact: true }).click();
+  await expect(page.locator(".desk-projects")).toBeVisible();
+});

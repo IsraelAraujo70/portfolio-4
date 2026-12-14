@@ -47,21 +47,25 @@ const copy = portuguese
         lake: ["Quem é o Israel?", "Por onde eu começo?", "Como falo com ele?"],
         anabasis: [
           "Explica de um jeito simples",
+          "Me dá uma pista",
           "Mostra a correção",
           "Quanto tempo leva a verificação?",
         ],
         hail: [
           "Explica de um jeito simples",
+          "Me dá uma pista",
           "Por que criar um navegador pra isso?",
           "Roda na minha máquina?",
         ],
         agents: [
           "Explica de um jeito simples",
+          "Me dá uma pista",
           "Como isso foi medido?",
           "E sem a acessibilidade?",
         ],
         auction: [
           "Explica de um jeito simples",
+          "Me dá uma pista",
           "Quanto de computação economizou?",
           "O que o assistente de IA faz?",
         ],
@@ -83,21 +87,25 @@ const copy = portuguese
         ],
         anabasis: [
           "Explain it simply",
+          "Give me a hint",
           "Show me the fix",
           "How long does the check take?",
         ],
         hail: [
           "Explain it simply",
+          "Give me a hint",
           "Why build a browser for this?",
           "Does it run on my machine?",
         ],
         agents: [
           "Explain it simply",
+          "Give me a hint",
           "How was this measured?",
           "What happens without accessibility?",
         ],
         auction: [
           "Explain it simply",
+          "Give me a hint",
           "How much compute did it save?",
           "What does the AI assistant do?",
         ],
@@ -134,6 +142,8 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
   const nav = bar.querySelector<HTMLElement>(".pilot-actions")!;
   const wide = matchMedia("(min-width:1050px)");
   const used = new Set<string>();
+  const questionKey = (text: string) =>
+    (panel.open ? panel.dataset.study : "lake") + ":" + text;
   field.placeholder = copy.placeholder;
   const recent: Question["recent"] = [];
   let request: AbortController | undefined;
@@ -158,17 +168,12 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     bar.classList.remove("above-controls");
   }
 
-  function point(element: HTMLElement | null, view: StudyView = "detail") {
+  function point(element: HTMLElement | null) {
     unmark();
     if (!element) return;
     marker = element;
     element.classList.add("pingo-focus");
     if (panel.open) {
-      // A tour step highlights its demo without pulling the heading out of view.
-      if (view === "title") {
-        article.scrollTop = 0;
-        return;
-      }
       align();
       detailObserver.observe(article);
     } else if (element.matches(".caption label"))
@@ -193,15 +198,18 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     if (id) {
       if (!panel.open || panel.dataset.study !== id) openStudy(id);
       dock();
+      if (view === "title") {
+        unmark();
+        article.scrollTop = 0;
+        return;
+      }
       if (target === "refund" || target === "fix") {
         panel
           .querySelector<HTMLButtonElement>(
             target === "refund" ? "[data-mode=race]" : "[data-mode=atomic]",
           )
           ?.click();
-        if (target === "refund")
-          panel.querySelector<HTMLButtonElement>("[data-act=run]")?.click();
-        point(panel.querySelector(".rf__readout"), view);
+        point(panel.querySelector(".rf__readout"));
         return;
       }
       const control = panel.querySelector<HTMLButtonElement>(
@@ -209,9 +217,8 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
       );
       control?.click();
       if (target === "hail") {
-        panel.querySelector<HTMLButtonElement>("[data-dictate]")?.click();
-        point(panel.querySelector(".dc__sheet"), view);
-      } else point(control, view);
+        point(panel.querySelector(".comic-game"));
+      } else point(control);
       return;
     }
     panel.close();
@@ -246,7 +253,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     const questions =
       enabled && !request && !shortcuts.length
         ? copy.starters[isStudyId(study) ? study : "lake"]
-            .filter((question) => !used.has(question))
+            .filter((question) => !used.has(questionKey(question)))
             .map((label) => ({ label, run: () => void ask(label) }))
         : [];
     const options = [...shortcuts, ...questions].slice(0, 3);
@@ -382,7 +389,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     const run = new AbortController();
     request = run;
     if (mode === "ask") {
-      used.add(text);
+      used.add(questionKey(text));
       asked.textContent = text;
       asked.hidden = false;
       message(portuguese ? "Já te mostro…" : "Let me show you…");
@@ -411,7 +418,11 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
           result.reply,
         );
       renderCards(cards, result.cards, follow, pt);
-      if (result.steps.length) show(0, "detail");
+      if (
+        result.steps.length &&
+        !/^(give me a hint|me dá uma pista)$/i.test(text)
+      )
+        show(0, "detail");
       else message(result.reply);
     } catch (error) {
       if (request !== run) return;
@@ -443,7 +454,14 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
 
   // On a wide screen the guide waits beside each project, unless dismissed.
   function greet() {
-    if (!enabled || muted || !bar.hidden || !panel.open || !wide.matches)
+    if (
+      !enabled ||
+      muted ||
+      !bar.hidden ||
+      !panel.open ||
+      !wide.matches ||
+      document.body.dataset.mode === "iphone"
+    )
       return;
     message(copy.greeting(panel.getAttribute("aria-label")!));
   }
@@ -460,6 +478,15 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
         "tour",
       );
   }
+  article.addEventListener("focusin", (event) => {
+    if (
+      !bar.hidden &&
+      event.target instanceof Element &&
+      event.target.closest(".activity") &&
+      (!wide.matches || document.body.dataset.mode === "iphone")
+    )
+      collapse(true);
+  });
   intro.onclick = start;
   prev.onclick = () => (index > 0 ? show(index - 1, "title") : travel(-1));
   next.onclick = () => {
@@ -515,6 +542,19 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     inspect,
     compose,
     greet,
+    chat: () => {
+      if (!enabled) return false;
+      if (panel.open) return compose();
+      if (bar.hidden)
+        message(
+          portuguese
+            ? "Sou o Pingo! Quer conhecer o Israel ou resolver um desafio?"
+            : "I’m Pingo. Want to meet Israel or try a challenge?",
+        );
+      collapse(false);
+      field.focus();
+      return true;
+    },
     leaveTour: tour.end,
   };
 }

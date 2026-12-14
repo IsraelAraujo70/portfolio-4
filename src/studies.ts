@@ -742,7 +742,7 @@ function renderAuction(root: HTMLElement, signal: AbortSignal): void {
     buildHeader({
       eyebrow: "Case Study 04 · Serverless Auctions",
       title: "InsiderXL Auction Engine",
-      lead: "Bidders place bids by text. In a staging test, the median reply took 21.6 seconds. I separated bid processing from message delivery and brought it down to 0.69 seconds.",
+      lead: "In staging, bidders waited a median of 21.6 seconds for a text reply. Can you beat two seconds and keep every bid in order?",
       scopeTag:
         "Private client repository · Sole engineer (Metropolis Comics / ComicConnect)",
     }),

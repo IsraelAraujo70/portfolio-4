@@ -241,3 +241,124 @@ export function mountRefund(host: HTMLElement): void {
 
   render();
 }
+
+// The player decides which worker advances. This uses the same transitions
+// as the exhaustive explorer below it, one operation at a time.
+export function mountRefundChallenge(host: HTMLElement) {
+  host.classList.add("exercise", "race-game");
+  host.innerHTML = `
+    <div class="exercise-line"><b class="phase"></b><button class="reset-game">Start over</button></div>
+    <p class="goal"></p>
+    <div class="payout"><div><small>Paid out</small><strong>$0</strong></div><div class="receipt"></div></div>
+    <div class="workers"><button data-worker="A"><b>Worker A</b><span></span></button><button data-worker="B"><b>Worker B</b><span></span></button></div>
+    <div class="patches" hidden><button>Wait before paying</button><button>Reserve before paying</button><button>Mark after paying</button></div>
+    <p class="outcome" role="status"></p>
+    <div class="exercise-line"><button class="rewind">↶ Undo move</button><button class="hint">Pingo’s hint</button></div>`;
+  const find = (s: string) => host.querySelector<HTMLElement>(s)!;
+  const workers = host.querySelectorAll<HTMLButtonElement>("[data-worker]");
+  const undo = host.querySelector<HTMLButtonElement>(".rewind")!;
+  const moves: Step[] = [];
+  let mode: Mode = "race";
+  const current = () => moves.at(-1)?.state ?? INIT;
+  const labels: Record<Op, string> = {
+    "read-ok": "Check order",
+    "read-stop": "Check order",
+    credit: "Pay $100",
+    mark: "Mark refunded",
+    "claim-ok": "Claim order",
+    "claim-stop": "Claim order",
+  };
+  function render(note: string) {
+    const state = current();
+    const broken = state.paid > 100;
+    const patch = mode === "atomic";
+    find(".phase").textContent = patch
+      ? "03 / 03 · Test the fix"
+      : broken
+        ? "02 / 03 · Patch the bug"
+        : "01 / 03 · Break the rule";
+    find(".goal").textContent = patch
+      ? "Give both workers a turn. Can you keep the payout at $100?"
+      : broken
+        ? "Both workers paid. Which change would stop that from happening?"
+        : "Get two $100 refunds on a single order. Choose who takes each next action.";
+    find(".payout strong").textContent = "$" + state.paid;
+    find(".receipt").replaceChildren(
+      ...moves.map((step) => {
+        const chip = document.createElement("span");
+        chip.textContent = step.worker + " · " + OP[step.op].label;
+        return chip;
+      }),
+    );
+    if (!moves.length) find(".receipt").textContent = "One order · $100";
+    find(".workers").hidden = broken;
+    find(".patches").hidden = !broken;
+    for (const button of workers) {
+      const move = stepWorker(
+        mode,
+        state,
+        button.dataset.worker === "A" ? "A" : "B",
+      );
+      button.disabled = !move;
+      button.querySelector("span")!.textContent = move
+        ? labels[move.op]
+        : "Finished";
+    }
+    const finished = Array.from(workers).every((b) => b.disabled);
+    const won = finished && patch && state.paid === 100;
+    host.dataset.result = won ? "won" : broken ? "broken" : "playing";
+    undo.disabled = !moves.length;
+    find(".outcome").textContent = won
+      ? "One payment. The claim blocks the other worker. All four possible orders are safe."
+      : finished && !broken
+        ? "Only one refund. You marked the order before the second check. Undo a few moves and try a different order."
+        : note;
+    if (won) host.dispatchEvent(new Event("solved", { bubbles: true }));
+  }
+  for (const button of workers) {
+    button.onclick = () => {
+      const worker = button.dataset.worker === "A" ? "A" : "B";
+      const move = stepWorker(mode, current(), worker);
+      if (!move) return;
+      const step: Step = { worker, op: move.op, state: move.next };
+      moves.push(step);
+      render(narrate(step, mode, true));
+    };
+  }
+  host
+    .querySelectorAll<HTMLButtonElement>(".patches button")
+    .forEach((button, i) => {
+      button.onclick = () => {
+        if (i !== 1) {
+          find(".outcome").textContent =
+            i === 0
+              ? "A delay changes the timing. Both workers can still pass the check."
+              : "That’s the original bug. After the payment, the other worker may already have checked.";
+          return;
+        }
+        mode = "atomic";
+        moves.length = 0;
+        render(
+          "Now a worker must reserve the refund in one step before it can pay.",
+        );
+        workers[0].focus({ preventScroll: true });
+      };
+    });
+  undo.onclick = () => {
+    moves.pop();
+    render("Move undone. Choose who goes next.");
+  };
+  find(".reset-game").onclick = () => {
+    moves.length = 0;
+    mode = "race";
+    render("Both workers are ready.");
+  };
+  find(".hint").onclick = () =>
+    (find(".outcome").textContent =
+      mode === "atomic"
+        ? "Try claiming the same order with each worker."
+        : current().paid > 100
+          ? "What could you lock before money moves?"
+          : "Both workers need to see an unmarked order. A check alone does not mark it.");
+  render("Both workers are ready.");
+}

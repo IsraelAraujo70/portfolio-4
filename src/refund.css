@@ -167,7 +167,7 @@
 .rf__btn--mint { background: var(--rf-mint); border-color: var(--rf-mint); color: #0b1412; font-weight: 600; }
 .rf__btn--mint[hidden] { display: none; }
 .rf :focus-visible { outline: 2px solid var(--rf-tang); outline-offset: 2px; }
-@media (max-width: 480px) {
+@container study (max-width: 480px) {
   .rf__verdict { text-align: left; margin-left: 0; }
   .rf__tabs { width: 100%; }
   .rf__tab { flex: 1 1 0; padding: 0.36rem 0.35rem; font-size: 0.68rem; }
