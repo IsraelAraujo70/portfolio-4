@@ -1,6 +1,8 @@
+import {mountDictation} from "./dictation";
+import {mountRefund} from "./refund";
 import "./studies.css";
 
-type StudyId = "anabasis" | "hail" | "auction" | "agents";
+export type StudyId = "anabasis" | "hail" | "auction" | "agents";
 
 interface StudyLink {
   readonly label: string;
@@ -19,9 +21,9 @@ interface NoteItem {
   readonly body: string;
 }
 
-const cleanups = new WeakMap<HTMLElement, () => void>();
 
-function isStudyId(value: string | undefined): value is StudyId {
+
+export function isStudyId(value: string | undefined): value is StudyId {
   return (
     value === "anabasis" ||
     value === "hail" ||
@@ -224,207 +226,7 @@ function buildBarList(entries: readonly BarEntry[]): HTMLElement {
   return wrap;
 }
 
-/* ==========================================================================
-   1. ANABASIS — Interactive Didactic Concurrency Counterexample Simulator
-   ========================================================================== */
-
-type SimMode = "buggy" | "fixed";
-
-interface SimEvent {
-  readonly worker: "A" | "B";
-  readonly text: string;
-  readonly danger?: boolean;
-}
-
-interface SimStep {
-  readonly label: string;
-  readonly activeWorker: "A" | "B" | "none";
-  readonly activeLines: readonly number[];
-  readonly narration: string;
-  readonly refunded: boolean;
-  readonly payouts: number;
-  readonly ledger: string;
-  readonly invariant: "HOLDING" | "VIOLATED";
-  readonly event?: SimEvent;
-  readonly traceSummary?: string;
-  readonly verifiedSummary?: string;
-}
-
-interface CodeLine {
-  readonly num: number;
-  readonly text: string;
-}
-
-const ANABASIS_CODE: Record<SimMode, readonly CodeLine[]> = {
-  buggy: [
-    { num: 38, text: "const tx = await db.tx.findUnique({ where: { id } });" },
-    { num: 39, text: "if (tx.refunded) return conflict();" },
-    { num: 40, text: "await ledger.credit(tx.userId, tx.amount);" },
-    {
-      num: 41,
-      text: "await db.tx.update({ where: { id }, data: { refunded: true } });",
-    },
-  ],
-  fixed: [
-    { num: 38, text: "const { count } = await db.tx.updateMany({" },
-    {
-      num: 39,
-      text: "  where: { id, refunded: false }, data: { refunded: true }",
-    },
-    { num: 40, text: "});" },
-    { num: 41, text: "if (count === 0) return conflict();" },
-    { num: 42, text: "await ledger.credit(tx.userId, tx.amount);" },
-  ],
-};
-
-const ANABASIS_STEPS: Record<SimMode, readonly SimStep[]> = {
-  buggy: [
-    {
-      label: "Step 0 · Initial state",
-      activeWorker: "none",
-      activeLines: [],
-      narration:
-        "Two concurrent refund requests (Worker A & Worker B) arrive for the same payment tx_91 ($100). No payouts have been issued yet.",
-      refunded: false,
-      payouts: 0,
-      ledger: "$0",
-      invariant: "HOLDING",
-    },
-    {
-      label: "Step 1 · Worker A checks guard",
-      activeWorker: "A",
-      activeLines: [38, 39],
-      narration:
-        "Worker A reads tx.refunded === false at line 38 and passes the guard at line 39 before yielding on the next await.",
-      refunded: false,
-      payouts: 0,
-      ledger: "$0",
-      invariant: "HOLDING",
-      event: { worker: "A", text: "L38-39: read refunded=false -> pass" },
-    },
-    {
-      label: "Step 2 · Interleaving: Worker B checks same guard",
-      activeWorker: "B",
-      activeLines: [38, 39],
-      narration:
-        "Before Worker A updates the row, Worker B runs line 38, also sees tx.refunded === false, and passes line 39.",
-      refunded: false,
-      payouts: 0,
-      ledger: "$0",
-      invariant: "HOLDING",
-      event: {
-        worker: "B",
-        text: "L38-39: read refunded=false -> pass (stale)",
-        danger: true,
-      },
-    },
-    {
-      label: "Step 3 · Worker A credits & commits flag",
-      activeWorker: "A",
-      activeLines: [40, 41],
-      narration:
-        "Worker A credits $100 to the ledger and sets tx.refunded = true. So far only one payout exists.",
-      refunded: true,
-      payouts: 1,
-      ledger: "$100",
-      invariant: "HOLDING",
-      event: { worker: "A", text: "L40-41: credit $100, write refunded=true" },
-    },
-    {
-      label: "Step 4 · Worker B credits a second time",
-      activeWorker: "B",
-      activeLines: [40],
-      narration:
-        "Worker B already cleared line 39, so it executes ledger.credit($100) again. payouts_issued reaches 2, violating NoDoubleRefund.",
-      refunded: true,
-      payouts: 2,
-      ledger: "$200",
-      invariant: "VIOLATED",
-      event: {
-        worker: "B",
-        text: "L40: credit $100 again -> DOUBLE REFUND",
-        danger: true,
-      },
-    },
-    {
-      label: "Step 5 · Counterexample mapped to TypeScript",
-      activeWorker: "B",
-      activeLines: [39, 40],
-      narration:
-        "Anabasis reports the minimal 4-transition interleaving and maps the violation back to the TypeScript source location.",
-      refunded: true,
-      payouts: 2,
-      ledger: "$200",
-      invariant: "VIOLATED",
-      traceSummary:
-        "VIOLATED NoDoubleRefund (payouts <= 1) at refund.service.ts:40:5 [illustrative] — trace: A:read -> B:read -> A:credit+write -> B:credit",
-    },
-  ],
-  fixed: [
-    {
-      label: "Step 0 · Initial state (atomic guard)",
-      activeWorker: "none",
-      activeLines: [],
-      narration:
-        "Same concurrent arrival: Worker A and Worker B both request a $100 refund for tx_91, now guarded by a conditional atomic update.",
-      refunded: false,
-      payouts: 0,
-      ledger: "$0",
-      invariant: "HOLDING",
-    },
-    {
-      label: "Step 1 · Worker A wins atomic compare-and-set",
-      activeWorker: "A",
-      activeLines: [38, 39, 40],
-      narration:
-        "Worker A executes UPDATE ... WHERE id = tx_91 AND refunded = false. The database flips refunded to true atomically and returns count = 1.",
-      refunded: true,
-      payouts: 0,
-      ledger: "$0",
-      invariant: "HOLDING",
-      event: { worker: "A", text: "L38-40: atomic CAS -> count=1 (claimed)" },
-    },
-    {
-      label: "Step 2 · Worker B hits closed guard",
-      activeWorker: "B",
-      activeLines: [38, 39, 40, 41],
-      narration:
-        "Worker B runs the same conditional UPDATE. Because refunded is already true, count = 0 and line 41 returns 409 Conflict without touching the ledger.",
-      refunded: true,
-      payouts: 0,
-      ledger: "$0",
-      invariant: "HOLDING",
-      event: { worker: "B", text: "L38-41: atomic CAS -> count=0 -> 409" },
-    },
-    {
-      label: "Step 3 · Only Worker A executes ledger credit",
-      activeWorker: "A",
-      activeLines: [42],
-      narration:
-        "Worker A proceeds to line 42 and credits $100 once. No second credit is reachable on this path.",
-      refunded: true,
-      payouts: 1,
-      ledger: "$100",
-      invariant: "HOLDING",
-      event: { worker: "A", text: "L42: credit $100 (single payout)" },
-    },
-    {
-      label: "Step 4 · Verified across all interleavings",
-      activeWorker: "none",
-      activeLines: [38, 39, 41],
-      narration:
-        "Whether Worker A or Worker B executes the atomic UPDATE first, the loser observes count = 0. Invariant NoDoubleRefund (payouts <= 1) holds.",
-      refunded: true,
-      payouts: 1,
-      ledger: "$100",
-      invariant: "HOLDING",
-      verifiedSummary:
-        "VERIFIED NoDoubleRefund (payouts <= 1) holds on all reachable interleavings of refund.service.ts [illustrative]",
-    },
-  ],
-};
-
-function renderAnabasis(root: HTMLElement, signal: AbortSignal): void {
+function renderAnabasis(root: HTMLElement): void {
   const article = el("article", "study");
   article.append(
     buildHeader({
@@ -441,409 +243,10 @@ function renderAnabasis(root: HTMLElement, signal: AbortSignal): void {
   );
 
   const body = el("div", "study__body");
-  const panel = el("section", "study__panel");
-  panel.setAttribute("aria-label", "Interactive concurrency race simulator");
-
-  let mode: SimMode = "buggy";
-  let stepIndex = 0;
-  let stageController = new AbortController();
-  signal.addEventListener("abort", () => stageController.abort(), {
-    once: true,
-  });
-
-  const panelHead = el("div", "study__panel-head", [
-    el("h3", "study__panel-title", ["One payment, two refunds"]),
-    el("span", "study__badge study__badge--warm", ["Illustrative Example"]),
-  ]);
-  const disclaimer = el("p", "study__caption", [
-    "Step through both workers’ decisions. Then switch to the atomic guard and see who gets to issue the refund.",
-  ]);
-
-  const modeTabs = el("div", "study__tabs");
-  modeTabs.setAttribute("role", "tablist");
-  modeTabs.setAttribute("aria-label", "Simulation version");
-
-  const buggyTab = el("button", "study__tab study__tab--warm", [
-    "Buggy: check-then-act",
-  ]);
-  buggyTab.type = "button";
-  buggyTab.setAttribute("role", "tab");
-
-  const fixedTab = el("button", "study__tab", ["Fixed: atomic guard"]);
-  fixedTab.type = "button";
-  fixedTab.setAttribute("role", "tab");
-
-  modeTabs.append(buggyTab, fixedTab);
-
-  const prevBtn = el("button", "study__btn", ["← Prev"]);
-  prevBtn.type = "button";
-  const nextBtn = el("button", "study__btn study__btn--primary", [
-    "Next step →",
-  ]);
-  nextBtn.type = "button";
-  const resetBtn = el("button", "study__btn", ["Reset"]);
-  resetBtn.type = "button";
-
-  const controls = el("div", "study__controls", [
-    modeTabs,
-    el("div", "study__btn-group", [prevBtn, nextBtn, resetBtn]),
-  ]);
-
-  const stepsTrack = el("div", "study__sim-steps");
-  stepsTrack.setAttribute("role", "group");
-  stepsTrack.setAttribute("aria-label", "Simulation steps");
-
-  const stageHost = el("div", "study__body");
-  stageHost.style.marginTop = "0";
-  stageHost.style.gap = "0.75rem";
-
-  const renderStage = (focusStepPill = false): void => {
-    stageController.abort();
-    stageController = new AbortController();
-    const stepSignal = stageController.signal;
-
-    const steps = ANABASIS_STEPS[mode];
-    const current = steps[stepIndex] ?? steps[0];
-    if (!current) return;
-
-    buggyTab.setAttribute("aria-selected", String(mode === "buggy"));
-    buggyTab.tabIndex = mode === "buggy" ? 0 : -1;
-    fixedTab.setAttribute("aria-selected", String(mode === "fixed"));
-    fixedTab.tabIndex = mode === "fixed" ? 0 : -1;
-
-    prevBtn.disabled = stepIndex <= 0;
-    const isLast = stepIndex >= steps.length - 1;
-    nextBtn.disabled = isLast;
-    nextBtn.className =
-      mode === "fixed"
-        ? "study__btn study__btn--cool"
-        : "study__btn study__btn--primary";
-    nextBtn.textContent = isLast ? "End of trace" : "Next step →";
-
-    stepsTrack.replaceChildren();
-    let activePill: HTMLButtonElement | undefined;
-    for (let idx = 0; idx < steps.length; idx += 1) {
-      const step = steps[idx];
-      if (!step) continue;
-      let pillClass = "study__step-pill";
-      if (idx === stepIndex) {
-        pillClass +=
-          step.invariant === "VIOLATED"
-            ? " study__step-pill--violation"
-            : " study__step-pill--active";
-      } else if (idx < stepIndex) {
-        pillClass += " study__step-pill--done";
-      }
-      const pill = el("button", pillClass, [`${idx}`]);
-      pill.type = "button";
-      pill.dataset.step = String(idx);
-      pill.tabIndex = idx === stepIndex ? 0 : -1;
-      pill.setAttribute("aria-label", step.label);
-      pill.setAttribute("aria-pressed", String(idx === stepIndex));
-      if (idx === stepIndex) {
-        activePill = pill;
-      }
-      stepsTrack.append(pill);
-    }
-
-    if (focusStepPill && activePill) {
-      activePill.focus();
-    }
-
-    const narration = el(
-      "div",
-      current.invariant === "VIOLATED"
-        ? "study__sim-narration study__sim-narration--violated"
-        : "study__sim-narration",
-    );
-    narration.setAttribute("aria-live", "polite");
-    narration.append(
-      el("div", "study__sim-narration-head", [
-        el("span", "study__sim-step-label", [current.label]),
-        el(
-          "span",
-          current.invariant === "VIOLATED"
-            ? "study__badge study__badge--warm study__badge--preserve"
-            : "study__badge study__badge--cool study__badge--preserve",
-          [`NoDoubleRefund: ${current.invariant}`],
-        ),
-      ]),
-      el("p", "study__sim-narration-text", [current.narration]),
-    );
-
-    // Worker lanes accumulated up to current step
-    const eventsA: { text: string; isCurrent: boolean; danger: boolean }[] = [];
-    const eventsB: { text: string; isCurrent: boolean; danger: boolean }[] = [];
-    for (let i = 0; i <= stepIndex; i += 1) {
-      const s = steps[i];
-      if (!s?.event) continue;
-      const entry = {
-        text: s.event.text,
-        isCurrent: i === stepIndex,
-        danger: Boolean(s.event.danger),
-      };
-      if (s.event.worker === "A") {
-        eventsA.push(entry);
-      } else {
-        eventsB.push(entry);
-      }
-    }
-
-    const buildLane = (
-      worker: "A" | "B",
-      events: readonly { text: string; isCurrent: boolean; danger: boolean }[],
-    ): HTMLElement => {
-      const isActive = current.activeWorker === worker;
-      const isViolated = isActive && current.invariant === "VIOLATED";
-      let laneClass = "study__lane";
-      if (isViolated) laneClass += " study__lane--violated";
-      else if (isActive) laneClass += " study__lane--active";
-
-      const head = el("div", "study__lane-head", [
-        el("span", "study__lane-name", [`Worker ${worker}`]),
-        el("span", undefined, [
-          isActive ? "running" : events.length > 0 ? "yielded" : "ready",
-        ]),
-      ]);
-
-      if (events.length === 0) {
-        return el("div", laneClass, [
-          head,
-          el("p", "study__lane-idle", ["Waiting for request tx_91..."]),
-        ]);
-      }
-
-      const ul = el("ul", "study__lane-events");
-      for (const ev of events) {
-        let evClass = "study__lane-event";
-        if (ev.danger) evClass += " study__lane-event--danger";
-        else if (ev.isCurrent) evClass += " study__lane-event--current";
-        ul.append(el("li", evClass, [ev.text]));
-      }
-      return el("div", laneClass, [head, ul]);
-    };
-
-    const lanes = el("div", "study__sim-grid", [
-      buildLane("A", eventsA),
-      buildLane("B", eventsB),
-    ]);
-
-    const stateStrip = el("div", "study__state-strip", [
-      el("div", "study__state-cell", [
-        el("span", "study__state-key", ["tx.refunded"]),
-        el("span", "study__state-val", [String(current.refunded)]),
-      ]),
-      el(
-        "div",
-        current.payouts > 1
-          ? "study__state-cell study__state-cell--danger"
-          : "study__state-cell",
-        [
-          el("span", "study__state-key", ["payouts"]),
-          el("span", "study__state-val", [`${current.payouts} / 1 max`]),
-        ],
-      ),
-      el(
-        "div",
-        current.payouts > 1
-          ? "study__state-cell study__state-cell--danger"
-          : "study__state-cell",
-        [
-          el("span", "study__state-key", ["ledger"]),
-          el("span", "study__state-val", [current.ledger]),
-        ],
-      ),
-      el(
-        "div",
-        current.invariant === "VIOLATED"
-          ? "study__state-cell study__state-cell--danger"
-          : "study__state-cell study__state-cell--safe",
-        [
-          el("span", "study__state-key", ["invariant"]),
-          el("span", "study__state-val", [current.invariant]),
-        ],
-      ),
-    ]);
-
-    const codeLines = el("div", "study__code-lines");
-    for (const line of ANABASIS_CODE[mode]) {
-      const isLineActive = current.activeLines.includes(line.num);
-      let lineClass = "study__code-line";
-      if (isLineActive) {
-        lineClass +=
-          current.invariant === "VIOLATED"
-            ? " study__code-line--danger"
-            : " study__code-line--active";
-      }
-      codeLines.append(
-        el("div", lineClass, [
-          el("span", "study__code-ln", [String(line.num)]),
-          el("span", undefined, [line.text]),
-        ]),
-      );
-    }
-
-    const codeBlock = el("div", "study__code-block", [
-      el("div", "study__code-head", [
-        el("span", undefined, [
-          mode === "buggy"
-            ? "refund.service.ts (illustrative · buggy)"
-            : "refund.service.ts (illustrative · atomic CAS)",
-        ]),
-        el("span", undefined, ["NestJS / Prisma pattern"]),
-      ]),
-      codeLines,
-    ]);
-
-    stageHost.replaceChildren(narration, lanes, stateStrip, codeBlock);
-
-    if (current.traceSummary) {
-      const switchBtn = el("button", "study__btn study__btn--cool", [
-        "Inspect atomic fix →",
-      ]);
-      switchBtn.type = "button";
-      switchBtn.addEventListener(
-        "click",
-        () => {
-          mode = "fixed";
-          stepIndex = 0;
-          renderStage();
-          nextBtn.focus();
-        },
-        { signal: stepSignal },
-      );
-
-      stageHost.append(
-        el("div", "study__trace-box", [
-          el("p", "study__trace-title", [
-            "Counterexample output (illustrative trace)",
-          ]),
-          el("p", "study__trace-meta", [current.traceSummary]),
-          el("div", "study__btn-group", [switchBtn]),
-        ]),
-      );
-    }
-
-    if (current.verifiedSummary) {
-      const replayBtn = el("button", "study__btn", ["Replay buggy race"]);
-      replayBtn.type = "button";
-      replayBtn.addEventListener(
-        "click",
-        () => {
-          mode = "buggy";
-          stepIndex = 0;
-          renderStage();
-          nextBtn.focus();
-        },
-        { signal: stepSignal },
-      );
-
-      stageHost.append(
-        el("div", "study__trace-box study__trace-box--safe", [
-          el("p", "study__trace-title", [
-            "Model check result (illustrative trace)",
-          ]),
-          el("p", "study__trace-meta", [current.verifiedSummary]),
-          el("div", "study__btn-group", [replayBtn]),
-        ]),
-      );
-    }
-  };
-
-  stepsTrack.addEventListener(
-    "click",
-    (event) => {
-      if (!(event.target instanceof HTMLButtonElement)) return;
-      const raw = event.target.dataset.step;
-      if (raw === undefined) return;
-      const parsed = Number.parseInt(raw, 10);
-      if (
-        Number.isNaN(parsed) ||
-        parsed < 0 ||
-        parsed >= ANABASIS_STEPS[mode].length
-      ) {
-        return;
-      }
-      stepIndex = parsed;
-      renderStage(true);
-    },
-    { signal },
-  );
-
-  stepsTrack.addEventListener(
-    "keydown",
-    (event) => {
-      const len = ANABASIS_STEPS[mode].length;
-      if (len === 0) return;
-      let next: number | null = null;
-      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-        next = (stepIndex + 1) % len;
-      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-        next = (stepIndex - 1 + len) % len;
-      } else if (event.key === "Home") {
-        next = 0;
-      } else if (event.key === "End") {
-        next = len - 1;
-      }
-      if (next === null) return;
-      event.preventDefault();
-      stepIndex = next;
-      renderStage(true);
-    },
-    { signal },
-  );
-
-  const selectMode = (nextMode: SimMode): void => {
-    if (mode === nextMode) return;
-    mode = nextMode;
-    stepIndex = 0;
-    renderStage();
-  };
-
-  buggyTab.addEventListener("click", () => selectMode("buggy"), { signal });
-  fixedTab.addEventListener("click", () => selectMode("fixed"), { signal });
-  wireRovingTablist(
-    [buggyTab, fixedTab],
-    (idx) => selectMode(idx === 0 ? "buggy" : "fixed"),
-    signal,
-  );
-
-  prevBtn.addEventListener(
-    "click",
-    () => {
-      if (stepIndex > 0) {
-        stepIndex -= 1;
-        renderStage();
-      }
-    },
-    { signal },
-  );
-
-  nextBtn.addEventListener(
-    "click",
-    () => {
-      const maxIndex = ANABASIS_STEPS[mode].length - 1;
-      if (stepIndex < maxIndex) {
-        stepIndex += 1;
-        renderStage();
-      }
-    },
-    { signal },
-  );
-
-  resetBtn.addEventListener(
-    "click",
-    () => {
-      stepIndex = 0;
-      renderStage();
-    },
-    { signal },
-  );
-
-  renderStage();
-
-  panel.append(panelHead, disclaimer, controls, stepsTrack, stageHost);
+  const panel=el("div");
+  mountRefund(panel);
   body.append(
+    el("p","study__caption",["Try a small model in your browser. It explores every sequence of two workers’ actions. Anabasis itself runs in Rust."]),
     panel,
     buildStats([
       {
@@ -996,7 +399,7 @@ function renderHail(root: HTMLElement, signal: AbortSignal): void {
   panel.setAttribute("aria-label", "Interactive Hail pipeline explorer");
 
   let mode: HailMode = "cloud";
-  let selectedStage = 0;
+  let selectedStage = 1;
 
   const panelHead = el("div", "study__panel-head", [
     el("h3", "study__panel-title", ["From speech to a filled form"]),
@@ -1009,12 +412,14 @@ function renderHail(root: HTMLElement, signal: AbortSignal): void {
 
   const cloudTab = el("button", "study__tab", ["Cloud STT + LLM"]);
   cloudTab.type = "button";
+  cloudTab.dataset.focus="hail";
   cloudTab.setAttribute("role", "tab");
 
   const localTab = el("button", "study__tab study__tab--warm", [
     "Local GGUF + CLI",
   ]);
   localTab.type = "button";
+  localTab.dataset.focus="local-voice";
   localTab.setAttribute("role", "tab");
 
   modeTabs.append(cloudTab, localTab);
@@ -1031,6 +436,7 @@ function renderHail(root: HTMLElement, signal: AbortSignal): void {
     ]);
     btn.type = "button";
     btn.setAttribute("role", "tab");
+
     btn.addEventListener(
       "click",
       () => {
@@ -1134,7 +540,10 @@ function renderHail(root: HTMLElement, signal: AbortSignal): void {
     detailBox,
   );
 
+  const comicSheet = el("div");
+  mountDictation(comicSheet,signal);
   body.append(
+    comicSheet,
     panel,
     buildStats([
       {
@@ -1359,6 +768,7 @@ function renderAuction(root: HTMLElement, signal: AbortSignal): void {
     const btn = el("button", "study__tab", [spec.label]);
     btn.type = "button";
     btn.setAttribute("role", "tab");
+    btn.dataset.focus=spec.id;
     btn.addEventListener(
       "click",
       () => {
@@ -1647,6 +1057,7 @@ function renderAgents(root: HTMLElement, signal: AbortSignal): void {
     const btn = el("button", "study__tab", [spec.label]);
     btn.type = "button";
     btn.setAttribute("role", "tab");
+    btn.dataset.focus=spec.id;
     btn.addEventListener(
       "click",
       () => {
@@ -1771,59 +1182,12 @@ function renderAgents(root: HTMLElement, signal: AbortSignal): void {
   root.append(article);
 }
 
-function renderStudy(root: HTMLElement, signal: AbortSignal): void {
-  root.replaceChildren();
-  const study = root.dataset.study;
-
-  if (!isStudyId(study)) {
-    const fallback = el("div", "study", [
-      el("p", "study__fallback", [
-        `Unknown case study "${study ?? ""}". Expected one of: anabasis, hail, auction, agents.`,
-      ]),
-    ]);
-    root.append(fallback);
-    return;
-  }
-
+export function mountStudies(root:HTMLElement, study:StudyId, signal:AbortSignal){
+  root.replaceChildren()
   switch (study) {
-    case "anabasis":
-      renderAnabasis(root, signal);
-      return;
-    case "hail":
-      renderHail(root, signal);
-      return;
-    case "auction":
-      renderAuction(root, signal);
-      return;
-    case "agents":
-      renderAgents(root, signal);
-      return;
-    default: {
-      const _exhaustive: never = study;
-      return _exhaustive;
-    }
+    case "anabasis": return renderAnabasis(root);
+    case "hail": return renderHail(root,signal);
+    case "auction": return renderAuction(root,signal);
+    case "agents": return renderAgents(root,signal);
   }
-}
-
-export function mountStudies(root: HTMLElement): void {
-  cleanups.get(root)?.();
-  cleanups.delete(root);
-
-  let controller = new AbortController();
-  renderStudy(root, controller.signal);
-
-  const observer = new MutationObserver(() => {
-    controller.abort();
-    controller = new AbortController();
-    renderStudy(root, controller.signal);
-  });
-  observer.observe(root, {
-    attributes: true,
-    attributeFilter: ["data-study"],
-  });
-
-  cleanups.set(root, () => {
-    observer.disconnect();
-    controller.abort();
-  });
 }

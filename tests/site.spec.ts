@@ -50,12 +50,13 @@ test("the refund example distinguishes a race from an atomic claim", async ({
 }) => {
   await page.goto("/#anabasis");
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: /Step 4 · Worker B/ }).click();
-  await expect(dialog).toContainText("DOUBLE REFUND");
-  await dialog.getByRole("tab", { name: /Fixed/ }).click();
-  await dialog.getByRole("button", { name: /Step 4 · Verified/ }).click();
-  await expect(dialog).toContainText("VERIFIED NoDoubleRefund");
-  await expect(dialog).not.toContainText("DOUBLE REFUND");
+  await dialog.getByRole("button", { name: "Explore all orders" }).click()
+  await expect(dialog.getByText("$200",{exact:true})).toBeVisible()
+  await expect(dialog).toContainText("Double refund")
+  await dialog.getByRole("button",{name:/Apply atomic fix/}).click()
+  await expect(dialog.getByRole("paragraph").filter({hasText:/^\$100$/})).toBeVisible()
+  await expect(dialog).toContainText("0 of 4 orders fail")
+  await expect(dialog).not.toContainText("Double refund")
 });
 for (const [study, tab, evidence] of [
   ["hail", "Local GGUF", "GGUF"],

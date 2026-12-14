@@ -1,5 +1,9 @@
-import { mountRidge } from "./ridge";
-import { mountStudies } from "./studies";
+import {mountPilot} from "./pilot"
+import {mountGuide} from "./guide"
+import {mountTour} from './tour'
+import {mountSound} from './sound'
+import type {StudyId} from './studies'
+import { mountStudies,isStudyId } from "./studies";
 import { mountLake } from "./lake";
 
 const clock = document.querySelector("time")!;
@@ -14,59 +18,55 @@ function updateTime() {
 updateTime();
 setInterval(updateTime, 15000);
 
-const dialog = document.querySelector("dialog")!;
+const dialog = document.querySelector<HTMLDialogElement>("#project")!;
 const article = dialog.querySelector<HTMLElement>("#study-root")!;
 const buttons =
   document.querySelectorAll<HTMLButtonElement>(".projects button");
-for (const [index, button] of buttons.entries()) {
-  const lines = Array.from({ length: 18 }, (_, i) => {
-    const angle = i * 10;
-    switch (index) {
-      case 0:
-        return `<rect x="23" y="23" width="54" height="54" rx="6" transform="rotate(${angle} 50 50)"/>`;
-      case 1:
-        return `<ellipse cx="${16 + i * 4}" cy="50" rx="9" ry="${9 + 28 * Math.sin(i * 0.37) ** 2}"/>`;
-      case 2:
-        return `<ellipse cx="50" cy="50" rx="17" ry="42" transform="rotate(${angle} 50 50)"/>`;
-      default:
-        return `<path d="M12 ${32 + i * 3} Q50 ${-15 + i * 5} 88 ${32 + i * 3}"/>`;
-    }
-  });
-  button.querySelector(".glyph")!.innerHTML =
-    `<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="${index % 2 ? "#ff997a" : "#b4afff"}" stroke-width="1.2">${lines.join("")}</svg>`;
+for (const button of buttons) {
   button.setAttribute("aria-haspopup", "dialog");
   button.onclick = () => {
-    location.hash = button.dataset.study!;
+    pilot.dismiss()
+    if(isStudyId(button.dataset.study))openStudy(button.dataset.study);
   };
 }
+let studyController:AbortController|undefined;
 function showStudy() {
+  studyController?.abort()
   const button = Array.from(buttons).find(
     (item) => item.dataset.study === location.hash.slice(1),
   );
-  if (!button) {
+  if (!button || !isStudyId(button.dataset.study)) {
     dialog.close();
     return;
   }
-  article.dataset.study = button.dataset.study;
-  article.replaceChildren();
-  mountStudies(article);
+  studyController=new AbortController();
+  dialog.dataset.study=button.dataset.study;
+  button.classList.add("visited")
+  dialog.querySelector(".share")!.textContent='Copy link' 
+  mountStudies(article,button.dataset.study,studyController.signal);
   dialog.setAttribute(
     "aria-label",
     button.querySelector("strong")!.textContent!,
   );
   if (!dialog.open) dialog.showModal();
-  dialog.scrollTop = 0;
+  article.scrollTop = 0;
+  pilot.dock()
 }
-window.addEventListener("hashchange", showStudy);
+window.addEventListener("hashchange", () => {
+  pilot.dismiss()
+  tour.end()
+  showStudy()
+});
 dialog.onclose = () => {
-  if (location.hash.slice(1) === article.dataset.study) {
-    history.replaceState(null, "", "#work");
-    if (document.activeElement === document.body)
+  if (!dialog.open) studyController?.abort()
+  if (!dialog.open && dialog.dataset.study === location.hash.slice(1)) {
+    const from=history.state?.origin??'#work'
+    history.replaceState(null, "", from);
+    if (document.activeElement === document.body && from==='#work')
       document.querySelector("#work")!.scrollIntoView();
   }
 };
-showStudy();
-dialog.onclick = (e) => {
+for (const dialog of document.querySelectorAll("dialog"))dialog.onclick = (e) => {
   if (e.target !== dialog) return;
   const rect = dialog.getBoundingClientRect();
   if (
@@ -78,15 +78,61 @@ dialog.onclick = (e) => {
     dialog.close();
 };
 
-const ridge = document.querySelector("canvas")!;
-const light = document.querySelector("input")!;
+const header=document.querySelector('header')!
+const lake=mountLake(header,()=>{
+  header.classList.add('sailed')
+  pilot.dismiss()
+  tour.end()
+})
+function openStudy(id:StudyId){
+  const origin=dialog.open?history.state?.origin??'#work':location.hash||location.pathname+location.search
+  if(dialog.open)history.replaceState({origin},'','#'+id)
+  else history.pushState({origin},'','#'+id)
+  showStudy()
+}
+const tour=mountTour(header,lake,(target,caption)=>pilot.inspect(target,caption),()=>pilot.interrupt())
+const sound=mountSound(header.querySelector<HTMLButtonElement>('.sound')!)
+function jump(id:string){
+  const section=document.getElementById(id)
+  if(!section)return
+  if(dialog.open)dialog.close()
+  if(location.hash!=='#'+id)history.pushState(null,'','#'+id)
+  section.scrollIntoView({block:'start'})
+}
+header.querySelector<HTMLButtonElement>('.studio')!.onclick=()=>{
+  pilot.dismiss()
+  tour.end()
+  jump('about')
+}
+const pilot=mountPilot({tour,lake,jump,openStudy,openMenu:()=>commands()})
+const commands=mountGuide({tour:pilot.start,lake,openStudy,sound,pilot,jump})
+header.querySelector<HTMLButtonElement>('.boat')!.onclick=()=>tour.active?tour.openStop():commands()
+if(matchMedia('(pointer:coarse)').matches){
+  header.querySelector('.scribble span')!.textContent='Tap me!'
+  header.querySelector('.boat')!.setAttribute('aria-label','Tap me! Meet Pingo, the lake guide')
+}
+showStudy()
 
-const renderLake = mountLake(
-  document.querySelector<HTMLCanvasElement>("#lake")!,
-  ridge,
-);
-mountRidge(ridge, renderLake);
-light.oninput = () => {
-  const value = light.valueAsNumber / 100;
-  ridge.dispatchEvent(new CustomEvent("ridgechange", { detail: value }));
-};
+function copyAction(button:HTMLButtonElement,output:HTMLElement,value:()=>string){
+  let timer:number
+  const original=output.textContent
+  button.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(value())
+      output.textContent='Copied!'
+    }catch{
+      output.textContent='Select to copy'
+      if(button===output) output.textContent=location.href
+      const range=document.createRange()
+      range.selectNodeContents(button===output?output:document.querySelector('.email')!)
+      const selection=window.getSelection()
+      selection?.removeAllRanges()
+      selection?.addRange(range)
+    }
+    clearTimeout(timer)
+    timer=window.setTimeout(()=>output.textContent=original,2400)
+  }
+}
+const share=dialog.querySelector<HTMLButtonElement>('.share')!
+copyAction(share,share,()=>location.href)
+copyAction(document.querySelector('.copy')!,document.querySelector('.copy-state')!,()=>document.querySelector<HTMLAnchorElement>('.email')!.href.replace('mailto:',''))

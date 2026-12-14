@@ -1,0 +1,131 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Captured from a real DeepSeek reply through /api/pingo.
+const plan = {
+  reply:
+    "O reembolso cai duas vezes quando dois workers leem o mesmo pedido como “ainda não reembolsado” antes de qualquer um gravar a reserva. Aí os dois creditam.",
+  steps: [
+    {
+      target: "refund",
+      caption:
+        "Rode a corrida ilustrativa com dois workers e veja o trace que paga $200.",
+    },
+    {
+      target: "fix",
+      caption:
+        "Agora a reserva atômica: o primeiro worker reivindica o pedido antes de creditar, e o outro sai.",
+    },
+  ],
+  cards: [
+    {
+      title: "Mexa no valor",
+      blocks: [
+        {
+          kind: "p",
+          text: "O pedido vale $100. Arraste para mudar e veja quanto sai em dobro quando os dois workers passam pela checagem juntos.",
+        },
+        { kind: "range", label: "Valor do pedido ($)", value: 100, factor: 2 },
+      ],
+    },
+    {
+      title: "Por que acontece",
+      blocks: [
+        {
+          kind: "ol",
+          items: [
+            "Worker A lê: reembolso pendente",
+            "Worker B lê: reembolso pendente",
+            "A credita $100",
+            "B credita $100",
+          ],
+        },
+      ],
+    },
+    {
+      title: "Ordens de execução",
+      blocks: [
+        { kind: "figure", plot: "bid" },
+        { kind: "button", label: "Ver a reserva atômica", target: "fix" },
+      ],
+    },
+  ],
+};
+
+async function askPingo(page: Page) {
+  await page.route("**/api/pingo", (route) =>
+    route.fulfill({
+      json: route.request().method() === "GET" ? { enabled: true } : plan,
+    }),
+  );
+  await page.goto("/");
+  await expect(page.locator("body")).toHaveClass(/online/);
+  await page.getByRole("button", { name: "Open command menu" }).click();
+  const prompt = page.getByRole("combobox");
+  await prompt.fill("por que o reembolso caiu duas vezes?");
+  await prompt.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Anabasis" })).toBeVisible();
+}
+
+// The scoreboard must stay readable above the guide, whatever the guide holds.
+async function expectScoreboardClear(page: Page) {
+  const guide = page.getByLabel("Pingo guide");
+  const score = page.locator(".rf__readout");
+  await expect(score).toBeInViewport({ ratio: 1 });
+  await expect
+    .poll(async () => {
+      const a = await score.boundingBox();
+      const b = await guide.boundingBox();
+      if (!a || !b) return false;
+      const apart = a.y + a.height <= b.y || b.y + b.height <= a.y;
+      const beside = a.x + a.width <= b.x || b.x + b.width <= a.x;
+      return apart || beside;
+    })
+    .toBe(true);
+}
+
+test("Pingo answers with cards, runs the demo and follows a card button", async ({
+  page,
+}) => {
+  await askPingo(page);
+  const guide = page.getByLabel("Pingo guide");
+  await expect(guide.locator(".narration")).toContainText("cai duas vezes");
+  await expect(page.locator(".rf__readout")).toContainText("200");
+  await expectScoreboardClear(page);
+
+  const amount = guide.getByRole("slider", { name: "Valor do pedido ($)" });
+  await amount.fill("150");
+  await expect(guide.locator("output")).toHaveText("150 × 2 = 300");
+
+  await guide.getByRole("button", { name: /Ordens de execução/ }).click();
+  await expect(guide.locator(".plot-row b")).toHaveText(["21.60s", "0.69s"]);
+  await guide.getByRole("button", { name: /Ver a reserva atômica/ }).click();
+  await expect(page.locator("[data-mode=atomic]")).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(guide.locator(".narration")).toContainText("reserva atômica");
+  await expectScoreboardClear(page);
+
+  await guide.getByRole("button", { name: "Dismiss guide" }).click();
+  await expect(guide).toBeHidden();
+  await expect(page.getByRole("dialog", { name: "Anabasis" })).toBeVisible();
+});
+
+for (const width of [320, 390, 760]) {
+  test(`cards never hide the scoreboard after narrowing to ${width}px`, async ({ page }) => {
+    // Narrowing after the answer is what used to push the scoreboard away.
+    await askPingo(page);
+    await page.setViewportSize({ width, height: 640 });
+    await expectScoreboardClear(page);
+    const guide = page.getByLabel("Pingo guide");
+    for (const title of ["Por que acontece", "Ordens de execução"]) {
+      await guide.getByRole("button", { name: new RegExp(title) }).click();
+      await expectScoreboardClear(page);
+    }
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+  });
+}

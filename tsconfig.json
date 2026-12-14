@@ -5,8 +5,20 @@
     "moduleResolution": "Bundler",
     "strict": true,
     "noEmit": true,
-    "types": ["vite/client"],
-    "skipLibCheck": true
+    "types": [
+      "vite/client",
+      "dom-speech-recognition",
+      "node"
+    ],
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
   },
-  "include": ["src"]
+  "include": [
+    "src",
+    "server",
+    "vite.config.ts",
+    "playwright.config.ts",
+    "tests"
+  ]
 }
