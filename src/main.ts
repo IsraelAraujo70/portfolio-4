@@ -51,6 +51,7 @@ function showStudy() {
   if (!dialog.open) dialog.showModal();
   article.scrollTop = 0;
   pilot.dock()
+  pilot.greet()
 }
 window.addEventListener("hashchange", () => {
   pilot.dismiss()
@@ -104,7 +105,7 @@ header.querySelector<HTMLButtonElement>('.studio')!.onclick=()=>{
   tour.end()
   jump('about')
 }
-const pilot=mountPilot({tour,lake,jump,openStudy,openMenu:()=>commands()})
+const pilot=mountPilot({tour,lake,jump,openStudy})
 const commands=mountGuide({tour:pilot.start,lake,openStudy,sound,pilot,jump})
 header.querySelector<HTMLButtonElement>('.boat')!.onclick=()=>tour.active?tour.openStop():commands()
 if(matchMedia('(pointer:coarse)').matches){

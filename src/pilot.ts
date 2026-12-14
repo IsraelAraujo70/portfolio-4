@@ -3,7 +3,7 @@ import { renderCards } from "./cards";
 import type { Destination, Plan, Question } from "../server/protocol";
 import type { mountTour } from "./tour";
 import type { mountLake } from "./lake";
-import type { StudyId } from "./studies";
+import { isStudyId, type StudyId } from "./studies";
 
 const guideStops: Partial<Record<Destination, StudyId>> = {
   refund: "anabasis",
@@ -30,21 +30,89 @@ const sections: Partial<Record<Destination, string>> = {
   contact: "contact",
 };
 
+// Pingo speaks the visitor's language; the site's own controls stay in English.
+const portuguese = navigator.language.toLowerCase().startsWith("pt");
+const copy = portuguese
+  ? {
+      placeholder: "Pergunte ao Pingo…",
+      greeting: (name: string) =>
+        "Este é o " +
+        name +
+        ". Escolha uma pergunta ou me pergunte o que quiser.",
+      farewell:
+        "Esses são os quatro lagos. Quer continuar a conversa? Pode perguntar aqui ou falar direto com o Israel.",
+      contact: "Falar com o Israel",
+      resume: "Ver o currículo",
+      starters: {
+        lake: ["Quem é o Israel?", "Por onde eu começo?", "Como falo com ele?"],
+        anabasis: [
+          "Explica de um jeito simples",
+          "Mostra a correção",
+          "Quanto tempo leva a verificação?",
+        ],
+        hail: [
+          "Explica de um jeito simples",
+          "Por que criar um navegador pra isso?",
+          "Roda na minha máquina?",
+        ],
+        agents: [
+          "Explica de um jeito simples",
+          "Como isso foi medido?",
+          "E sem a acessibilidade?",
+        ],
+        auction: [
+          "Explica de um jeito simples",
+          "Quanto de computação economizou?",
+          "O que o assistente de IA faz?",
+        ],
+      },
+    }
+  : {
+      placeholder: "Ask Pingo anything…",
+      greeting: (name: string) =>
+        "This is " + name + ". Pick a question below or ask me anything.",
+      farewell:
+        "That’s all four lakes. Want to keep going? Ask me here, or talk to Israel directly.",
+      contact: "Get in touch",
+      resume: "Read the résumé",
+      starters: {
+        lake: [
+          "Who is Israel?",
+          "Where should I start?",
+          "How do I reach him?",
+        ],
+        anabasis: [
+          "Explain it simply",
+          "Show me the fix",
+          "How long does the check take?",
+        ],
+        hail: [
+          "Explain it simply",
+          "Why build a browser for this?",
+          "Does it run on my machine?",
+        ],
+        agents: [
+          "Explain it simply",
+          "How was this measured?",
+          "What happens without accessibility?",
+        ],
+        auction: [
+          "Explain it simply",
+          "How much compute did it save?",
+          "What does the AI assistant do?",
+        ],
+      },
+    };
+type Shortcut = { label: string; run: () => void };
+
 interface PilotOptions {
   lake: ReturnType<typeof mountLake>;
   tour: ReturnType<typeof mountTour>;
   openStudy: (id: StudyId) => void;
   jump: (section: string) => void;
-  openMenu: () => void;
 }
 
-export function mountPilot({
-  lake,
-  tour,
-  openStudy,
-  jump,
-  openMenu,
-}: PilotOptions) {
+export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
   const bar = document.querySelector<HTMLElement>("#pilot")!;
   const panel = document.querySelector<HTMLDialogElement>("#project")!;
   const article = panel.querySelector<HTMLElement>("#study-root")!;
@@ -57,7 +125,14 @@ export function mountPilot({
   const stop = bar.querySelector<HTMLButtonElement>(".stop-run")!;
   const minimize = bar.querySelector<HTMLButtonElement>(".minimize")!;
   const intro = document.querySelector<HTMLButtonElement>("#tour")!;
-  const itinerary = document.querySelector<HTMLElement>("#itinerary")!;
+  const asked = bar.querySelector<HTMLElement>(".asked")!;
+  const chips = bar.querySelector<HTMLElement>(".suggest")!;
+  const form = bar.querySelector<HTMLFormElement>(".pilot-ask")!;
+  const field = form.querySelector("input")!;
+  const nav = bar.querySelector<HTMLElement>(".pilot-actions")!;
+  const wide = matchMedia("(min-width:1050px)");
+  const used = new Set<string>();
+  field.placeholder = copy.placeholder;
   const recent: Question["recent"] = [];
   let request: AbortController | undefined;
   let plan: Plan | undefined;
@@ -65,6 +140,7 @@ export function mountPilot({
   let focus: Destination | null = null;
   let marker: HTMLElement | undefined;
   let enabled = false;
+  let muted = false;
 
   function dock() {
     const container = panel.open ? panel : document.body;
@@ -153,35 +229,95 @@ export function mountPilot({
     minimize.textContent = value ? "+" : "−";
   }
 
-  function message(text: string) {
+  // Questions worth asking from where the visitor is standing.
+  function suggest(shortcuts: Shortcut[]) {
+    const study = panel.open ? panel.dataset.study : undefined;
+    const questions =
+      enabled && !request && !shortcuts.length
+        ? copy.starters[isStudyId(study) ? study : "lake"]
+            .filter((question) => !used.has(question))
+            .map((label) => ({ label, run: () => void ask(label) }))
+        : [];
+    const options = [...shortcuts, ...questions].slice(0, 3);
+    chips.hidden = !options.length;
+    chips.replaceChildren(
+      ...options.map(({ label, run }) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.textContent = label;
+        chip.onclick = run;
+        return chip;
+      }),
+    );
+  }
+
+  function message(text: string, shortcuts: Shortcut[] = []) {
     dock();
     bar.hidden = false;
     collapse(false);
     speak.textContent = text;
     scroller.scrollTop = 0;
-    stop.hidden = !request;
-    bar.setAttribute("aria-busy", String(!!request));
+    const busy = !!request;
+    stop.hidden = !busy;
+    bar.setAttribute("aria-busy", String(busy));
+    form.hidden = !enabled;
     const count = plan?.steps.length ?? 0;
-    prev.hidden = index === 0 || !count;
-    next.hidden = count < 2;
-    next.textContent = index === count - 1 ? "Finish ✓" : "Next →";
-    position.textContent = request
+    const more = index < count - 1;
+    prev.hidden = !(index > 0 || (tour.active && !count && tour.index > 0));
+    next.hidden = !(more || tour.active || count > 1);
+    next.textContent = more
+      ? "Continue →"
+      : !tour.active
+        ? "Done ✓"
+        : tour.next
+          ? "Next stop: " + tour.next + " →"
+          : "Finish tour ✓";
+    nav.hidden = busy || (prev.hidden && next.hidden);
+    position.textContent = busy
       ? "Thinking…"
       : count > 1
         ? index + 1 + " / " + count
-        : "DeepSeek";
+        : tour.active
+          ? "Stop " + (tour.index + 1) + " of " + tour.total
+          : "";
+    suggest(shortcuts);
   }
 
   function show(i: number) {
     const step = plan?.steps[i];
     if (!plan || !step) return;
     index = i;
-    message(
-      plan.steps.length === 1 || (!i && plan.cards.length)
-        ? plan.reply
-        : step.caption,
-    );
     go(step.target);
+    // The answer always comes first; later steps narrate themselves.
+    message(i ? step.caption : plan.reply);
+  }
+
+  // Keep the tour going from inside a project, without sending the visitor
+  // back to the lake to find the next stop.
+  function travel(delta: number) {
+    if (delta > 0 && !tour.next) {
+      panel.close();
+      tour.end();
+      plan = undefined;
+      index = 0;
+      asked.hidden = true;
+      cards.hidden = true;
+      message(copy.farewell, [
+        {
+          label: copy.contact + " ↗",
+          run: () => {
+            dismiss();
+            jump("contact");
+          },
+        },
+        {
+          label: copy.resume + " ↗",
+          run: () => location.assign("/israel-araujo.pdf"),
+        },
+      ]);
+      return;
+    }
+    tour.travel(delta);
   }
 
   function follow(target: Destination) {
@@ -193,8 +329,6 @@ export function mountPilot({
   function cancel() {
     request?.abort();
     request = undefined;
-    intro.removeAttribute("aria-busy");
-    itinerary.removeAttribute("aria-busy");
   }
   function dismiss() {
     cancel();
@@ -202,6 +336,7 @@ export function mountPilot({
     bar.hidden = true;
     cards.replaceChildren();
     cards.hidden = true;
+    asked.hidden = true;
     plan = undefined;
   }
   function interrupt() {
@@ -234,10 +369,12 @@ export function mountPilot({
     index = 0;
     const run = new AbortController();
     request = run;
-    if (mode === "tour") {
-      intro.setAttribute("aria-busy", "true");
-      itinerary.setAttribute("aria-busy", "true");
-    } else message("Pingo is finding the right spot…");
+    if (mode === "ask") {
+      used.add(text);
+      asked.textContent = text;
+      asked.hidden = false;
+      message(portuguese ? "Já te mostro…" : "Let me show you…");
+    }
     try {
       const response = await fetch("/api/pingo", {
         method: "POST",
@@ -276,10 +413,27 @@ export function mountPilot({
     }
   }
 
-  function inspect(target: Destination, caption?: string) {
+  function inspect(target: Destination, caption: string) {
     dismiss();
-    if (caption) message(caption);
     go(target);
+    message(caption);
+  }
+
+  // Open the conversation beside the project. False when there is nowhere to
+  // have one, so the caller can fall back to the command menu.
+  function compose() {
+    if (!enabled || !panel.open) return false;
+    if (bar.hidden) message(copy.greeting(panel.getAttribute("aria-label")!));
+    collapse(false);
+    field.focus();
+    return true;
+  }
+
+  // On a wide screen the guide waits beside each project, unless dismissed.
+  function greet() {
+    if (!enabled || muted || !bar.hidden || !panel.open || !wide.matches)
+      return;
+    message(copy.greeting(panel.getAttribute("aria-label")!));
   }
 
   function start() {
@@ -295,14 +449,26 @@ export function mountPilot({
       );
   }
   intro.onclick = start;
-  prev.onclick = () => show(index - 1);
-  next.onclick = () =>
-    index + 1 === (plan?.steps.length ?? 0) ? dismiss() : show(index + 1);
+  prev.onclick = () => (index > 0 ? show(index - 1) : travel(-1));
+  next.onclick = () => {
+    if (index < (plan?.steps.length ?? 0) - 1) show(index + 1);
+    else if (tour.active) travel(1);
+    else dismiss();
+  };
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    const text = field.value.trim();
+    if (!text) return;
+    field.value = "";
+    void ask(text);
+  };
   minimize.onclick = () => collapse(!bar.classList.contains("compact"));
   stop.onclick = dismiss;
-  bar.querySelector<HTMLButtonElement>(".exit")!.onclick = dismiss;
-  bar.querySelector<HTMLButtonElement>(".ask-again")!.onclick = openMenu;
-  panel.querySelector<HTMLButtonElement>(".ask-here")!.onclick = openMenu;
+  bar.querySelector<HTMLButtonElement>(".exit")!.onclick = () => {
+    muted = true;
+    dismiss();
+  };
+  panel.querySelector<HTMLButtonElement>(".ask-here")!.onclick = compose;
   panel.addEventListener("close", () => {
     if (panel.open) return;
     if (bar.parentElement === panel) dismiss();
@@ -322,6 +488,7 @@ export function mountPilot({
     .then((status) => {
       enabled = status?.enabled === true;
       document.body.classList.toggle("online", enabled);
+      greet();
       return enabled;
     })
     .catch(() => false);
@@ -334,6 +501,8 @@ export function mountPilot({
     dock,
     interrupt,
     inspect,
+    compose,
+    greet,
     leaveTour: tour.end,
   };
 }

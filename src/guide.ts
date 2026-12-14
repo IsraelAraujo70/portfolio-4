@@ -47,12 +47,9 @@ export function mountGuide({
   const ideas = menu.querySelector<HTMLElement>(".ideas")!;
   const mic = menu.querySelector<HTMLButtonElement>("#mic")!;
   const submit = menu.querySelector<HTMLButtonElement>(".send")!;
-  const notes = menu.querySelector<HTMLElement>(".memory")!;
-  const privacy = menu.querySelector<HTMLElement>(".privacy")!;
   let online = false;
   void pilot.ready.then((value) => {
     online = value;
-    privacy.hidden = !value;
     if (value) {
       input.placeholder = "Ask for a demo or a diagram…";
       input.setAttribute("aria-label", "Ask Pingo or find a command");
@@ -207,7 +204,7 @@ export function mountGuide({
     ideas.hidden = !online || typing || pilot.recent.length > 0;
     if (typing)
       choices = [
-        { label: "Ask Pingo", tag: "DeepSeek  ↵", keys: "", run: ask },
+        { label: "Ask Pingo", tag: "↵", keys: "", run: ask },
         ...choices,
       ];
     feedback.textContent = choices.length
@@ -298,17 +295,7 @@ export function mountGuide({
     pilot.interrupt();
     header.classList.add("sailed");
     input.value = "";
-    notes.hidden = pilot.recent.length === 0;
-    notes.replaceChildren();
-    for (const turn of pilot.recent) {
-      const question = document.createElement("b");
-      question.textContent = turn.question;
-      const answer = document.createElement("p");
-      answer.textContent = turn.answer;
-      notes.append(question, answer);
-    }
     menu.showModal();
-    notes.scrollTop = notes.scrollHeight;
     refresh();
     if (matchMedia("(pointer:fine)").matches) input.focus();
   }
@@ -321,7 +308,8 @@ export function mountGuide({
 
     event.preventDefault();
     if (menu.open) menu.close();
-    else open();
+    // Inside a project the conversation lives beside the demo, not over it.
+    else if (!pilot.compose()) open();
   });
   return open;
 }

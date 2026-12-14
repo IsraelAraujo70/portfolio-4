@@ -72,3 +72,28 @@ test("audio starts only on request and toggles off",async({page})=>{
   await sound.click()
   await expect(sound).toHaveAttribute("aria-pressed","false")
 })
+
+test("the tour continues from inside a project and ends with a way to reach Israel",async({page})=>{
+  await page.goto('/')
+  await page.getByRole("button",{name:"Take a tour"}).click()
+  await page.getByRole('button',{name:/Find the bug/}).click()
+  const guide=page.getByLabel('Pingo guide')
+  await expect(page.getByRole('dialog',{name:'Anabasis'})).toBeVisible()
+  await expect(guide).toContainText('Stop 1 of 4')
+  await expect(guide.getByRole('button',{name:'Back'})).toBeHidden()
+  for(const [next,opened,stop] of [['Hail','Hail',2],['Computer Use','Computer Use',3],['InsiderXL','InsiderXL',4]] as const){
+    await guide.getByRole('button',{name:'Next stop: '+next+' →'}).click()
+    await expect(page.getByRole('dialog',{name:new RegExp(opened)})).toBeVisible()
+    await expect(guide).toContainText('Stop '+stop+' of 4')
+  }
+  await guide.getByRole('button',{name:'Back'}).click()
+  await expect(page.getByRole('dialog',{name:/Computer Use/})).toBeVisible()
+  await guide.getByRole('button',{name:'Next stop: InsiderXL →'}).click()
+  await guide.getByRole('button',{name:'Finish tour ✓'}).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole("button",{name:"Take a tour"})).toBeVisible()
+  await expect(guide).toContainText('all four lakes')
+  await guide.getByRole('button',{name:/Get in touch/}).click()
+  await expect(page).toHaveURL(/#contact$/)
+  await expect(guide).toBeHidden()
+})

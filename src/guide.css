@@ -35,12 +35,8 @@
   #pingo:focus-within{margin-top:min(9dvh,60px)}
 }
 .send{background:#ffbb93;border-radius:50%;color:#171824;font:23px sans-serif;width:36px;height:36px;flex:none}
-.memory{max-height:min(21dvh,182px);overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain;margin-bottom:12px;font-size:14px}
-#pingo .memory p{font-size:14px;line-height:1.5;margin:6px 0 12px;color:#ded9ed}
-#pingo .privacy{font-size:11px;margin:10px 0 0}
-#pingo:has(.memory:not([hidden])) #options{max-height:min(25dvh,172px)}
 .query #mic{flex:none}
-@media(max-width:550px){.query{gap:4px;padding-inline:10px 6px}.query>svg{display:none}#pingo .query input{font-size:16px}#pingo .privacy{font-size:10px}}
+@media(max-width:550px){.query{gap:4px;padding-inline:10px 6px}.query>svg{display:none}#pingo .query input{font-size:16px}}
 .ideas{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0 6px}
 .ideas button{color:#ffcfab;border:1px solid #eaa07f66;font-weight:600;font-size:13px;line-height:1.3;border-radius:50px;padding:9px 13px}
 .ideas button:hover{background:#fdac8119}

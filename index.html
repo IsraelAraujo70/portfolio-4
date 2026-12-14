@@ -155,12 +155,17 @@
         <button class="exit" aria-label="Dismiss guide">×</button>
       </div>
       <div class="pilot-body">
+        <p class="asked" hidden></p>
         <p class="narration" role="status" aria-live="polite"></p>
         <div class="pingo-cards" hidden></div>
+        <div class="suggest" role="group" aria-label="Suggested questions" hidden></div>
       </div>
-      <div class="pilot-actions">
-        <button class="ask-again">Ask Pingo…</button>
-        <button class="go-back" aria-label="Previous AI stop">←</button>
+      <form class="pilot-ask" hidden>
+        <input type="text" maxlength="600" autocomplete="off" enterkeyhint="send" aria-label="Ask Pingo a question" placeholder="Ask Pingo anything…">
+        <button aria-label="Send question">↑</button>
+      </form>
+      <div class="pilot-actions" hidden>
+        <button class="go-back" aria-label="Back">←</button>
         <button class="go-next">Next →</button>
       </div>
     </aside>
@@ -174,14 +179,12 @@
     <div><h2 id="guide-name">Hey, I’m <i>Pingo.</i></h2><p>Your guide to the lakes of Ouro Fino.</p></div>
     <button class="exit" aria-label="Close commands">×</button>
   </div>
-  <div class="memory" hidden></div>
   <div class="query">
     <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>
     <input id="intent" type="text" role="combobox" aria-expanded="true" aria-controls="options" aria-label="Find a command" autocomplete="off" maxlength="120" autocapitalize="off" placeholder="Try “show me a bug”" spellcheck="false">
     <button id="mic" hidden type="button" aria-label="Dictate a command" aria-pressed="false" title="Dictate a command"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 1 0 14 0m-7 7v4"/></svg></button>
   <button class="send" hidden type="button" aria-label="Ask Pingo about this">↑</button>
   </div>
-  <p class="privacy" hidden>DeepSeek via OpenRouter receives your question, current stop and last four exchanges. Keep personal details out.</p>
   <div class="ideas" hidden>
     <button data-example="Walk me through a double refund. Draw the two workers’ steps and let me change the order amount.">Play with a refund</button>
     <button data-example="Show a before-and-after chart of auction bid times, then draw how the queue works.">Chart the bids</button>

@@ -112,7 +112,9 @@ test("Pingo answers with cards, runs the demo and follows a card button", async 
 });
 
 for (const width of [320, 390, 760]) {
-  test(`cards never hide the scoreboard after narrowing to ${width}px`, async ({ page }) => {
+  test(`cards never hide the scoreboard after narrowing to ${width}px`, async ({
+    page,
+  }) => {
     // Narrowing after the answer is what used to push the scoreboard away.
     await askPingo(page);
     await page.setViewportSize({ width, height: 640 });
@@ -129,3 +131,51 @@ for (const width of [320, 390, 760]) {
     ).toBe(true);
   });
 }
+
+test("inside a project the conversation happens beside the demo, never in a menu over it", async ({
+  page,
+}) => {
+  const questions: string[] = [];
+  await page.route("**/api/pingo", (route) => {
+    const request = route.request();
+    if (request.method() === "POST")
+      questions.push(request.postDataJSON().text);
+    return route.fulfill({
+      json:
+        request.method() === "GET"
+          ? { enabled: true }
+          : {
+              reply: "Hail fills the form while you hold the book.",
+              steps: [],
+              cards: [],
+            },
+    });
+  });
+  await page.goto("/#hail");
+  await expect(page.locator("body")).toHaveClass(/online/);
+  const guide = page.getByLabel("Pingo guide");
+  const invite = page.getByRole("button", { name: "Ask Pingo ✳" });
+  // On a wide screen the guide is already waiting; on a phone it is one tap away.
+  if (await invite.isVisible()) await invite.click();
+  await expect(guide).toContainText("This is Hail");
+  await expect(page.getByRole("dialog", { name: /Pingo/ })).toBeHidden();
+  await expect(page.getByText(/DeepSeek/)).toHaveCount(0);
+
+  await guide.getByRole("button", { name: "Explain it simply" }).click();
+  await expect(guide.locator(".asked")).toHaveText("Explain it simply");
+  await expect(guide.locator(".narration")).toContainText("hold the book");
+  await expect(
+    guide.getByRole("button", { name: "Explain it simply" }),
+  ).toHaveCount(0);
+
+  const field = guide.getByRole("textbox", { name: "Ask Pingo a question" });
+  await field.fill("is it open source?");
+  await field.press("Enter");
+  await expect(guide.locator(".asked")).toHaveText("is it open source?");
+  await expect(field).toHaveValue("");
+  expect(questions).toEqual(["Explain it simply", "is it open source?"]);
+
+  await page.keyboard.press("Control+k");
+  await expect(field).toBeFocused();
+  await expect(page.getByRole("dialog", { name: "Hail" })).toBeVisible();
+});

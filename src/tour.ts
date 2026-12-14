@@ -9,7 +9,7 @@ const stops = [
   {name:'InsiderXL',title:'A bid in',end:'under a second.',story:'Text bids took 21.6 seconds to get a reply. Separating the queues brought the median down to 0.69 seconds in a staging load test.',action:'Compare the runs',x:.83,y:.43},
 ] as const
 
-export function mountTour(header:HTMLElement,lake:ReturnType<typeof mountLake>,openStep:(target:Destination, caption?:string)=>void,onEnd:()=>void) {
+export function mountTour(header:HTMLElement,lake:ReturnType<typeof mountLake>,openStep:(target:Destination, caption:string)=>void,onEnd:()=>void) {
   const intro=header.querySelector<HTMLElement>('.intro')!
   const panel=header.querySelector<HTMLElement>('#itinerary')!
   const start=header.querySelector<HTMLButtonElement>('#tour')!
@@ -52,13 +52,6 @@ export function mountTour(header:HTMLElement,lake:ReturnType<typeof mountLake>,o
   const boat=header.querySelector<HTMLButtonElement>('.boat')!
   let lines:Plan['steps']=[]
   let index=-1
-  function updateCaption(){
-    const item=stops[index]
-    if(!item)return
-    const caption=lines.find(step=>step.target===targets[index])?.caption
-    stopName.textContent='0'+(index+1)+' / 04   ·   '+item.name+(caption?'  ✳ Pingo':'')
-    panel.querySelector('p')!.textContent=caption||item.story
-  }
   function visit(i:number){
     const first=index===-1
     const stop=stops[i]
@@ -68,13 +61,14 @@ export function mountTour(header:HTMLElement,lake:ReturnType<typeof mountLake>,o
     intro.hidden=true
     panel.hidden=false
     route.hidden=false
-    updateCaption()
+    stopName.textContent='0'+(i+1)+' / 04   ·   '+stop.name
+    panel.querySelector('p')!.textContent=stop.story
     boat.setAttribute('aria-label','Open '+stop.name+' with Pingo')
     panel.querySelector('h2 span')!.textContent=stop.title
     panel.querySelector('h2 i')!.textContent=stop.end
 
     detail.textContent=stop.action+' ↗'
-    detail.onclick=()=>openStep(targets[i], lines.find(s=>s.target===targets[i])?.caption)
+    detail.onclick=()=>openStep(targets[i], lines.find(s=>s.target===targets[i])?.caption??stop.story)
     prev.disabled=i===0
     next.textContent=i===stops.length-1?'Finish ✓':'Next →'
     for(const [j,b] of beacons.entries())b.setAttribute('aria-current',j===i?'step':'false')
@@ -109,9 +103,14 @@ export function mountTour(header:HTMLElement,lake:ReturnType<typeof mountLake>,o
   })
   return {
     start:()=>{lines=[];visit(0)},end,
-    setCaptions:(steps:Plan['steps'])=>{lines=steps;updateCaption()},
+    setCaptions:(steps:Plan['steps'])=>{lines=steps},
     get current(){return targets[index]??null},
     get active(){return index>=0},
+    get index(){return index},
+    total:stops.length,
+    get next(){return stops[index+1]?.name??null},
+    // Move along the route and open that stop's project, staying in the tour.
+    travel:(delta:number)=>{visit(index+delta);if(index>=0)detail.click()},
     openStop:()=>detail.click()
   }
 }
