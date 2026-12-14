@@ -4,6 +4,7 @@ test("explores all check-then-act interleavings and exposes the $200 double refu
   page,
 }) => {
   await page.goto("/#anabasis");
+  await page.locator("details.deep summary").click();
   const dialog = page.getByRole("dialog", { name: "Anabasis" });
   const explorer = dialog.getByRole("region", {
     name: "Interactive refund race explorer",
@@ -42,6 +43,7 @@ test("switching to atomic claim proves zero failures across all orders", async (
   page,
 }) => {
   await page.goto("/#anabasis");
+  await page.locator("details.deep summary").click();
   const dialog = page.getByRole("dialog", { name: "Anabasis" });
   const explorer = dialog.getByRole("region", {
     name: "Interactive refund race explorer",
@@ -77,6 +79,7 @@ test("remains legible with no horizontal overflow at 320px", async ({
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/#anabasis");
+  await page.locator("details.deep summary").click();
   const dialog = page.getByRole("dialog", { name: "Anabasis" });
   const explorer = dialog.getByRole("region", {
     name: "Interactive refund race explorer",
@@ -84,13 +87,13 @@ test("remains legible with no horizontal overflow at 320px", async ({
 
   await explorer.getByRole("button", { name: "Explore all orders" }).click();
   await expect(explorer).toContainText("$200");
-  expect(
-    await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
-  ).toBe(true);
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
 
   await explorer.getByRole("button", { name: "Apply atomic fix →" }).click();
   await expect(explorer).toContainText("0 of 4 orders fail");
-  expect(
-    await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
-  ).toBe(true);
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
 });

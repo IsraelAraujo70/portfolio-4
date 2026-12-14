@@ -49,14 +49,19 @@ test("the refund example distinguishes a race from an atomic claim", async ({
   page,
 }) => {
   await page.goto("/#anabasis");
+  await page.locator("details.deep summary").click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "Explore all orders" }).click()
-  await expect(dialog.getByText("$200",{exact:true})).toBeVisible()
-  await expect(dialog).toContainText("Double refund")
-  await dialog.getByRole("button",{name:/Apply atomic fix/}).click()
-  await expect(dialog.getByRole("paragraph").filter({hasText:/^\$100$/})).toBeVisible()
-  await expect(dialog).toContainText("0 of 4 orders fail")
-  await expect(dialog).not.toContainText("Double refund")
+  await dialog.getByRole("button", { name: "Explore all orders" }).click();
+  await expect(
+    dialog.locator(".deep").getByText("$200", { exact: true }),
+  ).toBeVisible();
+  await expect(dialog).toContainText("Double refund");
+  await dialog.getByRole("button", { name: /Apply atomic fix/ }).click();
+  await expect(
+    dialog.getByRole("paragraph").filter({ hasText: /^\$100$/ }),
+  ).toBeVisible();
+  await expect(dialog).toContainText("0 of 4 orders fail");
+  await expect(dialog).not.toContainText("Double refund");
 });
 for (const [study, tab, evidence] of [
   ["hail", "Local GGUF", "GGUF"],
@@ -65,6 +70,7 @@ for (const [study, tab, evidence] of [
 ]) {
   test(`${study} switches to ${tab}`, async ({ page }) => {
     await page.goto("/#" + study);
+    await page.locator("details.deep summary").click();
     const dialog = page.getByRole("dialog");
     const option = dialog.getByRole("tab", { name: new RegExp(tab) });
     await option.click();
@@ -75,3 +81,22 @@ for (const [study, tab, evidence] of [
     ).toBe(true);
   });
 }
+test("a project shows what it does in three steps, before any technical text", async ({
+  page,
+}) => {
+  await page.goto("/#anabasis");
+  const showcase = page.locator(".showcase");
+  const scene = showcase.locator(".show-stage");
+  await showcase.getByRole("button", { name: /The bug/ }).click();
+  await expect(scene).toContainText("$200");
+  await expect(scene).toContainText("Paid twice");
+  await showcase.getByRole("button", { name: /The search/ }).click();
+  await expect(scene).toContainText("18 / 20");
+  await showcase.getByRole("button", { name: /The fix/ }).click();
+  await expect(scene).toContainText("$100");
+  await expect(scene).toContainText("Paid once");
+  await expect(showcase.locator(".beat-caption")).toHaveText(
+    "Claim the order before paying. The second job stops.",
+  );
+  await expect(page.locator("details.deep .rf__money")).toBeHidden();
+});

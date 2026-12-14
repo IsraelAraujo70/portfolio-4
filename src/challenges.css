@@ -439,35 +439,6 @@ body[data-mode="iphone"] .play-challenges {
   margin-top: 8px;
 }
 
-/* The 30-second version of each project, for visitors who read only this. */
-.brief {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-.brief div {
-  padding: 14px 16px;
-  border: 1px solid var(--study-line);
-  border-radius: 14px;
-  background: var(--study-surface);
-}
-.brief div:last-child {
-  border-color: #64d7b86b;
-  background: #1d2c30;
-}
-.brief h3 {
-  margin: 0 0 6px;
-  color: var(--study-cool);
-}
-.brief div:last-child h3 {
-  color: #8fe6c8;
-}
-.brief p {
-  margin: 0;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: var(--study-ink);
-}
 .quest {
   margin-top: 12px;
   padding: 20px;
@@ -485,9 +456,4 @@ body[data-mode="iphone"] .play-challenges {
 }
 .quest[data-started] .pitch {
   display: none;
-}
-@media (max-width: 900px) {
-  .brief {
-    grid-template-columns: 1fr;
-  }
 }

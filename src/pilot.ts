@@ -37,7 +37,7 @@ const copy = pt
       greeting: (name: string) =>
         "Este é o " +
         name +
-        ". Comece pelo resumo lá em cima; no fim tem um desafio opcional. Pode me perguntar o que quiser.",
+        ". A animação mostra o projeto em três passos. Pode me perguntar o que quiser.",
       farewell:
         "Esses são os quatro lagos. Quer continuar a conversa? Pode perguntar aqui ou falar direto com o Israel.",
       hint: "Me dá uma pista",
@@ -73,7 +73,7 @@ const copy = pt
       greeting: (name: string) =>
         "This is " +
         name +
-        ". Start with the summary up top; there’s an optional challenge at the end. Ask me anything.",
+        ". The animation shows it in three steps. Ask me anything.",
       farewell:
         "That’s all four lakes. Want to keep going? Ask me here, or talk to Israel directly.",
       hint: "Give me a hint",
@@ -200,6 +200,8 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
         article.scrollTop = 0;
         return;
       }
+      // Demos live in the folded technical section.
+      panel.querySelector("details.deep")?.setAttribute("open", "");
       if (target === "refund" || target === "fix") {
         panel
           .querySelector<HTMLButtonElement>(

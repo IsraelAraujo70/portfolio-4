@@ -1,6 +1,7 @@
 import { t, locale, switchLanguage } from "./i18n";
 import { mountChallenge, mountPassport } from "./challenges";
 import { mountWorkspace } from "./workspace";
+import { mountShowcase } from "./showcase";
 import { mountPilot } from "./pilot";
 import { mountGuide } from "./guide";
 import { mountTour } from "./tour";
@@ -49,6 +50,7 @@ function showStudy() {
   dialog.querySelector(".share")!.textContent = t("Copy link", "Copiar link");
   const id = button.dataset.study;
   mountStudies(article, id, studyController.signal);
+  mountShowcase(article, id, studyController.signal);
   mountChallenge(article, id, studyController.signal, (next) => {
     if (next === "work") {
       pilot.dismiss();

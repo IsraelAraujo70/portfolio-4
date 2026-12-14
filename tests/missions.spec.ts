@@ -5,7 +5,7 @@ async function play(page: Page, id: string) {
   const quest = page.locator(".quest");
   await expect(quest).toContainText("0 / 4 stamps");
   // The project comes first; the challenge waits at the end until asked for.
-  await expect(page.locator(".brief")).toContainText("The problem");
+  await expect(page.locator(".showcase .numbers")).toBeVisible();
   await expect(quest.locator(".activity")).toBeHidden();
   await quest.getByRole("button", { name: "Start the challenge →" }).click();
   return quest;
@@ -182,10 +182,14 @@ test("every project is shown before its challenge, and the game waits to be aske
   ).toBeTruthy();
   for (const id of ["anabasis", "hail", "agents", "auction"]) {
     await page.goto("/#" + id);
-    const brief = page.locator("#project .brief");
-    for (const part of ["The problem", "What I built", "The result"])
-      await expect(brief).toContainText(part);
-    await expect(brief).toBeInViewport();
+    // What it does, shown before anything to read or play.
+    const showcase = page.locator("#project .showcase");
+    await expect(showcase.locator(".beats button")).toHaveCount(4);
+    await expect(showcase.locator(".numbers > div")).toHaveCount(3);
+    await expect(showcase).toBeInViewport();
+    await expect(page.locator("#project details.deep")).not.toHaveAttribute(
+      "open",
+    );
     const quest = page.locator("#project .quest");
     await expect(quest).not.toBeInViewport();
     await expect(quest.locator(".activity")).toBeHidden();
@@ -194,6 +198,6 @@ test("every project is shown before its challenge, and the game waits to be aske
         .locator("#project .study__body > *")
         .last()
         .getAttribute("class"),
-    ).toBe("quest");
+    ).toBe("next-project");
   }
 });
