@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#10111b" />
+    <title>Israel Araújo — AI & Systems Engineer</title>
+    <meta
+      name="description"
+      content="AI agents, developer tools and distributed systems by Israel Araújo. Explore a voice-controlled Rust browser, model checking and the engineering behind a live auction."
+    />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header id="top">
+      <div class="scene" aria-hidden="true">
+        <canvas></canvas><canvas id="lake"></canvas>
+      </div>
+      <nav class="wrap">
+        <a class="logo" href="#top" aria-label="Israel Araújo, home"
+          ><img src="/mark.svg" alt="" width="44" height="44"
+        /></a>
+        <a href="#work">Work</a><a href="#about">About</a
+        ><a href="/israel-araujo.pdf">Résumé ↗</a
+        ><a class="outline" href="#contact">Get in touch <span>↗</span></a>
+      </nav>
+      <div class="intro wrap">
+        <div class="eyebrow">
+          <b aria-hidden="true">✳</b> AI & Systems Engineer
+        </div>
+        <h1>Israel <i>Araújo</i></h1>
+        <p>
+          I build agents that use computers and the systems that keep them in
+          check.
+        </p>
+        <a class="cta" href="#work">Explore my work <span>↓</span></a>
+      </div>
+      <div class="caption wrap">
+        <div>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            aria-hidden="true"
+          >
+            <path d="M12 22C9 18 4 13 4 9a8 8 0 0 1 16 0c0 4-5 9-8 13Z" />
+            <circle cx="12" cy="9" r="3" />
+          </svg>
+          Ouro Fino, BR <time></time>
+        </div>
+        <label title="Adjust the light"
+          ><span aria-hidden="true">☾</span
+          ><input
+            aria-label="Landscape brightness"
+            type="range"
+            value="50"
+          /><span aria-hidden="true">☼</span></label
+        >
+      </div>
+    </header>
+    <main>
+      <section class="wrap" id="work">
+        <div class="section-head">
+          <h2>Selected <i>work</i></h2>
+          <small>01 — 04</small>
+        </div>
+        <div class="projects">
+          <button data-study="anabasis">
+            <span class="glyph"></span><strong>Anabasis</strong
+            ><span>How two workers can refund the same payment twice.</span
+            ><small>Rust · TLA+</small>
+          </button>
+          <button data-study="hail">
+            <span class="glyph"></span><strong>Hail</strong
+            ><span
+              >A browser you can drive with your voice while your hands are
+              busy.</span
+            ><small>Rust · WebKit</small>
+          </button>
+          <button data-study="agents">
+            <span class="glyph"></span><strong>Computer Use</strong
+            ><span
+              >Letting an agent work on a Mac without stealing your focus.</span
+            ><small>Rust · Accessibility</small>
+          </button>
+          <button data-study="auction">
+            <span class="glyph"></span><strong>InsiderXL</strong
+            ><span
+              >Cutting median bid replies from 21.6s to 0.69s in a staging load
+              test.</span
+            ><small>AWS · TypeScript</small>
+          </button>
+        </div>
+      </section>
+      <section id="about" class="wrap">
+        <div>
+          <h2>About <i>me</i></h2>
+          <p>
+            I’m Israel, a software engineer based in Ouro Fino, in the hills of
+            Minas Gerais, Brazil.
+          </p>
+          <p>
+            I started out building websites for small businesses. These days I
+            work on the parts people notice when they break. Did the bid arrive
+            in time? Can an agent finish a task while you keep typing? What
+            happens when two requests land at once?
+          </p>
+          <a href="https://github.com/IsraelAraujo70">Find me on GitHub ↗</a>
+        </div>
+        <div class="history">
+          <h3>Experience</h3>
+          <dl>
+            <dt>Moneria <small>Oct 2026 — Now</small></dt>
+            <dd>Software Engineer</dd>
+            <dt>Metropolis Comics <small>Apr 2026 — Now</small></dt>
+            <dd>Full-Stack & AI Software Engineer · Contract</dd>
+            <dt>GarantiaBR <small>Oct 2025 — May 2026</small></dt>
+            <dd>Python Developer → Technical Lead</dd>
+            <dt>AdaSistemas <small>Jan — Oct 2025</small></dt>
+            <dd>Full-Stack Developer</dd>
+          </dl>
+        </div>
+      </section>
+    </main>
+    <footer id="contact">
+      <div class="wrap">
+        <h2>Get in <i>touch</i></h2>
+        <a class="email" href="mailto:israelaraujodeoliveira@gmail.com"
+          >israelaraujodeoliveira@gmail.com ↗</a
+        >
+        <div class="end">
+          <a href="https://www.linkedin.com/in/araisr/">LinkedIn ↗</a
+          ><a href="https://github.com/IsraelAraujo70">GitHub ↗</a
+          ><a href="https://x.com/calop1337">X ↗</a
+          ><a href="#top">Back to top ↑</a>
+        </div>
+      </div>
+    </footer>
+    <dialog aria-label="Project details">
+      <form method="dialog"><button aria-label="Close project">×</button></form>
+      <div id="study-root"></div>
+    </dialog>
+  </body>
+</html>
