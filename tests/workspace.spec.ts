@@ -4,6 +4,7 @@ test("switching between the lake, desktop and iPhone keeps the in-progress missi
   page,
 }) => {
   await page.goto("/#anabasis");
+  await page.getByRole("button", { name: "Start the challenge →" }).click();
   const worker = page.locator("[data-worker=A]");
   await worker.click();
   await page.locator("#project [data-view=desktop]").click();

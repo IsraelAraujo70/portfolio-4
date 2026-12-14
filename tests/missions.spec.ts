@@ -4,6 +4,10 @@ async function play(page: Page, id: string) {
   await page.goto("/#" + id);
   const quest = page.locator(".quest");
   await expect(quest).toContainText("0 / 4 stamps");
+  // The project comes first; the challenge waits at the end until asked for.
+  await expect(page.locator(".brief")).toContainText("The problem");
+  await expect(quest.locator(".activity")).toBeHidden();
+  await quest.getByRole("button", { name: "Start the challenge →" }).click();
   return quest;
 }
 
@@ -27,7 +31,7 @@ test("drive both workers, try a failed fix and prove one payment", async ({
   await step("BAB");
   await expect(quest.locator(".payout strong")).toHaveText("$100");
   await expect(quest.locator(".reward")).toContainText("stamp earned");
-  await quest.getByText("Play Hail →").click();
+  await quest.getByText("Next project: Hail →").click();
   await expect(page).toHaveURL(/#hail$/);
   await page.reload();
   await expect(quest).toContainText("1 / 4 stamps");
@@ -98,7 +102,10 @@ test("tour navigation alone never plays or awards a mission", async ({
   await page.goto("/");
   await page.locator("#tour").click();
   await page.locator("#itinerary .cta").click();
-  await expect(page.locator(".payout strong")).toHaveText("$0");
+  await expect(page.locator(".quest .start")).toHaveText(
+    "Start the challenge →",
+  );
+  await expect(page.locator(".payout")).toHaveCount(0);
   await expect(page.locator(".rf__money")).toHaveText("$0");
   await page.locator(".go-next").click();
   await expect(page.locator(".dc__input").first()).toHaveValue("");
@@ -117,6 +124,7 @@ test.describe("four-lake circuit", () => {
     const next = async () => {
       await quest.locator(".reward button").click();
       await expect(page.locator(".study__title")).toBeInViewport({ ratio: 1 });
+      await quest.locator(".start").click();
     };
     for (const move of "ABAB")
       await quest.locator("[data-worker=" + move + "]").click();
@@ -156,4 +164,36 @@ test.describe("four-lake circuit", () => {
     expect(card.suggestedFilename()).toBe("ouro-fino.png");
     await card.saveAs(test.info().outputPath("postcard.png"));
   });
+});
+
+test("every project is shown before its challenge, and the game waits to be asked for", async ({
+  page,
+}) => {
+  await page.goto("/");
+  // On the home page the list of projects comes before the invitation to play.
+  expect(
+    await page.evaluate(
+      () =>
+        document
+          .querySelector(".projects")!
+          .compareDocumentPosition(document.querySelector(".passport")!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ),
+  ).toBeTruthy();
+  for (const id of ["anabasis", "hail", "agents", "auction"]) {
+    await page.goto("/#" + id);
+    const brief = page.locator("#project .brief");
+    for (const part of ["The problem", "What I built", "The result"])
+      await expect(brief).toContainText(part);
+    await expect(brief).toBeInViewport();
+    const quest = page.locator("#project .quest");
+    await expect(quest).not.toBeInViewport();
+    await expect(quest.locator(".activity")).toBeHidden();
+    expect(
+      await page
+        .locator("#project .study__body > *")
+        .last()
+        .getAttribute("class"),
+    ).toBe("quest");
+  }
 });

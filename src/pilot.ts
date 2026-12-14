@@ -37,34 +37,32 @@ const copy = pt
       greeting: (name: string) =>
         "Este é o " +
         name +
-        ". Escolha uma pergunta ou me pergunte o que quiser.",
+        ". Comece pelo resumo lá em cima; no fim tem um desafio opcional. Pode me perguntar o que quiser.",
       farewell:
         "Esses são os quatro lagos. Quer continuar a conversa? Pode perguntar aqui ou falar direto com o Israel.",
+      hint: "Me dá uma pista",
+      playing: "Boa sorte! Se travar, me pede uma pista.",
       contact: "Falar com o Israel",
       resume: "Ver o currículo",
       starters: {
         lake: ["Quem é o Israel?", "Por onde eu começo?", "Como falo com ele?"],
         anabasis: [
           "Explica de um jeito simples",
-          "Me dá uma pista",
           "Mostra a correção",
           "Quanto tempo leva a verificação?",
         ],
         hail: [
           "Explica de um jeito simples",
-          "Me dá uma pista",
           "Por que criar um navegador pra isso?",
           "Roda na minha máquina?",
         ],
         agents: [
           "Explica de um jeito simples",
-          "Me dá uma pista",
           "Como isso foi medido?",
           "E sem a acessibilidade?",
         ],
         auction: [
           "Explica de um jeito simples",
-          "Me dá uma pista",
           "Quanto de computação economizou?",
           "O que o assistente de IA faz?",
         ],
@@ -73,9 +71,13 @@ const copy = pt
   : {
       placeholder: "Ask Pingo anything…",
       greeting: (name: string) =>
-        "This is " + name + ". Pick a question below or ask me anything.",
+        "This is " +
+        name +
+        ". Start with the summary up top; there’s an optional challenge at the end. Ask me anything.",
       farewell:
         "That’s all four lakes. Want to keep going? Ask me here, or talk to Israel directly.",
+      hint: "Give me a hint",
+      playing: "Good luck! If you get stuck, ask me for a hint.",
       contact: "Get in touch",
       resume: "Read the résumé",
       starters: {
@@ -86,25 +88,21 @@ const copy = pt
         ],
         anabasis: [
           "Explain it simply",
-          "Give me a hint",
           "Show me the fix",
           "How long does the check take?",
         ],
         hail: [
           "Explain it simply",
-          "Give me a hint",
           "Why build a browser for this?",
           "Does it run on my machine?",
         ],
         agents: [
           "Explain it simply",
-          "Give me a hint",
           "How was this measured?",
           "What happens without accessibility?",
         ],
         auction: [
           "Explain it simply",
-          "Give me a hint",
           "How much compute did it save?",
           "What does the AI assistant do?",
         ],
@@ -255,7 +253,12 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     const study = panel.open ? panel.dataset.study : undefined;
     const questions =
       enabled && !request && !shortcuts.length
-        ? copy.starters[isStudyId(study) ? study : "lake"]
+        ? [
+            ...(panel.querySelector(".quest[data-started] .reward[hidden]")
+              ? [copy.hint]
+              : []),
+            ...copy.starters[isStudyId(study) ? study : "lake"],
+          ]
             .filter((question) => !used.has(questionKey(question)))
             .map((label) => ({ label, run: () => void ask(label) }))
         : [];
@@ -488,6 +491,10 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
         "tour",
       );
   }
+  // A challenge just started: stay beside it with a hint ready.
+  article.addEventListener("challenge", () => {
+    if (enabled && !bar.hidden) message(copy.playing);
+  });
   article.addEventListener("focusin", (event) => {
     if (
       !bar.hidden &&

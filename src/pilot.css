@@ -127,3 +127,6 @@ body:not(.online) #project .ask-here,#project:has(#pilot:not([hidden])) .ask-her
     background-color: var(--peach);
   }
 }
+#project .ask-here{white-space:nowrap}
+/* Phones have their own share sheet; keep the title bar to the guide and close. */
+@media(max-width:400px){#project>form .share{display:none}}

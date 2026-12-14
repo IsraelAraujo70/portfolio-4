@@ -14,7 +14,15 @@
 .passport {
   font-size: 14px;
   color: #d6d0e3;
-  margin: 0 0 20px;
+  margin: 28px 0 0;
+  padding: 18px 20px;
+  border: 1px dashed #ffffff2e;
+  border-radius: 16px;
+}
+.passport p {
+  flex: 1 1 320px;
+  margin: 0;
+  line-height: 1.5;
 }
 .stamp-book {
   gap: 5px;
@@ -405,7 +413,8 @@
     padding: 3px 5px;
   }
 }
-.play-challenges {
+.play-challenges,
+.quest .start {
   background: #201a32c9;
   color: #ffdbb9;
   font-size: 13px;
@@ -415,7 +424,8 @@
   border-radius: 30px;
   padding: 9px 16px;
 }
-.play-challenges:hover {
+.play-challenges:hover,
+.quest .start:hover {
   background: #ffce9e;
   color: #211a32;
 }
@@ -427,4 +437,57 @@
 }
 body[data-mode="iphone"] .play-challenges {
   margin-top: 8px;
+}
+
+/* The 30-second version of each project, for visitors who read only this. */
+.brief {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.brief div {
+  padding: 14px 16px;
+  border: 1px solid var(--study-line);
+  border-radius: 14px;
+  background: var(--study-surface);
+}
+.brief div:last-child {
+  border-color: #64d7b86b;
+  background: #1d2c30;
+}
+.brief h3 {
+  margin: 0 0 6px;
+  color: var(--study-cool);
+}
+.brief div:last-child h3 {
+  color: #8fe6c8;
+}
+.brief p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--study-ink);
+}
+.quest {
+  margin-top: 12px;
+  padding: 20px;
+  border: 1px dashed #ffcc9e6e;
+  border-radius: 18px;
+  background: #201a3263;
+}
+.quest-heading small {
+  color: #ffbf93;
+}
+.quest .pitch {
+  margin: 0 0 14px;
+  color: var(--study-ink-2);
+  max-width: 62ch;
+}
+.quest[data-started] .pitch {
+  display: none;
+}
+@media (max-width: 900px) {
+  .brief {
+    grid-template-columns: 1fr;
+  }
 }
