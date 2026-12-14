@@ -179,3 +179,20 @@ test("inside a project the conversation happens beside the demo, never in a menu
   await expect(field).toBeFocused();
   await expect(page.getByRole("dialog", { name: "Hail" })).toBeVisible();
 });
+
+test("Continue and Back start at the title even for two steps in the same project", async ({
+  page,
+}) => {
+  await askPingo(page);
+  const article = page.locator("#study-root");
+  for (const direction of ["next", "back"]) {
+    await article.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    await page.locator("#pilot .go-" + direction).click();
+    await expect(
+      article.getByRole("heading", { name: "Anabasis" }),
+    ).toBeInViewport({ ratio: 1 });
+    await expect(article).toHaveJSProperty("scrollTop", 0);
+  }
+});

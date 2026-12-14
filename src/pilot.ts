@@ -105,6 +105,8 @@ const copy = portuguese
     };
 type Shortcut = { label: string; run: () => void };
 
+type StudyView = "title" | "detail";
+
 interface PilotOptions {
   lake: ReturnType<typeof mountLake>;
   tour: ReturnType<typeof mountTour>;
@@ -147,19 +149,29 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     if (bar.parentElement !== container) container.append(bar);
   }
 
+  const detailObserver = new ResizeObserver(align);
+
   function unmark() {
+    detailObserver.disconnect();
     marker?.classList.remove("pingo-focus");
     marker = undefined;
     bar.classList.remove("above-controls");
   }
 
-  function point(element: HTMLElement | null) {
+  function point(element: HTMLElement | null, view: StudyView = "detail") {
     unmark();
     if (!element) return;
     marker = element;
     element.classList.add("pingo-focus");
-    if (panel.open) align();
-    else if (element.matches(".caption label"))
+    if (panel.open) {
+      // A tour step highlights its demo without pulling the heading out of view.
+      if (view === "title") {
+        article.scrollTop = 0;
+        return;
+      }
+      align();
+      detailObserver.observe(article);
+    } else if (element.matches(".caption label"))
       bar.classList.add("above-controls");
     else element.scrollIntoView({ block: "center", behavior: "instant" });
   }
@@ -174,9 +186,8 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
       : Math.max(15, Math.min(95, (frame.height - box.height) * 0.35));
     article.scrollTop += box.top - frame.top - inset;
   }
-  new ResizeObserver(align).observe(article);
 
-  function go(target: Destination) {
+  function go(target: Destination, view: StudyView = "detail") {
     focus = target;
     const id = guideStops[target];
     if (id) {
@@ -190,7 +201,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
           ?.click();
         if (target === "refund")
           panel.querySelector<HTMLButtonElement>("[data-act=run]")?.click();
-        point(panel.querySelector(".rf__readout"));
+        point(panel.querySelector(".rf__readout"), view);
         return;
       }
       const control = panel.querySelector<HTMLButtonElement>(
@@ -199,8 +210,8 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
       control?.click();
       if (target === "hail") {
         panel.querySelector<HTMLButtonElement>("[data-dictate]")?.click();
-        point(panel.querySelector(".dc__sheet"));
-      } else point(control);
+        point(panel.querySelector(".dc__sheet"), view);
+      } else point(control, view);
       return;
     }
     panel.close();
@@ -283,11 +294,11 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     suggest(shortcuts);
   }
 
-  function show(i: number) {
+  function show(i: number, view: StudyView) {
     const step = plan?.steps[i];
     if (!plan || !step) return;
     index = i;
-    go(step.target);
+    go(step.target, view);
     // The answer always comes first; later steps narrate themselves.
     message(i ? step.caption : plan.reply);
   }
@@ -322,7 +333,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
 
   function follow(target: Destination) {
     const match = plan?.steps.findIndex((step) => step.target === target) ?? -1;
-    if (match >= 0) show(match);
+    if (match >= 0) show(match, "detail");
     else go(target);
   }
 
@@ -337,6 +348,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     cards.replaceChildren();
     cards.hidden = true;
     asked.hidden = true;
+    index = 0;
     plan = undefined;
   }
   function interrupt() {
@@ -399,7 +411,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
           result.reply,
         );
       renderCards(cards, result.cards, follow, pt);
-      if (result.steps.length) show(0);
+      if (result.steps.length) show(0, "detail");
       else message(result.reply);
     } catch (error) {
       if (request !== run) return;
@@ -415,7 +427,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
 
   function inspect(target: Destination, caption: string) {
     dismiss();
-    go(target);
+    go(target, "title");
     message(caption);
   }
 
@@ -449,9 +461,9 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
       );
   }
   intro.onclick = start;
-  prev.onclick = () => (index > 0 ? show(index - 1) : travel(-1));
+  prev.onclick = () => (index > 0 ? show(index - 1, "title") : travel(-1));
   next.onclick = () => {
-    if (index < (plan?.steps.length ?? 0) - 1) show(index + 1);
+    if (index < (plan?.steps.length ?? 0) - 1) show(index + 1, "title");
     else if (tour.active) travel(1);
     else dismiss();
   };

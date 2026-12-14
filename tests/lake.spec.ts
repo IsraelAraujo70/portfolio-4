@@ -97,3 +97,32 @@ test("the tour continues from inside a project and ends with a way to reach Isra
   await expect(page).toHaveURL(/#contact$/)
   await expect(guide).toBeHidden()
 })
+
+test("each tour stop opens at the title even after scrolling the previous project", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#tour").click();
+  await page.locator("#itinerary .cta").click();
+  const article = page.locator("#study-root");
+  for (const [name, direction] of [
+    ["Anabasis", ""],
+    ["Hail", "next"],
+    ["Computer Use", "next"],
+    ["InsiderXL", "next"],
+    ["Computer Use", "back"],
+  ]) {
+    if (direction) {
+      await article.evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+      });
+      await expect
+        .poll(() => article.evaluate((el) => el.scrollTop))
+        .toBeGreaterThan(0);
+      await page.locator("#pilot .go-" + direction).click();
+    }
+    const title = article.getByRole("heading", { name: new RegExp(name) });
+    await expect(title).toBeInViewport({ ratio: 1 });
+    await expect(article).toHaveJSProperty("scrollTop", 0);
+  }
+});
