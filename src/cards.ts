@@ -2,6 +2,7 @@ import type { Card } from "../server/cards";
 import type { Destination } from "../server/protocol";
 import { figures, type FigureId } from "../shared/figures";
 import "./cards.css";
+import { locale, pt, t } from "./i18n";
 
 function make<T extends keyof HTMLElementTagNameMap>(
   tag: T,
@@ -14,11 +15,11 @@ function make<T extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
-function plot(id: FigureId, portuguese: boolean) {
-  const { scope, values, digits, unit } = figures[id];
+function plot(id: FigureId) {
+  const { scope, scopePt, values, digits, unit } = figures[id];
   const chart = make("figure");
-  const labels = portuguese ? ["Antes", "Depois"] : ["Before", "After"];
-  chart.append(make("figcaption", scope));
+  const labels = [t("Before", "Antes"), t("After", "Depois")];
+  chart.append(make("figcaption", pt ? scopePt : scope));
   values.forEach((value, i) => {
     const row = make("div", undefined, "plot-row");
     const track = make("span");
@@ -28,7 +29,13 @@ function plot(id: FigureId, portuguese: boolean) {
     row.append(
       make("span", labels[i]),
       track,
-      make("b", value.toFixed(digits) + unit),
+      make(
+        "b",
+        value.toLocaleString(locale, {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+        }) + unit,
+      ),
     );
     chart.append(row);
   });
@@ -69,7 +76,6 @@ function sequence(items: string[]) {
 function renderBlock(
   b: Card["blocks"][number],
   go: (target: Destination) => void,
-  pt: boolean,
 ) {
   switch (b.kind) {
     case "p":
@@ -77,7 +83,7 @@ function renderBlock(
     case "code":
       return make("code", b.text);
     case "figure":
-      return plot(b.plot, pt);
+      return plot(b.plot);
     case "ol":
       return sequence(b.items);
     case "ul": {
@@ -103,7 +109,7 @@ function renderBlock(
       input.min = "1";
       input.max = String(Math.min(1000, Math.max(50, b.value * 2)));
       input.value = String(b.value);
-      const decimal = new Intl.NumberFormat(pt ? "pt-BR" : "en-US", {
+      const decimal = new Intl.NumberFormat(locale, {
         maximumFractionDigits: 2,
       });
       input.oninput = () => {
@@ -126,7 +132,6 @@ export function renderCards(
   host: HTMLElement,
   cards: Card[],
   go: (target: Destination) => void,
-  pt: boolean,
 ) {
   host.replaceChildren();
   host.hidden = !cards.length;
@@ -144,7 +149,7 @@ export function renderCards(
     head.setAttribute("aria-expanded", String(!i));
     head.onclick = () => select(i);
     body.hidden = i !== 0;
-    body.append(...card.blocks.map((b) => renderBlock(b, go, pt)));
+    body.append(...card.blocks.map((b) => renderBlock(b, go)));
     sheet.append(head, body);
     host.append(sheet);
     return { head, body, sheet };

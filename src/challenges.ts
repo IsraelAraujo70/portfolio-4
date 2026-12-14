@@ -5,23 +5,28 @@ import { mountFocusLab } from "./focus-lab";
 import { mountBidLab } from "./bid-lab";
 import "./challenges.css";
 import { savePostcard } from "./postcard";
+import { t } from "./i18n";
 
 const sites: StudyId[] = ["anabasis", "hail", "agents", "auction"];
 const lessons = {
   anabasis: {
     name: "Anabasis",
-    title: "Make it pay twice",
+    title: t("Make it pay twice", "Faça pagar duas vezes"),
     mount: mountRefundChallenge,
   },
-  hail: { name: "Hail", title: "Fix the transcript", mount: mountComicGame },
+  hail: {
+    name: "Hail",
+    title: t("Fix the transcript", "Corrija a transcrição"),
+    mount: mountComicGame,
+  },
   agents: {
     name: "Computer Use",
-    title: "Keep your focus",
+    title: t("Keep your focus", "Mantenha o foco"),
     mount: mountFocusLab,
   },
   auction: {
     name: "InsiderXL",
-    title: "Unblock the queue",
+    title: t("Unblock the queue", "Destrave a fila"),
     mount: mountBidLab,
   },
 };
@@ -49,11 +54,13 @@ function updateStamps() {
     ".play-challenges",
   )) {
     button.textContent = next
-      ? (earned.size ? "Continue" : "Play challenges") +
+      ? (earned.size
+          ? t("Continue", "Continuar")
+          : t("Play challenges", "Jogar os desafios")) +
         " · " +
         earned.size +
         "/4"
-      : "Save lake postcard ↓";
+      : t("Save lake postcard ↓", "Baixar o cartão-postal ↓");
     button.onclick = next
       ? () =>
           document
@@ -69,13 +76,16 @@ function updateStamps() {
       const stamp = document.createElement("img");
       stamp.src = "/stamps/" + id + ".svg";
       stamp.alt =
-        lessons[id].name + (earned.has(id) ? " collected" : " unsolved");
+        lessons[id].name +
+        (earned.has(id)
+          ? t(" collected", " conquistado")
+          : t(" unsolved", " pendente"));
       stamp.title = stamp.alt;
       stamp.className = earned.has(id) ? "earned" : "";
       book.append(stamp);
     }
     const count = document.createElement("span");
-    count.textContent = earned.size + " / 4 stamps";
+    count.textContent = earned.size + t(" / 4 stamps", " / 4 selos");
     book.append(count);
   }
 }
@@ -98,7 +108,10 @@ export function mountChallenge(
   const quest = document.createElement("section");
   quest.className = "quest";
   const lesson = lessons[id];
-  quest.setAttribute("aria-label", lesson.name + " challenge");
+  quest.setAttribute(
+    "aria-label",
+    t(lesson.name + " challenge", "Desafio " + lesson.name),
+  );
   quest.innerHTML = `
  <div class="quest-heading"><h3>${lesson.title}</h3><div class="stamp-book"></div></div>
  <div class="activity"></div>
@@ -126,11 +139,14 @@ export function mountChallenge(
       (site) => !earned.has(site),
     );
     reward.querySelector("strong")!.textContent = target
-      ? lesson.name + " stamp earned!"
-      : "All four stamps collected!";
+      ? t(
+          lesson.name + " stamp earned!",
+          "Selo " + lesson.name + " conquistado!",
+        )
+      : t("All four stamps collected!", "Os quatro selos são seus!");
     next.textContent = target
-      ? "Play " + lessons[target].name + " →"
-      : "Get your postcard →";
+      ? t("Play ", "Jogar ") + lessons[target].name + " →"
+      : t("Get your postcard →", "Pegar o cartão-postal →");
     next.onclick = () => advance(target ?? "work");
     reward.scrollIntoView({ block: "nearest", behavior: "instant" });
   }

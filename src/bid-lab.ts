@@ -1,4 +1,5 @@
 import "./bid-lab.css";
+import { t, locale } from "./i18n";
 
 type Stage = "break" | "route" | "solved";
 type Lane1Choice = "shared" | "bids" | "parallel";
@@ -60,26 +61,38 @@ const MIXED_CONGEST_MS = 42;
 const OWN_REPLY_MS = 180;
 
 const LANE1_CHOICES: readonly ChoiceSpec<Lane1Choice>[] = [
-  { value: "shared", label: "Bids + alerts" },
-  { value: "bids", label: "Bids only" },
-  { value: "parallel", label: "No order" },
+  { value: "shared", label: t("Bids + alerts", "Lances + alertas") },
+  { value: "bids", label: t("Bids only", "Só lances") },
+  { value: "parallel", label: t("No order", "Sem ordem") },
 ];
 
 const LANE2_CHOICES: readonly ChoiceSpec<Lane2Choice>[] = [
-  { value: "shared", label: "Shared line" },
-  { value: "per-bidder", label: "Per bidder" },
-  { value: "end", label: "After close" },
+  { value: "shared", label: t("Shared line", "Fila única") },
+  { value: "per-bidder", label: t("Per bidder", "Por participante") },
+  { value: "end", label: t("After close", "Após o fim") },
 ];
+
+const CHECK_RIVALS = t(`${TARGET_RIVALS}+ rivals`, `${TARGET_RIVALS}+ rivais`);
+const CHECK_JAM = t("Jam > 2.0s", "Trava > 2,0s");
+const CHECK_REPLY = t("Reply < 2.0s", "Resposta < 2,0s");
+const CHECK_ORDER = t("Order safe", "Ordem garantida");
 
 const cleanups = new WeakMap<HTMLElement, () => void>();
 let mountCounter = 0;
 
+function formatNum(value: number, digits: number): string {
+  return value.toLocaleString(locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+}
+
 function formatSec(ms: number): string {
-  return `${(ms / 1000).toFixed(2)}s`;
+  return `${formatNum(ms / 1000, 2)}s`;
 }
 
 function formatMoney(amount: number): string {
-  return `$${amount.toLocaleString("en-US")}`;
+  return `$${amount.toLocaleString(locale)}`;
 }
 
 function prefersReducedMotion(): boolean {
@@ -188,36 +201,36 @@ function computeModel(rivals: number, route: RouteConfig): ModelMetrics {
 function describeRouteTitle(route: RouteConfig): string {
   const l1 =
     route.lane1 === "shared"
-      ? "Bids + alerts"
+      ? t("Bids + alerts", "Lances + alertas")
       : route.lane1 === "bids"
-        ? "Bids only"
-        : "No order";
+        ? t("Bids only", "Só lances")
+        : t("No order", "Sem ordem");
   const l2 =
     route.lane2 === "shared"
-      ? "Shared line"
+      ? t("Shared line", "Fila única")
       : route.lane2 === "per-bidder"
-        ? "Per bidder"
-        : "After close";
+        ? t("Per bidder", "Por participante")
+        : t("After close", "Após o fim");
   return `${l1} → ${l2}`;
 }
 
 function describeRouteBlurb(route: RouteConfig): string {
   if (route.lane1 === "parallel") {
-    return "Bids race in parallel without a single ordering lane.";
+    return t("Bids race in parallel without a single ordering lane.", "Os lances correm em paralelo, sem uma única faixa de ordenação.");
   }
   if (route.lane2 === "end") {
-    return "Bids are recorded, while outgoing replies wait until the auction ends.";
+    return t("Bids are recorded, while outgoing replies wait until the auction ends.", "Os lances são registrados, mas as respostas só saem quando o leilão termina.");
   }
   if (route.lane1 === "bids" && route.lane2 === "per-bidder") {
-    return "Fast lane orders bids; each bidder's reply runs in its own parallel lane.";
+    return t("Fast lane orders bids; each bidder's reply runs in its own parallel lane.", "A faixa rápida ordena os lances; a resposta de cada participante segue na sua própria faixa paralela.");
   }
   if (route.lane1 === "shared" && route.lane2 === "per-bidder") {
-    return "Replies split at the end, but alerts still enter the bid-order queue first.";
+    return t("Replies split at the end, but alerts still enter the bid-order queue first.", "As respostas se dividem no final, mas os alertas ainda entram primeiro na fila de ordem dos lances.");
   }
   if (route.lane1 === "bids" && route.lane2 === "shared") {
-    return "Bid ordering is isolated, then all outgoing replies share one single funnel.";
+    return t("Bid ordering is isolated, then all outgoing replies share one single funnel.", "A ordem dos lances fica isolada, mas todas as respostas saem por um único funil.");
   }
-  return "Bids and all outgoing rival alerts share one single-file queue.";
+  return t("Bids and all outgoing rival alerts share one single-file queue.", "Lances e todos os alertas enviados aos rivais dividem a mesma fila única.");
 }
 
 function diagnoseFailure(
@@ -225,24 +238,37 @@ function diagnoseFailure(
   metrics: ModelMetrics,
 ): string {
   if (!metrics.orderSafe) {
-    return "Fast, but two bids arrived out of order! Without an ordered lane for bids, the wrong bidder can win.";
+    return t("Fast, but two bids arrived out of order! Without an ordered lane for bids, the wrong bidder can win.", "Rápido, mas dois lances chegaram fora de ordem! Sem uma faixa ordenada para os lances, o participante errado pode ganhar.");
   }
   if (!metrics.replyDelivered) {
-    return "Your bid landed, but no live reply went out. Bidders need instant confirmation while the auction is open.";
+    return t("Your bid landed, but no live reply went out. Bidders need instant confirmation while the auction is open.", "Seu lance entrou, mas nenhuma resposta saiu na hora. Quem participa precisa de confirmação imediata enquanto o leilão está aberto.");
   }
   if (metrics.routeMs !== null && metrics.routeMs >= SLA_MS) {
     if (route.lane1 === "shared" && route.lane2 === "per-bidder") {
-      return `Still ${formatSec(metrics.routeMs)} (goal: under 2.00s). Splitting replies at the end wasn't enough because alerts still clogged lane 1.`;
+      return t(
+        `Still ${formatSec(metrics.routeMs)} (goal: under 2.00s). Splitting replies at the end wasn't enough because alerts still clogged lane 1.`,
+        `Ainda ${formatSec(metrics.routeMs)} (meta: abaixo de 2,00s). Dividir as respostas no final não bastou, porque os alertas ainda entupiam a faixa 1.`,
+      );
     }
     if (route.lane1 === "bids" && route.lane2 === "shared") {
-      return `Still ${formatSec(metrics.routeMs)} (goal: under 2.00s). Bid order was quick, then your reply got stuck behind ${metrics.alerts} rival alerts in lane 2.`;
+      return t(
+        `Still ${formatSec(metrics.routeMs)} (goal: under 2.00s). Bid order was quick, then your reply got stuck behind ${metrics.alerts} rival alerts in lane 2.`,
+        `Ainda ${formatSec(metrics.routeMs)} (meta: abaixo de 2,00s). A ordem dos lances foi rápida, mas sua resposta ficou presa atrás de ${metrics.alerts} alertas de rivais na faixa 2.`,
+      );
     }
-    return `Reply took ${formatSec(metrics.routeMs)} (goal: under 2.00s). Rival alerts are still blocking your bid in the same queue.`;
+    return t(
+      `Reply took ${formatSec(metrics.routeMs)} (goal: under 2.00s). Rival alerts are still blocking your bid in the same queue.`,
+      `A resposta levou ${formatSec(metrics.routeMs)} (meta: abaixo de 2,00s). Os alertas dos rivais ainda bloqueiam seu lance na mesma fila.`,
+    );
   }
   if (metrics.rivals < TARGET_RIVALS) {
-    return `Your route hit ${metrics.routeMs !== null ? formatSec(metrics.routeMs) : "--"}, but ${metrics.rivals} rivals is too light. Raise rivals to ${TARGET_RIVALS}+ and test a bid to verify.`;
+    const reached = metrics.routeMs !== null ? formatSec(metrics.routeMs) : "--";
+    return t(
+      `Your route hit ${reached}, but ${metrics.rivals} rivals is too light. Raise rivals to ${TARGET_RIVALS}+ and test a bid to verify.`,
+      `Sua rota chegou a ${reached}, mas ${metrics.rivals} rivais é pouco. Suba para ${TARGET_RIVALS}+ rivais e teste um lance para confirmar.`,
+    );
   }
-  return "Test your route with a bid at 150+ rivals.";
+  return t("Test your route with a bid at 150+ rivals.", "Teste sua rota com um lance a partir de 150 rivais.");
 }
 
 function getHintText(
@@ -253,40 +279,40 @@ function getHintText(
 ): string {
   if (stage === "break") {
     return level === 0
-      ? "Small crowds hide queue jams. Raise Rival bidders to 150 or more, then send a bid."
-      : "Drag the Rival bidders slider to at least 150 and click any Bid button to push the shared queue past 2.0s.";
+      ? t("Small crowds hide queue jams. Raise Rival bidders to 150 or more, then send a bid.", "Poucos participantes escondem as travas da fila. Suba os participantes rivais para 150 ou mais e envie um lance.")
+      : t("Drag the Rival bidders slider to at least 150 and click any Bid button to push the shared queue past 2.0s.", "Arraste o controle de participantes rivais até pelo menos 150 e clique em qualquer botão de lance para levar a fila compartilhada além de 2,0s.");
   }
   if (stage === "solved") {
-    return "Mission complete! Try dragging Rival bidders between 20 and 300 or testing other routes to compare them side by side.";
+    return t("Mission complete! Try dragging Rival bidders between 20 and 300 or testing other routes to compare them side by side.", "Missão cumprida! Arraste os participantes rivais entre 20 e 300 ou teste outras rotas para compará-las lado a lado.");
   }
   if (level >= 1) {
-    return "Two rules must hold together: keep one strict lane solely for bid order, and keep other bidders' outgoing messages out of your reply path.";
+    return t("Two rules must hold together: keep one strict lane solely for bid order, and keep other bidders' outgoing messages out of your reply path.", "Duas regras precisam valer juntas: mantenha uma faixa rígida só para a ordem dos lances e tire as mensagens enviadas aos outros participantes do caminho da sua resposta.");
   }
   if (route.lane1 === "parallel") {
-    return "Ask: if two people bid at the same millisecond with no ordering line, how does the auction know who won?";
+    return t("Ask: if two people bid at the same millisecond with no ordering line, how does the auction know who won?", "Pense: se duas pessoas dão lance no mesmo milissegundo, sem fila de ordenação, como o leilão sabe quem ganhou?");
   }
   if (route.lane2 === "end") {
-    return "Bidders texting in a live auction expect an immediate confirmation — holding replies leaves them guessing.";
+    return t("Bidders texting in a live auction expect an immediate confirmation — holding replies leaves them guessing.", "Quem dá lance por mensagem num leilão ao vivo espera confirmação imediata — segurar as respostas deixa todo mundo no escuro.");
   }
   if (route.lane1 === "shared" && route.lane2 === "shared") {
-    return "Look at the orange packets ahead of YOU: outgoing alerts to other people are riding the same line as live bids.";
+    return t("Look at the orange packets ahead of YOU: outgoing alerts to other people are riding the same line as live bids.", "Olhe os pacotes laranja à frente de VOCÊ: os alertas enviados a outras pessoas estão na mesma fila dos lances ao vivo.");
   }
   if (route.lane1 === "shared") {
-    return "Lane 2 is separated, yet lane 1 is still crowded. Ask: do outgoing text alerts belong in the bid-order queue at all?";
+    return t("Lane 2 is separated, yet lane 1 is still crowded. Ask: do outgoing text alerts belong in the bid-order queue at all?", "A faixa 2 está separada, mas a faixa 1 continua cheia. Pense: alertas por SMS deveriam estar na fila de ordem dos lances?");
   }
   if (route.lane2 === "shared") {
-    return "Lane 1 is clean now, so check lane 2: why is your confirmation waiting behind every rival's outgoing text?";
+    return t("Lane 1 is clean now, so check lane 2: why is your confirmation waiting behind every rival's outgoing text?", "A faixa 1 está limpa; agora olhe a faixa 2: por que sua confirmação espera atrás da mensagem de cada rival?");
   }
   if (rivals < TARGET_RIVALS) {
-    return "Your route looks ready — push Rival bidders back to 150+ and send a bid to verify under crowd load.";
+    return t("Your route looks ready — push Rival bidders back to 150+ and send a bid to verify under crowd load.", "Sua rota parece pronta — suba os participantes rivais de volta para 150+ e envie um lance para testar com a fila cheia.");
   }
-  return "Your two stages are wired — click a Bid button now to test this route against the shared baseline!";
+  return t("Your two stages are wired — click a Bid button now to test this route against the shared baseline!", "As duas etapas estão ligadas — clique num botão de lance para comparar esta rota com a fila compartilhada!");
 }
 
 function createComicMarkup(uid: number): string {
   const skyId = `bl-sky-${uid}`;
   const tailId = `bl-tail-${uid}`;
-  return /* HTML */ `<svg viewBox="0 0 112 152" role="img" aria-label="Original illustrated comic book cover: Red Comet issue 1, grade 9.8 Mint">
+  return /* HTML */ `<svg viewBox="0 0 112 152" role="img" aria-label="${t("Original illustrated comic book cover: Red Comet issue 1, grade 9.8 Mint", "Capa ilustrada original de gibi: Red Comet edição 1, nota 9,8 Mint")}">
     <defs>
       <linearGradient id="${skyId}" x1="0" y1="0" x2="0.2" y2="1">
         <stop offset="0%" stop-color="#141937"/>
@@ -303,7 +329,7 @@ function createComicMarkup(uid: number): string {
     <rect x="6" y="6" width="100" height="16" rx="4" fill="#0d1122" stroke="#ffffff24" stroke-width="1"/>
     <rect x="9" y="9" width="24" height="10" rx="2.5" fill="#ffd68a"/>
     <text x="21" y="16.4" text-anchor="middle" font-family="monospace" font-size="7" font-weight="700" fill="#111320">9.8</text>
-    <text x="68" y="16.2" text-anchor="middle" font-family="monospace" font-size="6.2" letter-spacing="0.6" fill="#d8d6e5">MINT · LOT 01</text>
+    <text x="68" y="16.2" text-anchor="middle" font-family="monospace" font-size="6.2" letter-spacing="0.6" fill="#d8d6e5">${t("MINT · LOT 01", "MINT · LOTE 01")}</text>
     <rect x="8" y="26" width="96" height="118" rx="4" fill="url(#${skyId})" stroke="#ffffff2c" stroke-width="1"/>
     <circle cx="24" cy="56" r="1.1" fill="#f6f3ec" opacity="0.7"/>
     <circle cx="88" cy="46" r="1.3" fill="#ffd68a" opacity="0.85"/>
@@ -325,7 +351,7 @@ function createComicMarkup(uid: number): string {
     <circle cx="74" cy="87" r="2.2" fill="#6ce8be"/>
     <path d="M8 131 L28 119 L46 127 L67 114 L88 124 L104 118 L104 144 L8 144 Z" fill="#0c1020"/>
     <rect x="8" y="134" width="96" height="10" fill="#0a0d18" opacity="0.85"/>
-    <text x="56" y="141" text-anchor="middle" font-family="monospace" font-size="5.4" letter-spacing="0.7" fill="#b9b9c9">ORIGINAL EDITION</text>
+    <text x="56" y="141" text-anchor="middle" font-family="monospace" font-size="5.4" letter-spacing="0.7" fill="#b9b9c9">${t("ORIGINAL EDITION", "EDIÇÃO ORIGINAL")}</text>
   </svg>`;
 }
 
@@ -437,20 +463,20 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
   let solvedEmitted = false;
   let feedbackKind: "idle" | "warn" | "good" = "idle";
   let feedbackMsg =
-    "No bid sent yet. Crank up rivals and place a bid to watch the shared queue respond.";
+    t("No bid sent yet. Crank up rivals and place a bid to watch the shared queue respond.", "Nenhum lance enviado ainda. Aumente os rivais e dê um lance para ver a fila compartilhada reagir.");
   let lastChecks: readonly CheckBadge[] = [
-    { label: `${TARGET_RIVALS}+ rivals`, status: "idle" },
-    { label: "Jam > 2.0s", status: "idle" },
+    { label: CHECK_RIVALS, status: "idle" },
+    { label: CHECK_JAM, status: "idle" },
   ];
   let leaderState: "opening" | "lead" | "conflict" = "opening";
 
   const root = el("section", "bl");
-  root.setAttribute("aria-label", "Interactive text-bid queue mission");
+  root.setAttribute("aria-label", t("Interactive text-bid queue mission", "Missão interativa da fila de lances por mensagem"));
 
   const head = el("div", "bl__head");
   const kicker = el("span", "bl__kicker");
   const modelPill = el("span", "bl__pill");
-  modelPill.textContent = "Didactic model · local";
+  modelPill.textContent = t("Didactic model · local", "Modelo didático · local");
   head.append(kicker, modelPill);
 
   const brief = el("p", "bl__brief");
@@ -466,7 +492,7 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
   const titleEl = el("h4", "bl__title");
   titleEl.textContent = "Red Comet #1";
   const subtitleEl = el("p", "bl__subtitle");
-  subtitleEl.textContent = "9.8 Mint · Text-to-bid";
+  subtitleEl.textContent = t("9.8 Mint · Text-to-bid", "9,8 Mint · Lance por mensagem");
   titleBlock.append(titleEl, subtitleEl);
 
   const priceBlock = el("div", "bl__price-block");
@@ -493,7 +519,7 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
   const crowdHead = el("div", "bl__crowd-head");
   const crowdLabel = el("label", "bl__crowd-label");
   crowdLabel.htmlFor = sliderId;
-  crowdLabel.textContent = "Rival bidders";
+  crowdLabel.textContent = t("Rival bidders", "Participantes rivais");
   const crowdVal = el("span", "bl__crowd-val");
   crowdHead.append(crowdLabel, crowdVal);
 
@@ -513,9 +539,9 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
   const builder = el("div", "bl__builder");
   const builderHead = el("div", "bl__builder-head");
   const builderTitle = el("span", "bl__builder-title");
-  builderTitle.textContent = "Wire your queue route";
+  builderTitle.textContent = t("Wire your queue route", "Monte a rota da sua fila");
   const builderHint = el("span", "bl__builder-hint");
-  builderHint.textContent = "Pick both stages, then bid to test";
+  builderHint.textContent = t("Pick both stages, then bid to test", "Escolha as duas etapas e dê um lance para testar");
   builderHead.append(builderTitle, builderHint);
 
   const decisionsGrid = el("div", "bl__decisions");
@@ -549,12 +575,12 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
   };
 
   const lane1Group = makeDecisionGroup(
-    "1. Bid-order lane",
+    t("1. Bid-order lane", "1. Faixa de ordem dos lances"),
     "lane1",
     LANE1_CHOICES,
   );
   const lane2Group = makeDecisionGroup(
-    "2. Outbound replies",
+    t("2. Outbound replies", "2. Respostas enviadas"),
     "lane2",
     LANE2_CHOICES,
   );
@@ -604,18 +630,18 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
 
     const railRow = el("div", "bl__rail-row");
     const startNode = el("span", "bl__node");
-    startNode.textContent = "Text";
+    startNode.textContent = t("Text", "Mensagem");
 
     const track = el("div", "bl__track");
     const fill = el("div", "bl__track-fill");
     const trackNote = el("span", "bl__track-note");
     const packets = el("div", "bl__packets");
     const you = el("span", "bl__you");
-    you.textContent = "YOU";
+    you.textContent = t("YOU", "VOCÊ");
     track.append(fill, trackNote, packets, you);
 
     const endNode = el("span", "bl__node bl__node--end");
-    endNode.textContent = "Reply";
+    endNode.textContent = t("Reply", "Resposta");
     railRow.append(startNode, track, endNode);
 
     const fanout = el("div", "bl__fanout");
@@ -657,22 +683,26 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
   const compareTitle = el("span", "bl__compare-title");
   const legend = el("div", "bl__legend");
   legend.innerHTML =
-    '<span class="bl__legend-item"><span class="bl__swatch bl__swatch--you"></span>You</span>' +
-    '<span class="bl__legend-item"><span class="bl__swatch bl__swatch--alert"></span>Rival alert</span>' +
-    '<span class="bl__legend-item"><span class="bl__swatch bl__swatch--bid"></span>Rival bid</span>';
+    '<span class="bl__legend-item"><span class="bl__swatch bl__swatch--you"></span>' +
+    t("You", "Você") +
+    '</span><span class="bl__legend-item"><span class="bl__swatch bl__swatch--alert"></span>' +
+    t("Rival alert", "Alerta de rival") +
+    '</span><span class="bl__legend-item"><span class="bl__swatch bl__swatch--bid"></span>' +
+    t("Rival bid", "Lance de rival") +
+    "</span>";
   compareHead.append(compareTitle, legend);
 
   const sharedCard = buildArchCard(
     "shared",
-    "Shared FIFO group",
-    "Legacy",
+    t("Shared FIFO group", "Grupo FIFO compartilhado"),
+    t("Legacy", "Legado"),
     "warm",
     false,
   );
   const customCard = buildArchCard(
     "custom",
-    "Your route",
-    "Custom",
+    t("Your route", "Sua rota"),
+    t("Custom", "Personalizada"),
     "cool",
     true,
   );
@@ -694,16 +724,16 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
 
   const hintBtn = el("button", "bl__btn bl__btn--ghost");
   hintBtn.type = "button";
-  hintBtn.textContent = "Hint";
+  hintBtn.textContent = t("Hint", "Dica");
   hintBtn.setAttribute("aria-expanded", "false");
 
   const replayBtn = el("button", "bl__btn");
   replayBtn.type = "button";
-  replayBtn.textContent = "Replay";
+  replayBtn.textContent = t("Replay", "Repetir");
 
   const resetBtn = el("button", "bl__btn bl__btn--ghost");
   resetBtn.type = "button";
-  resetBtn.textContent = "Reset";
+  resetBtn.textContent = t("Reset", "Reiniciar");
 
   actions.append(hintBtn, replayBtn, resetBtn);
   const verdictEl = el("span", "bl__verdict");
@@ -711,7 +741,7 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
 
   const disclaimer = el("p", "bl__disclaimer");
   disclaimer.textContent =
-    "Didactic model computed locally from queue depth (no network). Real AWS 1,000-invitee staging metrics appear in the benchmark below.";
+    t("Didactic model computed locally from queue depth (no network). Real AWS 1,000-invitee staging metrics appear in the benchmark below.", "Modelo didático calculado localmente a partir do tamanho da fila (sem rede). As métricas reais de staging na AWS com 1.000 convidados aparecem no benchmark abaixo.");
 
   foot.append(controls, disclaimer);
   root.append(head, brief, lot, builder, compareWrap, feedbackBox, foot);
@@ -750,7 +780,7 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
 
     // 1. Shared FIFO card (always visible)
     sharedCard.desc.textContent =
-      "One single-file line for bids and every rival's outgoing text alert.";
+      t("One single-file line for bids and every rival's outgoing text alert.", "Uma única fila para os lances e para cada alerta de SMS enviado aos rivais.");
     const sharedClamped = Math.max(0, Math.min(1, sharedP));
     const sharedYouLeft = 10 + sharedClamped * 78;
     sharedCard.you.style.left = `${sharedYouLeft.toFixed(1)}%`;
@@ -767,29 +797,42 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       sharedCard.card.dataset.state = "idle";
       sharedCard.clock.textContent = `~${formatSec(m.sharedMs)}`;
       sharedCard.clock.dataset.tone = m.sharedMs > SLA_MS ? "warm" : "";
-      sharedCard.endNode.textContent = "Reply";
+      sharedCard.endNode.textContent = t("Reply", "Resposta");
       sharedCard.endNode.dataset.arrived = "";
       sharedCard.trackNote.textContent = "";
-      const bidWord = m.rivalBids === 1 ? "bid" : "bids";
-      sharedCard.meta.textContent = `${m.alerts} rival alerts + ${m.rivalBids} ${bidWord} share 1 FIFO lane`;
+      const bidWord =
+        m.rivalBids === 1 ? t("bid", "lance") : t("bids", "lances");
+      sharedCard.meta.textContent = t(
+        `${m.alerts} rival alerts + ${m.rivalBids} ${bidWord} share 1 FIFO lane`,
+        `${m.alerts} alertas de rivais + ${m.rivalBids} ${bidWord} dividem 1 fila FIFO`,
+      );
     } else if (!activeRun.sharedDone) {
       const elapsedSim = m.sharedMs * sharedClamped;
       const ahead = Math.max(1, Math.ceil((1 - sharedClamped) * m.alerts));
       sharedCard.card.dataset.state = "idle";
       sharedCard.clock.textContent = formatSec(elapsedSim);
       sharedCard.clock.dataset.tone = "warm";
-      sharedCard.endNode.textContent = "Waiting";
+      sharedCard.endNode.textContent = t("Waiting", "Esperando");
       sharedCard.endNode.dataset.arrived = "";
       sharedCard.trackNote.textContent = "";
-      sharedCard.meta.textContent = `Stuck behind ${ahead} rival alerts in shared FIFO…`;
+      sharedCard.meta.textContent = t(
+        `Stuck behind ${ahead} rival alerts in shared FIFO…`,
+        `Travado atrás de ${ahead} alertas de rivais na FIFO compartilhada…`,
+      );
     } else {
       sharedCard.card.dataset.state = m.sharedMs > SLA_MS ? "warn" : "idle";
       sharedCard.clock.textContent = formatSec(m.sharedMs);
       sharedCard.clock.dataset.tone = m.sharedMs > SLA_MS ? "warm" : "";
-      sharedCard.endNode.textContent = "Arrived";
+      sharedCard.endNode.textContent = t("Arrived", "Chegou");
       sharedCard.endNode.dataset.arrived = "warm";
-      sharedCard.trackNote.textContent = `${m.alerts} alerts drained ahead`;
-      sharedCard.meta.textContent = `Waited behind ${m.alerts} rival alerts · ${formatSec(m.sharedMs)}`;
+      sharedCard.trackNote.textContent = t(
+        `${m.alerts} alerts drained ahead`,
+        `${m.alerts} alertas escoados à frente`,
+      );
+      sharedCard.meta.textContent = t(
+        `Waited behind ${m.alerts} rival alerts · ${formatSec(m.sharedMs)}`,
+        `Esperou atrás de ${m.alerts} alertas de rivais · ${formatSec(m.sharedMs)}`,
+      );
     }
 
     // 2. Your route card (Stage 2 & Solved)
@@ -803,7 +846,10 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       activeRun.route.lane2 === route.lane2 &&
       activeRun.metrics.rivals === rivals;
 
-    customCard.name.textContent = `Your route: ${describeRouteTitle(route)}`;
+    customCard.name.textContent = t(
+      `Your route: ${describeRouteTitle(route)}`,
+      `Sua rota: ${describeRouteTitle(route)}`,
+    );
     customCard.desc.textContent = describeRouteBlurb(route);
 
     const routeClamped = routeMatchesCurrent ? Math.max(0, Math.min(1, routeP)) : 0;
@@ -812,7 +858,10 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
 
     customCard.fanout.hidden = !isSplitFanout;
     if (isSplitFanout) {
-      customCard.fanoutLabel.textContent = `Parallel rival replies (×${rivals})`;
+      customCard.fanoutLabel.textContent = t(
+        `Parallel rival replies (×${rivals})`,
+        `Respostas paralelas aos rivais (×${rivals})`,
+      );
       const fanPct = routeMatchesCurrent
         ? Math.min(100, Math.round(routeClamped * 100))
         : 0;
@@ -825,14 +874,14 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
     if (!routeMatchesCurrent || !activeRun) {
       customCard.card.dataset.state = "idle";
       customCard.tag.className = "bl__tag bl__tag--cool";
-      customCard.tag.textContent = "Untested";
-      customCard.clock.textContent = "Test bid";
+      customCard.tag.textContent = t("Untested", "Não testada");
+      customCard.clock.textContent = t("Test bid", "Teste um lance");
       customCard.clock.dataset.tone = "";
       customCard.you.style.left = "10%";
       customCard.you.dataset.tone = isExpress ? "mint" : "warm";
       customCard.fill.style.width = "0%";
       customCard.trackNote.textContent = "";
-      customCard.endNode.textContent = route.lane2 === "end" ? "Held" : "Reply";
+      customCard.endNode.textContent = route.lane2 === "end" ? t("Held", "Retida") : t("Reply", "Resposta");
       customCard.endNode.dataset.arrived = "";
       const previewCount =
         route.lane1 === "shared" || route.lane2 === "shared"
@@ -845,7 +894,7 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
         0,
       );
       customCard.meta.textContent =
-        "Pick both stages above, then send a bid or press Replay to test.";
+        t("Pick both stages above, then send a bid or press Replay to test.", "Escolha as duas etapas acima e envie um lance ou aperte Repetir para testar.");
       return;
     }
 
@@ -868,15 +917,15 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
     if (!done) {
       customCard.card.dataset.state = "idle";
       customCard.tag.className = "bl__tag bl__tag--cool";
-      customCard.tag.textContent = running ? "Testing" : "Ready";
+      customCard.tag.textContent = running ? t("Testing", "Testando") : t("Ready", "Pronta");
       customCard.clock.textContent =
-        m.routeMs !== null ? formatSec(m.routeMs * routeClamped) : "Held";
+        m.routeMs !== null ? formatSec(m.routeMs * routeClamped) : t("Held", "Retida");
       customCard.clock.dataset.tone = isExpress ? "mint" : "warm";
       customCard.you.dataset.tone = isExpress ? "mint" : "warm";
       customCard.trackNote.textContent = "";
-      customCard.endNode.textContent = activeRoute.lane2 === "end" ? "Held" : "Reply";
+      customCard.endNode.textContent = activeRoute.lane2 === "end" ? t("Held", "Retida") : t("Reply", "Resposta");
       customCard.endNode.dataset.arrived = "";
-      customCard.meta.textContent = "Running same bid and rival burst…";
+      customCard.meta.textContent = t("Running same bid and rival burst…", "Rodando o mesmo lance e a mesma rajada de rivais…");
       return;
     }
 
@@ -886,52 +935,71 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
     if (!m.orderSafe) {
       customCard.card.dataset.state = "warn";
       customCard.tag.className = "bl__tag bl__tag--warm";
-      customCard.tag.textContent = "Conflict";
+      customCard.tag.textContent = t("Conflict", "Conflito");
       customCard.clock.textContent =
-        m.routeMs !== null ? formatSec(m.routeMs) : "Conflict";
+        m.routeMs !== null ? formatSec(m.routeMs) : t("Conflict", "Conflito");
       customCard.clock.dataset.tone = "warm";
       customCard.you.dataset.tone = "warm";
-      customCard.trackNote.textContent = "⚠ Bid order race";
-      customCard.endNode.textContent = "Out of order";
+      customCard.trackNote.textContent = t("⚠ Bid order race", "⚠ Corrida na ordem dos lances");
+      customCard.endNode.textContent = t("Out of order", "Fora de ordem");
       customCard.endNode.dataset.arrived = "warm";
       customCard.meta.textContent =
-        "Order conflict: parallel bids overwrote each other without a bid-order lane.";
+        t("Order conflict: parallel bids overwrote each other without a bid-order lane.", "Conflito de ordem: lances em paralelo se sobrescreveram sem uma faixa de ordem dos lances.");
     } else if (!m.replyDelivered) {
       customCard.card.dataset.state = "warn";
       customCard.tag.className = "bl__tag bl__tag--warm";
-      customCard.tag.textContent = "No live reply";
-      customCard.clock.textContent = "Held";
+      customCard.tag.textContent = t("No live reply", "Sem resposta ao vivo");
+      customCard.clock.textContent = t("Held", "Retida");
       customCard.clock.dataset.tone = "warm";
       customCard.you.dataset.tone = "warm";
-      customCard.trackNote.textContent = "Paused at reply gate";
-      customCard.endNode.textContent = "Locked";
+      customCard.trackNote.textContent = t("Paused at reply gate", "Parada na porta de resposta");
+      customCard.endNode.textContent = t("Locked", "Bloqueada");
       customCard.endNode.dataset.arrived = "warm";
       customCard.meta.textContent =
-        "Reply held until auction close — bidder received no live confirmation.";
+        t("Reply held until auction close — bidder received no live confirmation.", "Resposta retida até o fim do leilão — o participante não recebeu confirmação ao vivo.");
     } else if (passed && m.routeMs !== null) {
       customCard.card.dataset.state = "good";
       customCard.tag.className = "bl__tag bl__tag--mint";
-      customCard.tag.textContent = "Express";
+      customCard.tag.textContent = t("Express", "Expressa");
       customCard.clock.textContent = formatSec(m.routeMs);
       customCard.clock.dataset.tone = "mint";
       customCard.you.dataset.tone = "mint";
-      const bidWord = m.rivalBids === 1 ? "bid" : "bids";
-      customCard.trackNote.textContent = `${m.rivalBids} ${bidWord} · express`;
-      customCard.endNode.textContent = "✓ Lead";
+      const bidWord =
+        m.rivalBids === 1 ? t("bid", "lance") : t("bids", "lances");
+      customCard.trackNote.textContent = t(
+        `${m.rivalBids} ${bidWord} · express`,
+        `${m.rivalBids} ${bidWord} · expresso`,
+      );
+      customCard.endNode.textContent = t("✓ Lead", "✓ Na frente");
       customCard.endNode.dataset.arrived = "mint";
-      const ratio = m.speedup !== null ? `${m.speedup.toFixed(1)}× faster` : "";
-      customCard.meta.textContent = `Only ${m.rivalBids} concurrent ${bidWord} ahead · ${formatSec(m.routeMs)} (${ratio})`;
+      const ratio =
+        m.speedup !== null
+          ? t(
+              `${formatNum(m.speedup, 1)}× faster`,
+              `${formatNum(m.speedup, 1)}× mais rápido`,
+            )
+          : "";
+      customCard.meta.textContent = t(
+        `Only ${m.rivalBids} concurrent ${bidWord} ahead · ${formatSec(m.routeMs)} (${ratio})`,
+        `Só ${m.rivalBids} ${bidWord} à frente, ao mesmo tempo · ${formatSec(m.routeMs)} (${ratio})`,
+      );
     } else if (m.routeMs !== null) {
       customCard.card.dataset.state = "warn";
       customCard.tag.className = "bl__tag bl__tag--warm";
-      customCard.tag.textContent = "Jammed";
+      customCard.tag.textContent = t("Jammed", "Travada");
       customCard.clock.textContent = formatSec(m.routeMs);
       customCard.clock.dataset.tone = "warm";
       customCard.you.dataset.tone = "warm";
-      customCard.trackNote.textContent = `${m.alerts} alerts blocked lane`;
-      customCard.endNode.textContent = "Late";
+      customCard.trackNote.textContent = t(
+        `${m.alerts} alerts blocked lane`,
+        `${m.alerts} alertas bloquearam a faixa`,
+      );
+      customCard.endNode.textContent = t("Late", "Atrasada");
       customCard.endNode.dataset.arrived = "warm";
-      customCard.meta.textContent = `Blocked behind ${m.alerts} rival alerts · ${formatSec(m.routeMs)} (> 2.00s goal)`;
+      customCard.meta.textContent = t(
+        `Blocked behind ${m.alerts} rival alerts · ${formatSec(m.routeMs)} (> 2.00s goal)`,
+        `Bloqueada atrás de ${m.alerts} alertas de rivais · ${formatSec(m.routeMs)} (acima da meta de 2,00s)`,
+      );
     }
   }
 
@@ -949,15 +1017,21 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
             : "idle";
 
     if (stage === "break") {
-      kicker.textContent = "Stage 1 of 2 · Break the shared queue";
-      brief.textContent = `Raise rival bidders to ${TARGET_RIVALS}+ and send a bid to jam the legacy shared queue past 2.0s.`;
+      kicker.textContent = t("Stage 1 of 2 · Break the shared queue", "Etapa 1 de 2 · Quebre a fila compartilhada");
+      brief.textContent = t(
+        `Raise rival bidders to ${TARGET_RIVALS}+ and send a bid to jam the legacy shared queue past 2.0s.`,
+        `Suba os participantes rivais para ${TARGET_RIVALS}+ e envie um lance para travar a fila compartilhada antiga além de 2,0s.`,
+      );
     } else if (stage === "route") {
-      kicker.textContent = "Stage 2 of 2 · Build a faster route";
-      brief.textContent = `Wire both stages below, then send a bid at ${TARGET_RIVALS}+ rivals: keep bid order fair and reply under 2.0s.`;
+      kicker.textContent = t("Stage 2 of 2 · Build a faster route", "Etapa 2 de 2 · Monte uma rota mais rápida");
+      brief.textContent = t(
+        `Wire both stages below, then send a bid at ${TARGET_RIVALS}+ rivals: keep bid order fair and reply under 2.0s.`,
+        `Ligue as duas etapas abaixo e envie um lance com ${TARGET_RIVALS}+ rivais: mantenha a ordem dos lances justa e a resposta abaixo de 2,0s.`,
+      );
     } else {
-      kicker.textContent = "Solved · Compare under any load";
+      kicker.textContent = t("Solved · Compare under any load", "Resolvido · Compare com qualquer carga");
       brief.textContent =
-        "Your split route beat the crowd. Keep bidding, adjust rivals, or test other routes to compare.";
+        t("Your split route beat the crowd. Keep bidding, adjust rivals, or test other routes to compare.", "Sua rota dividida venceu a multidão. Continue dando lances, ajuste os rivais ou teste outras rotas para comparar.");
     }
 
     comicWrap.dataset.state =
@@ -975,10 +1049,10 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
           : "";
     leaderEl.textContent =
       leaderState === "lead"
-        ? "You lead"
+        ? t("You lead", "Você lidera")
         : leaderState === "conflict"
-          ? "Order conflict!"
-          : "Opening bid";
+          ? t("Order conflict!", "Conflito de ordem!")
+          : t("Opening bid", "Lance inicial");
     leaderEl.dataset.tone =
       leaderState === "lead"
         ? "mint"
@@ -989,20 +1063,32 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
     const atCap = currentBid >= MAX_BID;
     bidButtons.forEach(({ delta, btn }, idx) => {
       const next = Math.min(MAX_BID, currentBid + delta);
-      btn.textContent = idx === 0 ? `Bid ${formatMoney(next)}` : `+$${delta}`;
+      btn.textContent =
+        idx === 0
+          ? t(`Bid ${formatMoney(next)}`, `Lance ${formatMoney(next)}`)
+          : `+$${delta}`;
       btn.setAttribute(
         "aria-label",
-        `Send text bid of ${formatMoney(next)} (+$${delta})`,
+        t(
+          `Send text bid of ${formatMoney(next)} (+$${delta})`,
+          `Enviar lance por mensagem de ${formatMoney(next)} (+$${delta})`,
+        ),
       );
       btn.disabled = atCap;
     });
 
     range.value = String(rivals);
-    range.setAttribute("aria-valuetext", `${rivals} rival bidders`);
+    range.setAttribute(
+      "aria-valuetext",
+      t(`${rivals} rival bidders`, `${rivals} participantes rivais`),
+    );
     crowdVal.textContent =
       rivals >= TARGET_RIVALS
-        ? `${rivals} rivals · ready`
-        : `${rivals} rivals (need ${TARGET_RIVALS}+)`;
+        ? t(`${rivals} rivals · ready`, `${rivals} rivais · pronto`)
+        : t(
+            `${rivals} rivals (need ${TARGET_RIVALS}+)`,
+            `${rivals} rivais (precisa de ${TARGET_RIVALS}+)`,
+          );
     crowdVal.dataset.ready = String(rivals >= TARGET_RIVALS);
 
     builder.hidden = stage === "break";
@@ -1019,8 +1105,11 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
 
     compareTitle.textContent =
       stage === "break"
-        ? "Legacy queue under current load"
-        : `Same bid · Same ${rivals} rivals · Side-by-side`;
+        ? t("Legacy queue under current load", "Fila antiga com a carga atual")
+        : t(
+            `Same bid · Same ${rivals} rivals · Side-by-side`,
+            `Mesmo lance · Mesmos ${rivals} rivais · Lado a lado`,
+          );
 
     feedbackBox.dataset.kind = feedbackKind;
     checksRow.replaceChildren(
@@ -1036,10 +1125,11 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
     feedbackMsgEl.textContent = feedbackMsg;
 
     hintBtn.setAttribute("aria-expanded", String(hintOpen));
-    hintBtn.textContent = hintOpen ? "Next hint" : "Hint";
+    hintBtn.textContent = hintOpen ? t("Next hint", "Próxima dica") : t("Hint", "Dica");
     hintBox.hidden = !hintOpen;
     if (hintOpen) {
-      hintBox.textContent = `Hint: ${getHintText(stage, rivals, route, hintLevel)}`;
+      const hintText = getHintText(stage, rivals, route, hintLevel);
+      hintBox.textContent = t(`Hint: ${hintText}`, `Dica: ${hintText}`);
     }
 
     replayBtn.disabled = !hasRunOnce;
@@ -1052,11 +1142,15 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       activeRun.metrics.speedup !== null &&
       activeRun.metrics.speedup > 1.5
     ) {
-      const savedSec = (
-        (activeRun.metrics.sharedMs - activeRun.metrics.routeMs) /
-        1000
-      ).toFixed(1);
-      verdictEl.textContent = `${activeRun.metrics.speedup.toFixed(1)}× faster · saved ${savedSec}s`;
+      const savedSec = formatNum(
+        (activeRun.metrics.sharedMs - activeRun.metrics.routeMs) / 1000,
+        1,
+      );
+      const speedupText = formatNum(activeRun.metrics.speedup, 1);
+      verdictEl.textContent = t(
+        `${speedupText}× faster · saved ${savedSec}s`,
+        `${speedupText}× mais rápido · economizou ${savedSec}s`,
+      );
     } else {
       verdictEl.textContent = "";
     }
@@ -1068,8 +1162,8 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       const crowdOk = m.rivals >= TARGET_RIVALS;
       const jamOk = m.sharedMs > SLA_MS;
       lastChecks = [
-        { label: `${TARGET_RIVALS}+ rivals`, status: crowdOk ? "pass" : "fail" },
-        { label: "Jam > 2.0s", status: jamOk ? "pass" : "fail" },
+        { label: CHECK_RIVALS, status: crowdOk ? "pass" : "fail" },
+        { label: CHECK_JAM, status: jamOk ? "pass" : "fail" },
       ];
       if (crowdOk && jamOk) {
         currentBid = snap.bidAmount;
@@ -1078,19 +1172,28 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
         hintOpen = false;
         hintLevel = 0;
         feedbackKind = "good";
-        feedbackMsg = `Jam caught! Your ${formatMoney(snap.bidAmount)} reply waited ${formatSec(m.sharedMs)} behind ${m.alerts} rival alerts. Now wire a faster route above and send a bid to test it.`;
+        feedbackMsg = t(
+          `Jam caught! Your ${formatMoney(snap.bidAmount)} reply waited ${formatSec(m.sharedMs)} behind ${m.alerts} rival alerts. Now wire a faster route above and send a bid to test it.`,
+          `Travou! A resposta ao seu lance de ${formatMoney(snap.bidAmount)} esperou ${formatSec(m.sharedMs)} atrás de ${m.alerts} alertas de rivais. Agora monte uma rota mais rápida acima e envie um lance para testá-la.`,
+        );
         lastChecks = [
-          { label: "Reply < 2.0s", status: "idle" },
-          { label: "Order safe", status: "idle" },
-          { label: `${TARGET_RIVALS}+ rivals`, status: "pass" },
+          { label: CHECK_REPLY, status: "idle" },
+          { label: CHECK_ORDER, status: "idle" },
+          { label: CHECK_RIVALS, status: "pass" },
         ];
       } else {
         currentBid = snap.bidAmount;
         leaderState = "lead";
         feedbackKind = "warn";
         feedbackMsg = !jamOk
-          ? `At ${m.rivals} rivals, the shared queue finished in ${formatSec(m.sharedMs)}. Raise rivals to ${TARGET_RIVALS}+ and bid again to jam it.`
-          : `Shared queue slowed to ${formatSec(m.sharedMs)}, but test load was only ${m.rivals} rivals. Push rivals to ${TARGET_RIVALS}+ and bid again.`;
+          ? t(
+              `At ${m.rivals} rivals, the shared queue finished in ${formatSec(m.sharedMs)}. Raise rivals to ${TARGET_RIVALS}+ and bid again to jam it.`,
+              `Com ${m.rivals} rivais, a fila compartilhada terminou em ${formatSec(m.sharedMs)}. Suba para ${TARGET_RIVALS}+ rivais e dê outro lance para travá-la.`,
+            )
+          : t(
+              `Shared queue slowed to ${formatSec(m.sharedMs)}, but test load was only ${m.rivals} rivals. Push rivals to ${TARGET_RIVALS}+ and bid again.`,
+              `A fila compartilhada desacelerou para ${formatSec(m.sharedMs)}, mas o teste teve só ${m.rivals} rivais. Suba para ${TARGET_RIVALS}+ rivais e dê outro lance.`,
+            );
       }
       return;
     }
@@ -1100,9 +1203,9 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
     const orderOk = m.orderSafe;
     const crowdOk = m.rivals >= TARGET_RIVALS;
     lastChecks = [
-      { label: "Reply < 2.0s", status: fastOk ? "pass" : "fail" },
-      { label: "Order safe", status: orderOk ? "pass" : "fail" },
-      { label: `${TARGET_RIVALS}+ rivals`, status: crowdOk ? "pass" : "fail" },
+      { label: CHECK_REPLY, status: fastOk ? "pass" : "fail" },
+      { label: CHECK_ORDER, status: orderOk ? "pass" : "fail" },
+      { label: CHECK_RIVALS, status: crowdOk ? "pass" : "fail" },
     ];
 
     if (!orderOk) {
@@ -1116,7 +1219,10 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       stage = "solved";
       hintOpen = false;
       feedbackKind = "good";
-      feedbackMsg = `Solved! Your route delivered a live reply in ${formatSec(m.routeMs)} under ${m.rivals} rivals (vs ${formatSec(m.sharedMs)} on shared FIFO) with fair bid order.`;
+      feedbackMsg = t(
+        `Solved! Your route delivered a live reply in ${formatSec(m.routeMs)} under ${m.rivals} rivals (vs ${formatSec(m.sharedMs)} on shared FIFO) with fair bid order.`,
+        `Resolvido! Sua rota entregou uma resposta ao vivo em ${formatSec(m.routeMs)} com ${m.rivals} rivais (contra ${formatSec(m.sharedMs)} na FIFO compartilhada), com a ordem dos lances justa.`,
+      );
       if (!solvedEmitted) {
         solvedEmitted = true;
         host.dispatchEvent(new Event("solved", { bubbles: true }));
@@ -1178,8 +1284,14 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
     feedbackKind = "idle";
     feedbackMsg =
       stage === "break"
-        ? `Texted ${formatMoney(bidAmount)} into ${rivals} rivals — watching shared FIFO…`
-        : `Texted ${formatMoney(bidAmount)} into ${rivals} rivals — racing both queue designs…`;
+        ? t(
+            `Texted ${formatMoney(bidAmount)} into ${rivals} rivals — watching shared FIFO…`,
+            `Lance de ${formatMoney(bidAmount)} enviado com ${rivals} rivais — acompanhando a FIFO compartilhada…`,
+          )
+        : t(
+            `Texted ${formatMoney(bidAmount)} into ${rivals} rivals — racing both queue designs…`,
+            `Lance de ${formatMoney(bidAmount)} enviado com ${rivals} rivais — colocando as duas filas para correr…`,
+          );
     renderUI();
     renderQueueVisuals(0, 0);
 
@@ -1231,7 +1343,10 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
     hintLevel = 0;
     if (stage !== "break") {
       feedbackKind = "idle";
-      feedbackMsg = `Route wired (${describeRouteTitle(route)}). Send a bid or press Replay to test it under ${rivals} rivals.`;
+      feedbackMsg = t(
+        `Route wired (${describeRouteTitle(route)}). Send a bid or press Replay to test it under ${rivals} rivals.`,
+        `Rota montada (${describeRouteTitle(route)}). Envie um lance ou aperte Repetir para testá-la com ${rivals} rivais.`,
+      );
     }
     renderUI();
     renderQueueVisuals(activeRun?.sharedDone ? 1 : 0, 0);
@@ -1318,10 +1433,10 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       leaderState = "opening";
       feedbackKind = "idle";
       feedbackMsg =
-        "Reset complete. Raise rivals to 150+ and send a bid to reproduce the shared-queue jam.";
+        t("Reset complete. Raise rivals to 150+ and send a bid to reproduce the shared-queue jam.", "Tudo reiniciado. Suba para 150+ rivais e envie um lance para reproduzir a trava da fila compartilhada.");
       lastChecks = [
-        { label: `${TARGET_RIVALS}+ rivals`, status: "idle" },
-        { label: "Jam > 2.0s", status: "idle" },
+        { label: CHECK_RIVALS, status: "idle" },
+        { label: CHECK_JAM, status: "idle" },
       ];
       renderUI();
       renderQueueVisuals(0, 0);

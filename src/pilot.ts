@@ -4,6 +4,7 @@ import type { Destination, Plan, Question } from "../server/protocol";
 import type { mountTour } from "./tour";
 import type { mountLake } from "./lake";
 import { isStudyId, type StudyId } from "./studies";
+import { lang, pt, t } from "./i18n";
 
 const guideStops: Partial<Record<Destination, StudyId>> = {
   refund: "anabasis",
@@ -30,9 +31,7 @@ const sections: Partial<Record<Destination, string>> = {
   contact: "contact",
 };
 
-// Pingo speaks the visitor's language; the site's own controls stay in English.
-const portuguese = navigator.language.toLowerCase().startsWith("pt");
-const copy = portuguese
+const copy = pt
   ? {
       placeholder: "Pergunte ao Pingo…",
       greeting: (name: string) =>
@@ -241,9 +240,13 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     minimize.setAttribute("aria-expanded", String(!value));
     minimize.setAttribute(
       "aria-label",
-      value ? "Expand guide" : "Minimize guide",
+      value
+        ? t("Expand guide", "Expandir o guia")
+        : t("Minimize guide", "Minimizar o guia"),
     );
-    minimize.title = value ? "Expand guide" : "Minimize guide";
+    minimize.title = value
+      ? t("Expand", "Expandir")
+      : t("Minimize", "Minimizar");
     minimize.textContent = value ? "+" : "−";
   }
 
@@ -284,19 +287,22 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     prev.hidden = !(index > 0 || (tour.active && !count && tour.index > 0));
     next.hidden = !(more || tour.active || count > 1);
     next.textContent = more
-      ? "Continue →"
+      ? t("Continue →", "Continuar →")
       : !tour.active
-        ? "Done ✓"
+        ? t("Done ✓", "Pronto ✓")
         : tour.next
-          ? "Next stop: " + tour.next + " →"
-          : "Finish tour ✓";
+          ? t("Next stop: ", "Próxima parada: ") + tour.next + " →"
+          : t("Finish tour ✓", "Terminar o tour ✓");
     nav.hidden = busy || (prev.hidden && next.hidden);
     position.textContent = busy
-      ? "Thinking…"
+      ? t("Thinking…", "Pensando…")
       : count > 1
         ? index + 1 + " / " + count
         : tour.active
-          ? "Stop " + (tour.index + 1) + " of " + tour.total
+          ? t("Stop ", "Parada ") +
+            (tour.index + 1) +
+            t(" of ", " de ") +
+            tour.total
           : "";
     suggest(shortcuts);
   }
@@ -381,6 +387,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     const question: Question = {
       text,
       mode,
+      lang,
       focus: readFocus(),
       recent: mode === "ask" ? recent.slice(-4) : [],
     };
@@ -392,7 +399,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
       used.add(questionKey(text));
       asked.textContent = text;
       asked.hidden = false;
-      message(portuguese ? "Já te mostro…" : "Let me show you…");
+      message(t("Let me show you…", "Já te mostro…"));
     }
     try {
       const response = await fetch("/api/pingo", {
@@ -413,11 +420,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
       recent.push({ question: text, answer: result.reply });
       if (recent.length > 4) recent.shift();
       plan = result;
-      const pt =
-        /[ãõç]|\b(o|as|de|sem|que|você|para|uma|dois|isso|cada|com)\b/i.test(
-          result.reply,
-        );
-      renderCards(cards, result.cards, follow, pt);
+      renderCards(cards, result.cards, follow);
       if (
         result.steps.length &&
         !/^(give me a hint|me dá uma pista)$/i.test(text)
@@ -430,8 +433,14 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
       if (mode === "ask")
         message(
           error instanceof Error && error.message === "busy"
-            ? "I’m helping a few people right now. Try again in a minute or use the lake tour."
-            : "I lost the connection. Ask again or use the lake tour while I reconnect.",
+            ? t(
+                "I’m helping a few people right now. Try again in a minute or use the lake tour.",
+                "Estou ajudando algumas pessoas agora. Tente de novo em um minuto ou siga o tour pelo lago.",
+              )
+            : t(
+                "I lost the connection. Ask again or use the lake tour while I reconnect.",
+                "Perdi a conexão. Pergunte de novo ou siga o tour pelo lago enquanto eu reconecto.",
+              ),
         );
     }
   }
@@ -472,9 +481,10 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     tour.start();
     if (enabled)
       void ask(
-        navigator.language.startsWith("pt")
-          ? "Me guie pelos quatro projetos no lago. Use português brasileiro."
-          : "Take me through the four projects on the lake in English.",
+        t(
+          "Take me through the four projects on the lake.",
+          "Me guie pelos quatro projetos no lago.",
+        ),
         "tour",
       );
   }
@@ -547,9 +557,10 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
       if (panel.open) return compose();
       if (bar.hidden)
         message(
-          portuguese
-            ? "Sou o Pingo! Quer conhecer o Israel ou resolver um desafio?"
-            : "I’m Pingo. Want to meet Israel or try a challenge?",
+          t(
+            "I’m Pingo. Want to meet Israel or try a challenge?",
+            "Sou o Pingo! Quer conhecer o Israel ou resolver um desafio?",
+          ),
         );
       collapse(false);
       field.focus();

@@ -8,6 +8,7 @@ export const figures = {
   bid: {
     near: ["latency", "compute", "assistant"],
     scope: "BID · p50 · AWS staging · 1,000 invited",
+    scopePt: "BID · p50 · homologação AWS · 1.000 convidados",
     values: [21.6, 0.69],
     unit: "s",
     digits: 2,
@@ -15,6 +16,7 @@ export const figures = {
   join: {
     near: ["latency", "compute", "assistant"],
     scope: "JOIN · p50 · AWS staging · 1,000 invited",
+    scopePt: "JOIN · p50 · homologação AWS · 1.000 convidados",
     values: [18.14, 0.55],
     unit: "s",
     digits: 2,
@@ -22,6 +24,7 @@ export const figures = {
   recall: {
     near: ["latency", "compute", "assistant"],
     scope: "Recall decision · AWS staging · 1,000 invited",
+    scopePt: "Decisão de recall · homologação AWS · 1.000 convidados",
     values: [46.22, 0.24],
     unit: "s",
     digits: 2,
@@ -29,6 +32,7 @@ export const figures = {
   terra: {
     near: ["terra", "sonnet", "ablation"],
     scope: "Terra · Linux · 12 hard tasks",
+    scopePt: "Terra · Linux · 12 tarefas difíceis",
     values: [69, 100],
     unit: "%",
     digits: 0,
@@ -36,6 +40,7 @@ export const figures = {
   sonnet: {
     near: ["terra", "sonnet", "ablation"],
     scope: "Sonnet 5.5 · Linux · 12 hard tasks",
+    scopePt: "Sonnet 5.5 · Linux · 12 tarefas difíceis",
     values: [75, 100],
     unit: "%",
     digits: 0,
@@ -43,6 +48,7 @@ export const figures = {
   checker: {
     near: ["refund", "fix"],
     scope: "TLC → everystate · CI · 27 configs",
+    scopePt: "TLC → everystate · CI · 27 configurações",
     values: [390, 63],
     unit: "s",
     digits: 0,
@@ -50,6 +56,7 @@ export const figures = {
   queue: {
     near: ["work", "experience"],
     scope: "Moneria · CI queue",
+    scopePt: "Moneria · fila do CI",
     values: [105, 1.9],
     unit: "s",
     digits: 1,
@@ -59,6 +66,7 @@ export const figures = {
   {
     near: readonly Destination[];
     scope: string;
+    scopePt: string;
     values: readonly [number, number];
     unit: string;
     digits: number;

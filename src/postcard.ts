@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 // Use the visitor's own lake, including their choice of light and the current boat position.
 export async function savePostcard() {
   const lake = document.querySelector<HTMLCanvasElement>("#lake")!;
@@ -45,9 +46,21 @@ export async function savePostcard() {
   ctx.restore();
   ctx.fillStyle = "#27203c";
   ctx.font = "500 55px Caveat";
-  ctx.fillText("Um abraço de Ouro Fino!", 10, h + 72, 490);
+  ctx.fillText(
+    t("Greetings from Ouro Fino!", "Um abraço de Ouro Fino!"),
+    10,
+    h + 72,
+    490,
+  );
   ctx.font = '18px "IBM Plex Mono"';
-  ctx.fillText("MINAS GERAIS  /  BRASIL     •     4/4", 14, h + 111);
+  ctx.fillText(
+    t(
+      "MINAS GERAIS  /  BRAZIL     •     4/4",
+      "MINAS GERAIS  /  BRASIL     •     4/4",
+    ),
+    14,
+    h + 111,
+  );
   stamps.forEach((stamp, i) => {
     ctx.save();
     ctx.translate(w - 414 + i * 118, h + 74);

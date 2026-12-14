@@ -1,4 +1,5 @@
 import "./focus-lab.css";
+import { t } from "./i18n";
 
 type TargetWindow = "notes" | "queue";
 type DeliveryMode = "foreground" | "background";
@@ -17,18 +18,42 @@ interface StepState {
   via: DeliveryMode | null;
 }
 
-const DEFAULT_NOTE = "Ship macOS driver — focus stays here.";
+const DEFAULT_NOTE = t(
+  "Ship macOS driver — focus stays here.",
+  "Lançar o driver do macOS — o foco fica aqui.",
+);
 
 const STEPS: readonly StepSpec[] = [
-  { key: "priority", buttonLabel: "1. Set High", actionName: "Priority → High" },
-  { key: "ax", buttonLabel: "2. Check AX", actionName: "Verify AX tree" },
-  { key: "approve", buttonLabel: "3. Approve", actionName: "Approve #4821" },
+  {
+    key: "priority",
+    buttonLabel: t("1. Set High", "1. Definir Alta"),
+    actionName: t("Priority → High", "Prioridade → Alta"),
+  },
+  {
+    key: "ax",
+    buttonLabel: t("2. Check AX", "2. Verificar AX"),
+    actionName: t("Verify AX tree", "Verificar árvore AX"),
+  },
+  {
+    key: "approve",
+    buttonLabel: t("3. Approve", "3. Aprovar"),
+    actionName: t("Approve #4821", "Aprovar #4821"),
+  },
 ];
 
 const HINTS: readonly string[] = [
-  "Check the PIDs in both window bars. Only one window owns the task checklist.",
-  "Activating a window pulls the shared cursor away from Notes. The other mode sends input to a process ID without raising it.",
-  "Finish all 3 Queue steps in order while keeping text in Notes. If focus was already stolen or Notes was clicked, press Retry first.",
+  t(
+    "Check the PIDs in both window bars. Only one window owns the task checklist.",
+    "Confira os PIDs nas barras das duas janelas. Só uma delas é dona da lista de tarefas.",
+  ),
+  t(
+    "Activating a window pulls the shared cursor away from Notes. The other mode sends input to a process ID without raising it.",
+    "Ativar uma janela tira o cursor compartilhado do Notas. O outro modo envia a entrada para um ID de processo sem trazê-lo para a frente.",
+  ),
+  t(
+    "Finish all 3 Queue steps in order while keeping text in Notes. If focus was already stolen or Notes was clicked, press Retry first.",
+    "Conclua as 3 etapas da Fila em ordem, mantendo o texto no Notas. Se o foco já foi roubado ou você clicou no Notas, aperte Tentar de novo primeiro.",
+  ),
 ];
 
 const cleanups = new WeakMap<HTMLElement, () => void>();
@@ -183,8 +208,10 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
   let missingTarget = false;
   let missingDelivery = false;
   let lastCursorAnchor: HTMLElement | null = null;
-  let statusMessage =
-    "Choose a Target window and Delivery mode, then dispatch all 3 Queue steps without losing focus in Notes.";
+  let statusMessage = t(
+    "Choose a Target window and Delivery mode, then dispatch all 3 Queue steps without losing focus in Notes.",
+    "Escolha uma janela de destino e um modo de envio, depois dispare as 3 etapas da Fila sem perder o foco no Notas.",
+  );
 
   const steps: Record<StepKey, StepState> = {
     priority: { done: false, via: null },
@@ -196,30 +223,36 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
   const root = el("section", "fl");
   root.setAttribute(
     "aria-label",
-    "Interactive focus lab: target and delivery mode mission",
+    t(
+      "Interactive focus lab: target and delivery mode mission",
+      "Laboratório de foco interativo: missão de janela de destino e modo de envio",
+    ),
   );
 
   // Mission brief
   const brief = el("p", "fl__brief", [
-    "Keep your line intact in Notes while completing all 3 Queue actions without stealing focus.",
+    t(
+      "Keep your line intact in Notes while completing all 3 Queue actions without stealing focus.",
+      "Mantenha sua linha intacta no Notas enquanto conclui as 3 ações da Fila sem roubar o foco.",
+    ),
   ]);
 
   // Decision controls: Target + Delivery
   const decisions = el("div", "fl__decisions");
 
   const targetGroup = el("div", "fl__choice-group");
-  const targetLbl = el("span", "fl__group-label", ["Target window"]);
+  const targetLbl = el("span", "fl__group-label", [t("Target window", "Janela de destino")]);
   targetLbl.id = `${uid}-target-lbl`;
   const targetRadiosWrap = el("div", "fl__radios");
   targetRadiosWrap.setAttribute("role", "radiogroup");
   targetRadiosWrap.setAttribute("aria-labelledby", targetLbl.id);
 
-  const targetNotesBtn = el("button", "fl__radio", ["Notes · 4102"]);
+  const targetNotesBtn = el("button", "fl__radio", [t("Notes · 4102", "Notas · 4102")]);
   targetNotesBtn.type = "button";
   targetNotesBtn.setAttribute("role", "radio");
   targetNotesBtn.dataset.choice = "notes";
 
-  const targetQueueBtn = el("button", "fl__radio", ["Queue · 4821"]);
+  const targetQueueBtn = el("button", "fl__radio", [t("Queue · 4821", "Fila · 4821")]);
   targetQueueBtn.type = "button";
   targetQueueBtn.setAttribute("role", "radio");
   targetQueueBtn.dataset.choice = "queue";
@@ -228,18 +261,18 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
   targetGroup.append(targetLbl, targetRadiosWrap);
 
   const deliveryGroup = el("div", "fl__choice-group");
-  const deliveryLbl = el("span", "fl__group-label", ["Delivery mode"]);
+  const deliveryLbl = el("span", "fl__group-label", [t("Delivery mode", "Modo de envio")]);
   deliveryLbl.id = `${uid}-delivery-lbl`;
   const deliveryRadiosWrap = el("div", "fl__radios");
   deliveryRadiosWrap.setAttribute("role", "radiogroup");
   deliveryRadiosWrap.setAttribute("aria-labelledby", deliveryLbl.id);
 
-  const deliveryFgBtn = el("button", "fl__radio", ["Foreground"]);
+  const deliveryFgBtn = el("button", "fl__radio", [t("Foreground", "Primeiro plano")]);
   deliveryFgBtn.type = "button";
   deliveryFgBtn.setAttribute("role", "radio");
   deliveryFgBtn.dataset.choice = "foreground";
 
-  const deliveryBgBtn = el("button", "fl__radio", ["Background"]);
+  const deliveryBgBtn = el("button", "fl__radio", [t("Background", "Segundo plano")]);
   deliveryBgBtn.type = "button";
   deliveryBgBtn.setAttribute("role", "radio");
   deliveryBgBtn.dataset.choice = "background";
@@ -257,15 +290,15 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
   const notesWin = el("div", "fl__win fl__win--notes");
   const notesDots = makeDots();
   notesDots.setAttribute("aria-hidden", "true");
-  const notesPill = el("span", "fl__win-pill", ["Focused"]);
+  const notesPill = el("span", "fl__win-pill", [t("Focused", "Em foco")]);
   const notesBar = el("div", "fl__bar", [
     notesDots,
-    el("span", "fl__win-title", ["Your Notes"]),
+    el("span", "fl__win-title", [t("Your Notes", "Suas Notas")]),
     el("span", "fl__win-pid", ["4102"]),
     notesPill,
   ]);
 
-  const notesLabel = el("label", "fl__sr-only", ["Your notes"]);
+  const notesLabel = el("label", "fl__sr-only", [t("Your notes", "Suas notas")]);
   notesLabel.htmlFor = `${uid}-notes`;
 
   const notesInput = el("textarea", "fl__notes");
@@ -273,10 +306,10 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
   notesInput.rows = 3;
   notesInput.spellcheck = false;
   notesInput.autocomplete = "off";
-  notesInput.placeholder = "Type a note here…";
+  notesInput.placeholder = t("Type a note here…", "Digite uma nota aqui…");
   notesInput.value = DEFAULT_NOTE;
 
-  const notesHint = el("span", "fl__notes-hint", ["Type freely while working"]);
+  const notesHint = el("span", "fl__notes-hint", [t("Type freely while working", "Digite à vontade enquanto trabalha")]);
   const notesPulse = el("span", "fl__pulse-dot");
   notesPulse.setAttribute("aria-hidden", "true");
   const notesFoot = el("div", "fl__notes-foot", [notesHint, notesPulse]);
@@ -288,17 +321,17 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
   const agentWin = el("div", "fl__win fl__win--agent");
   const agentDots = makeDots();
   agentDots.setAttribute("aria-hidden", "true");
-  const agentPill = el("span", "fl__win-pill", ["Idle"]);
+  const agentPill = el("span", "fl__win-pill", [t("Idle", "Ocioso")]);
   const agentBar = el("div", "fl__bar", [
     agentDots,
-    el("span", "fl__win-title", ["Task Queue"]),
+    el("span", "fl__win-title", [t("Task Queue", "Fila de tarefas")]),
     el("span", "fl__win-pid", ["4821"]),
     agentPill,
   ]);
 
-  const priorityChip = el("span", "fl__chip", ["Normal"]);
+  const priorityChip = el("span", "fl__chip", [t("Normal", "Normal")]);
   const rowPriority = el("div", "fl__task-row", [
-    el("span", "fl__task-label", ["Priority"]),
+    el("span", "fl__task-label", [t("Priority", "Prioridade")]),
     priorityChip,
   ]);
   rowPriority.dataset.step = "priority";
@@ -308,12 +341,12 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
   const rowAx = el("div", "fl__task-row", [
     el("span", "fl__task-left", [
       axCheckBox,
-      el("span", "fl__task-label", ["Check AX tree"]),
+      el("span", "fl__task-label", [t("Check AX tree", "Verificar árvore AX")]),
     ]),
   ]);
   rowAx.dataset.step = "ax";
 
-  const approveText = el("span", "fl__task-label", ["Approve #4821"]);
+  const approveText = el("span", "fl__task-label", [t("Approve #4821", "Aprovar #4821")]);
   const rowApprove = el("div", "fl__task-row fl__task-row--cta", [approveText]);
   rowApprove.dataset.step = "approve";
 
@@ -327,7 +360,7 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
 
   const strayKeysEl = el("code", "fl__stray-keys");
   const strayBox = el("div", "fl__stray", [
-    el("span", "fl__stray-label", ["Stray keys:"]),
+    el("span", "fl__stray-label", [t("Stray keys:", "Teclas desviadas:")]),
     strayKeysEl,
   ]);
   strayBox.hidden = true;
@@ -338,7 +371,7 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
   windowsGrid.append(notesWin, agentWin);
 
   // Cursor & click ripple overlays
-  const cursorTag = el("span", "fl__cursor-tag", ["Cursor"]);
+  const cursorTag = el("span", "fl__cursor-tag", [t("Cursor", "Cursor")]);
   const cursorEl = el("div", "fl__cursor", [createCursorSvg(), cursorTag]);
   cursorEl.setAttribute("aria-hidden", "true");
   cursorEl.dataset.visible = "false";
@@ -355,15 +388,17 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
 
   // Dispatch step buttons
   const stepsWrap = el("div", "fl__steps-wrap");
-  const stepsLabel = el("span", "fl__group-label", ["Dispatch agent steps"]);
+  const stepsLabel = el("span", "fl__group-label", [
+    t("Dispatch agent steps", "Disparar etapas do agente"),
+  ]);
   const stepsBar = el("div", "fl__steps");
   stepsBar.setAttribute("role", "group");
-  stepsBar.setAttribute("aria-label", "Dispatch agent steps");
+  stepsBar.setAttribute("aria-label", t("Dispatch agent steps", "Disparar etapas do agente"));
 
   const stepButtons: Record<StepKey, HTMLButtonElement> = {
-    priority: el("button", "fl__step-btn", ["1. Set High"]),
-    ax: el("button", "fl__step-btn", ["2. Check AX"]),
-    approve: el("button", "fl__step-btn", ["3. Approve"]),
+    priority: el("button", "fl__step-btn", [t("1. Set High", "1. Definir Alta")]),
+    ax: el("button", "fl__step-btn", [t("2. Check AX", "2. Verificar AX")]),
+    approve: el("button", "fl__step-btn", [t("3. Approve", "3. Aprovar")]),
   };
 
   for (const spec of STEPS) {
@@ -394,19 +429,19 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
   // Live check pills
   const queueCheckVal = el("span", "fl__check-v", ["0 / 3"]);
   const queueCheckPill = el("div", "fl__check-pill", [
-    el("span", "fl__check-k", ["Queue task"]),
+    el("span", "fl__check-k", [t("Queue task", "Tarefa da Fila")]),
     queueCheckVal,
   ]);
 
   const stealsCheckVal = el("span", "fl__check-v", ["0"]);
   const stealsCheckPill = el("div", "fl__check-pill", [
-    el("span", "fl__check-k", ["Focus steals"]),
+    el("span", "fl__check-k", [t("Focus steals", "Roubos de foco")]),
     stealsCheckVal,
   ]);
 
-  const notesCheckVal = el("span", "fl__check-v", ["Intact"]);
+  const notesCheckVal = el("span", "fl__check-v", [t("Intact", "Intacto")]);
   const notesCheckPill = el("div", "fl__check-pill", [
-    el("span", "fl__check-k", ["Notes text"]),
+    el("span", "fl__check-k", [t("Notes text", "Texto do Notas")]),
     notesCheckVal,
   ]);
 
@@ -415,7 +450,7 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
     stealsCheckPill,
     notesCheckPill,
   ]);
-  checksGrid.setAttribute("aria-label", "Mission checks");
+  checksGrid.setAttribute("aria-label", t("Mission checks", "Verificações da missão"));
 
   // Status + progressive hint
   const noteEl = el("p", "fl__note");
@@ -427,15 +462,15 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
   const statusBox = el("div", "fl__status", [noteEl, hintBox]);
 
   // Footer controls: Verify, Hint, Retry
-  const verifyBtn = el("button", "fl__btn fl__btn--verify", ["Verify"]);
+  const verifyBtn = el("button", "fl__btn fl__btn--verify", [t("Verify", "Verificar")]);
   verifyBtn.type = "button";
   verifyBtn.dataset.act = "verify";
 
-  const hintBtn = el("button", "fl__btn fl__btn--ghost", ["Hint"]);
+  const hintBtn = el("button", "fl__btn fl__btn--ghost", [t("Hint", "Dica")]);
   hintBtn.type = "button";
   hintBtn.dataset.act = "hint";
 
-  const retryBtn = el("button", "fl__btn fl__btn--ghost", ["Retry"]);
+  const retryBtn = el("button", "fl__btn fl__btn--ghost", [t("Retry", "Tentar de novo")]);
   retryBtn.type = "button";
   retryBtn.dataset.act = "retry";
 
@@ -563,33 +598,36 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
     notesWin.dataset.corrupted = String(notesCorrupted);
 
     if (notesCorrupted) {
-      notesPill.textContent = "Corrupted";
+      notesPill.textContent = t("Corrupted", "Corrompido");
       notesPill.dataset.tone = "warn";
-      notesHint.textContent = "Agent clicked inside Notes!";
+      notesHint.textContent = t("Agent clicked inside Notes!", "O agente clicou dentro do Notas!");
       notesHint.dataset.tone = "warn";
       notesPulse.dataset.state = "warn";
     } else if (stolen) {
-      notesPill.textContent = "Focus lost";
+      notesPill.textContent = t("Focus lost", "Foco perdido");
       notesPill.dataset.tone = "warn";
-      notesHint.textContent = "Focus stolen — click Notes to recover";
+      notesHint.textContent = t(
+        "Focus stolen — click Notes to recover",
+        "Foco roubado — clique no Notas para recuperar",
+      );
       notesHint.dataset.tone = "warn";
       notesPulse.dataset.state = "warn";
     } else if (notesEmpty) {
-      notesPill.textContent = "Empty";
+      notesPill.textContent = t("Empty", "Vazio");
       notesPill.dataset.tone = "warn";
-      notesHint.textContent = "Keep a line of text in Notes";
+      notesHint.textContent = t("Keep a line of text in Notes", "Mantenha uma linha de texto no Notas");
       notesHint.dataset.tone = "warn";
       notesPulse.dataset.state = "warn";
     } else if (solved || (count > 0 && focusSteals === 0 && delivery === "background")) {
-      notesPill.textContent = "Focused";
+      notesPill.textContent = t("Focused", "Em foco");
       notesPill.dataset.tone = "safe";
-      notesHint.textContent = "Stayed focused · text intact";
+      notesHint.textContent = t("Stayed focused · text intact", "Seguiu em foco · texto intacto");
       notesHint.dataset.tone = "safe";
       notesPulse.dataset.state = "safe";
     } else {
-      notesPill.textContent = "Focused";
+      notesPill.textContent = t("Focused", "Em foco");
       notesPill.dataset.tone = "blue";
-      notesHint.textContent = "Type freely while dispatching";
+      notesHint.textContent = t("Type freely while dispatching", "Digite à vontade durante o envio");
       notesHint.dataset.tone = "idle";
       notesPulse.dataset.state = "idle";
     }
@@ -597,23 +635,23 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
     // Window 2: Task Queue
     agentWin.dataset.active = String(activeWindow === "queue");
     if (activeWindow === "queue") {
-      agentPill.textContent = "Stole focus";
+      agentPill.textContent = t("Stole focus", "Roubou o foco");
       agentPill.dataset.tone = "warn";
     } else if (count === 3 && focusSteals === 0) {
-      agentPill.textContent = "Done · PID";
+      agentPill.textContent = t("Done · PID", "Pronto · PID");
       agentPill.dataset.tone = "safe";
     } else if (count > 0 && delivery === "background") {
-      agentPill.textContent = "By PID";
+      agentPill.textContent = t("By PID", "Por PID");
       agentPill.dataset.tone = "safe";
     } else {
-      agentPill.textContent = "Idle";
+      agentPill.textContent = t("Idle", "Ocioso");
       agentPill.dataset.tone = "idle";
     }
 
     // Queue task rows
     rowPriority.dataset.done = String(steps.priority.done);
     rowPriority.dataset.via = steps.priority.via ?? "";
-    priorityChip.textContent = steps.priority.done ? "High" : "Normal";
+    priorityChip.textContent = steps.priority.done ? t("High", "Alta") : t("Normal", "Normal");
 
     rowAx.dataset.done = String(steps.ax.done);
     rowAx.dataset.via = steps.ax.via ?? "";
@@ -621,7 +659,9 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
 
     rowApprove.dataset.done = String(steps.approve.done);
     rowApprove.dataset.via = steps.approve.via ?? "";
-    approveText.textContent = steps.approve.done ? "Approved ✓" : "Approve #4821";
+    approveText.textContent = steps.approve.done
+      ? t("Approved ✓", "Aprovado ✓")
+      : t("Approve #4821", "Aprovar #4821");
 
     // Stray keys tray
     if (divertedKeys.length > 0) {
@@ -652,16 +692,19 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
       focusSteals > 0 ? "warn" : count > 0 ? "safe" : "idle";
 
     if (notesCorrupted) {
-      notesCheckVal.textContent = "Altered";
+      notesCheckVal.textContent = t("Altered", "Alterado");
       notesCheckPill.dataset.tone = "warn";
     } else if (divertedKeys.length > 0) {
-      notesCheckVal.textContent = `${divertedKeys.length} stray`;
+      notesCheckVal.textContent = t(
+        `${divertedKeys.length} stray`,
+        `${divertedKeys.length} desviada${divertedKeys.length === 1 ? "" : "s"}`,
+      );
       notesCheckPill.dataset.tone = "warn";
     } else if (notesEmpty) {
-      notesCheckVal.textContent = "Empty";
+      notesCheckVal.textContent = t("Empty", "Vazio");
       notesCheckPill.dataset.tone = "warn";
     } else {
-      notesCheckVal.textContent = "Intact";
+      notesCheckVal.textContent = t("Intact", "Intacto");
       notesCheckPill.dataset.tone = count > 0 ? "safe" : "idle";
     }
 
@@ -669,18 +712,22 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
     noteEl.textContent = statusMessage;
     if (hintLevel > 0) {
       hintBox.hidden = false;
-      hintBox.textContent = `Hint ${hintLevel}/${HINTS.length}: ${pickHintText(hintLevel)}`;
-      hintBtn.textContent = hintLevel < HINTS.length ? "Next hint" : "Hide hint";
+      hintBox.textContent = t(
+        `Hint ${hintLevel}/${HINTS.length}: ${pickHintText(hintLevel)}`,
+        `Dica ${hintLevel}/${HINTS.length}: ${pickHintText(hintLevel)}`,
+      );
+      hintBtn.textContent =
+        hintLevel < HINTS.length ? t("Next hint", "Próxima dica") : t("Hide hint", "Ocultar dica");
     } else {
       hintBox.hidden = true;
       hintBox.textContent = "";
-      hintBtn.textContent = "Hint";
+      hintBtn.textContent = t("Hint", "Dica");
     }
 
     // Verify button
     verifyBtn.disabled = busy;
     verifyBtn.dataset.ready = String(allReady);
-    verifyBtn.textContent = solved ? "Verified ✓" : "Verify";
+    verifyBtn.textContent = solved ? t("Verified ✓", "Verificado ✓") : t("Verify", "Verificar");
   };
 
   const dispatchStep = (stepKey: StepKey): void => {
@@ -695,16 +742,22 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
       tone = "warn";
       statusMessage =
         target === null && delivery === null
-          ? "Pick both a Target window and a Delivery mode before dispatching a step."
+          ? t(
+              "Pick both a Target window and a Delivery mode before dispatching a step.",
+              "Escolha uma janela de destino e um modo de envio antes de disparar uma etapa.",
+            )
           : target === null
-            ? "Pick a Target window first."
-            : "Pick a Delivery mode first.";
+            ? t("Pick a Target window first.", "Escolha primeiro uma janela de destino.")
+            : t("Pick a Delivery mode first.", "Escolha primeiro um modo de envio.");
       render();
       return;
     }
 
     if (target === "queue" && steps[stepKey].done) {
-      statusMessage = `${spec.actionName} is already done.`;
+      statusMessage = t(
+        `${spec.actionName} is already done.`,
+        `${spec.actionName} já foi feito.`,
+      );
       render();
       return;
     }
@@ -715,7 +768,10 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
       (!steps.priority.done || !steps.ax.done)
     ) {
       tone = "warn";
-      statusMessage = "Complete steps 1 and 2 before approving #4821.";
+      statusMessage = t(
+        "Complete steps 1 and 2 before approving #4821.",
+        "Conclua as etapas 1 e 2 antes de aprovar #4821.",
+      );
       render();
       return;
     }
@@ -729,7 +785,7 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
     if (chosenDelivery === "foreground") {
       cursorEl.dataset.kind = "shared";
       cursorEl.dataset.hijacked = "false";
-      cursorTag.textContent = "Your cursor";
+      cursorTag.textContent = t("Your cursor", "Seu cursor");
       if (cursorEl.dataset.visible !== "true") {
         positionCursorOn(notesInput, 0.55, 0.55);
       }
@@ -737,7 +793,7 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
     } else {
       cursorEl.dataset.kind = "ghost";
       cursorEl.dataset.hijacked = "false";
-      cursorTag.textContent = "Agent PID";
+      cursorTag.textContent = t("Agent PID", "Agente PID");
       if (cursorEl.dataset.visible !== "true") {
         const entryAnchor = chosenTarget === "queue" ? agentBar : notesBar;
         positionCursorOn(entryAnchor, 0.72, 0.9);
@@ -753,7 +809,7 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
       const pt = positionCursorOn(destEl, 0.58, 0.52);
       if (chosenDelivery === "foreground" && chosenTarget === "queue") {
         cursorEl.dataset.hijacked = "true";
-        cursorTag.textContent = "Hijacked";
+        cursorTag.textContent = t("Hijacked", "Sequestrado");
       }
 
       const land = (): void => {
@@ -773,8 +829,10 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
               : "[click]";
           }
           tone = "warn";
-          statusMessage =
-            "Misdirected click landed in Notes (PID 4102) and altered your draft — Task Queue did not change. Check your Target and retry.";
+          statusMessage = t(
+            "Misdirected click landed in Notes (PID 4102) and altered your draft — Task Queue did not change. Check your Target and retry.",
+            "O clique mal direcionado caiu no Notas (PID 4102) e alterou seu rascunho — a Fila de tarefas não mudou. Confira o destino e tente de novo.",
+          );
           busy = false;
           render();
           return;
@@ -794,7 +852,10 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
           focusSteals += 1;
           joltNotes();
           tone = "warn";
-          statusMessage = `${spec.actionName} ran, but Foreground delivery stole focus from Notes (${focusSteals} ${focusSteals === 1 ? "steal" : "steals"}) and pulled your cursor away.`;
+          statusMessage = t(
+            `${spec.actionName} ran, but Foreground delivery stole focus from Notes (${focusSteals} ${focusSteals === 1 ? "steal" : "steals"}) and pulled your cursor away.`,
+            `${spec.actionName} rodou, mas o envio em primeiro plano roubou o foco do Notas (${focusSteals} ${focusSteals === 1 ? "roubo" : "roubos"}) e puxou o seu cursor.`,
+          );
           busy = false;
           render();
           return;
@@ -814,18 +875,28 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
         const cleanSoFar = focusSteals === 0 && activeWindow === "notes" && isNotesIntact();
         if (count === 3 && cleanSoFar) {
           tone = "safe";
-          statusMessage =
-            "All 3 Queue steps dispatched via PID with 0 focus steals. Press Verify to complete.";
+          statusMessage = t(
+            "All 3 Queue steps dispatched via PID with 0 focus steals. Press Verify to complete.",
+            "As 3 etapas da Fila foram enviadas por PID com 0 roubos de foco. Aperte Verificar para concluir.",
+          );
         } else if (count === 3) {
           tone = "warn";
-          statusMessage =
-            "All 3 Queue steps are done, but an earlier action disrupted Notes. Press Verify to check or Retry for a clean run.";
+          statusMessage = t(
+            "All 3 Queue steps are done, but an earlier action disrupted Notes. Press Verify to check or Retry for a clean run.",
+            "As 3 etapas da Fila estão feitas, mas uma ação anterior atrapalhou o Notas. Aperte Verificar para conferir ou Tentar de novo para uma rodada limpa.",
+          );
         } else if (cleanSoFar) {
           tone = "safe";
-          statusMessage = `${spec.actionName} sent to PID 4821 in the background — Notes stayed focused (${count}/3).`;
+          statusMessage = t(
+            `${spec.actionName} sent to PID 4821 in the background — Notes stayed focused (${count}/3).`,
+            `${spec.actionName} foi enviado ao PID 4821 em segundo plano — o Notas continuou em foco (${count}/3).`,
+          );
         } else {
           tone = "warn";
-          statusMessage = `${spec.actionName} sent by PID (${count}/3), though an earlier focus steal or edit still needs a clean Retry.`;
+          statusMessage = t(
+            `${spec.actionName} sent by PID (${count}/3), though an earlier focus steal or edit still needs a clean Retry.`,
+            `${spec.actionName} foi enviado por PID (${count}/3), mas um roubo de foco ou edição anterior ainda exige um Tentar de novo limpo.`,
+          );
         }
         busy = false;
         render();
@@ -857,8 +928,10 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
     if (queueOk && focusOk && notesOk) {
       tone = "safe";
       hintLevel = 0;
-      statusMessage =
-        "Verified! All 3 Queue steps finished via background PID delivery with 0 focus steals and your Notes text intact.";
+      statusMessage = t(
+        "Verified! All 3 Queue steps finished via background PID delivery with 0 focus steals and your Notes text intact.",
+        "Verificado! As 3 etapas da Fila terminaram por envio em segundo plano via PID, com 0 roubos de foco e o texto do Notas intacto.",
+      );
       const shouldEmit = !solved;
       solved = true;
       render();
@@ -871,24 +944,40 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
     tone = "warn";
     const issues: string[] = [];
     if (!queueOk) {
-      issues.push(`complete all 3 Queue steps (${count}/3 done)`);
+      issues.push(
+        t(
+          `complete all 3 Queue steps (${count}/3 done)`,
+          `conclua as 3 etapas da Fila (${count}/3 feitas)`,
+        ),
+      );
     }
     if (!focusOk) {
       issues.push(
         focusSteals > 0
-          ? `keep 0 focus steals (${focusSteals} recorded)`
-          : "keep focus in Notes",
+          ? t(
+              `keep 0 focus steals (${focusSteals} recorded)`,
+              `mantenha 0 roubos de foco (${focusSteals} registrados)`,
+            )
+          : t("keep focus in Notes", "mantenha o foco no Notas"),
       );
     }
     if (notesCorrupted) {
-      issues.push("keep agent clicks out of Notes");
+      issues.push(t("keep agent clicks out of Notes", "impeça cliques do agente no Notas"));
     } else if (divertedKeys.length > 0) {
-      issues.push("avoid stray keystrokes leaking to the other window");
+      issues.push(
+        t(
+          "avoid stray keystrokes leaking to the other window",
+          "evite que teclas vazem para a outra janela",
+        ),
+      );
     } else if (notesEmpty) {
-      issues.push("keep a line of text inside Notes");
+      issues.push(t("keep a line of text inside Notes", "mantenha uma linha de texto dentro do Notas"));
     }
 
-    statusMessage = `Not passed yet — ${issues.join("; ")}. Adjust your setup or press Retry.`;
+    statusMessage = t(
+      `Not passed yet — ${issues.join("; ")}. Adjust your setup or press Retry.`,
+      `Ainda não passou — ${issues.join("; ")}. Ajuste a configuração ou aperte Tentar de novo.`,
+    );
     render();
   };
 
@@ -921,8 +1010,10 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
     for (const spec of STEPS) {
       stepRows[spec.key].dataset.hit = "";
     }
-    statusMessage =
-      "Clean slate — pick or adjust Target and Delivery, then dispatch step 1.";
+    statusMessage = t(
+      "Clean slate — pick or adjust Target and Delivery, then dispatch step 1.",
+      "Recomeço limpo — escolha ou ajuste o destino e o modo de envio, depois dispare a etapa 1.",
+    );
     render();
   };
 
@@ -941,8 +1032,8 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
       }
       statusMessage =
         val === "notes"
-          ? "Target set to Notes (PID 4102)."
-          : "Target set to Task Queue (PID 4821).";
+          ? t("Target set to Notes (PID 4102).", "Destino definido como Notas (PID 4102).")
+          : t("Target set to Task Queue (PID 4821).", "Destino definido como Fila de tarefas (PID 4821).");
       render();
     },
     ac.signal,
@@ -962,8 +1053,14 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
       }
       statusMessage =
         val === "foreground"
-          ? "Delivery set to Foreground (activates target window)."
-          : "Delivery set to Background (dispatches directly by PID).";
+          ? t(
+              "Delivery set to Foreground (activates target window).",
+              "Envio definido como primeiro plano (ativa a janela de destino).",
+            )
+          : t(
+              "Delivery set to Background (dispatches directly by PID).",
+              "Envio definido como segundo plano (dispara direto pelo PID).",
+            );
       render();
     },
     ac.signal,
@@ -975,8 +1072,10 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
     () => {
       if (activeWindow === "queue") {
         activeWindow = "notes";
-        statusMessage =
-          "You clicked back into Notes to recover focus (previous focus steals still count until Retry).";
+        statusMessage = t(
+          "You clicked back into Notes to recover focus (previous focus steals still count until Retry).",
+          "Você clicou de volta no Notas para recuperar o foco (os roubos de foco anteriores continuam contando até Tentar de novo).",
+        );
         render();
       }
     },
@@ -995,7 +1094,10 @@ export function mountFocusLab(host: HTMLElement, signal: AbortSignal): void {
         event.preventDefault();
         divertedKeys += event.data;
         tone = "warn";
-        statusMessage = `Focus is still stolen by Task Queue — "${event.data}" spilled into the wrong window.`;
+        statusMessage = t(
+          `Focus is still stolen by Task Queue — "${event.data}" spilled into the wrong window.`,
+          `O foco ainda está com a Fila de tarefas — "${event.data}" caiu na janela errada.`,
+        );
         render();
       }
     },

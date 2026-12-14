@@ -4,12 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#10111b" />
-    <title>Israel Araújo — AI & Systems Engineer</title>
+    <title data-pt="Israel Araújo — Engenheiro de IA e Sistemas">Israel Araújo — AI & Systems Engineer</title>
     <meta
       name="description"
       content="AI agents, developer tools and distributed systems by Israel Araújo. Explore a voice-controlled Rust browser, model checking and the engineering behind a live auction."
+      data-pt-content="Agentes de IA, ferramentas para desenvolvedores e sistemas distribuídos por Israel Araújo. Conheça um navegador em Rust controlado por voz, verificação de modelos e a engenharia por trás de um leilão ao vivo."
     />
     <link rel="icon" href="/mark.svg" />
+    <script src="/lang.js"></script>
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -26,37 +28,38 @@
     </svg>
   </div>
   <nav class="wrap">
-    <a class="logo" href="#top" aria-label="Israel Araújo, home"><img src="/mark.svg" alt="" width="48" height="48"></a>
-    <a href="#work">Work</a><a href="#about">About</a><a href="/israel-araujo.pdf">Résumé ↗</a>
-    <a class="outline" href="#contact">Get in touch <span>↗</span></a>
-    <button class="commands" aria-haspopup="dialog" aria-label="Ask Pingo · Open command menu" title="Commands (⌘ K or Ctrl K)"><span class="ask-label">Ask Pingo</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 9H6a3 3 0 1 1 3-3v12a3 3 0 1 1-3-3h12a3 3 0 1 1-3 3V6a3 3 0 1 1 3 3Z"/></svg><span>K</span></button>
+    <a class="logo" href="#top" aria-label="Israel Araújo, home" data-pt-aria-label="Israel Araújo, início"><img src="/mark.svg" alt="" width="48" height="48"></a>
+    <a href="#work" data-pt="Projetos">Work</a><a href="#about" data-pt="Sobre">About</a><a href="/israel-araujo.pdf" data-pt="Currículo ↗">Résumé ↗</a>
+    <a class="outline" href="#contact" data-pt="Fale comigo <span>↗</span>">Get in touch <span>↗</span></a>
+    <button class="commands" aria-haspopup="dialog" aria-label="Ask Pingo · Open command menu" title="Commands (⌘ K or Ctrl K)" data-pt-aria-label="Pergunte ao Pingo · Abrir menu de comandos" data-pt-title="Comandos (⌘ K ou Ctrl K)"><span class="ask-label" data-pt="Pergunte ao Pingo">Ask Pingo</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 9H6a3 3 0 1 1 3-3v12a3 3 0 1 1-3-3h12a3 3 0 1 1-3 3V6a3 3 0 1 1 3 3Z"/></svg><span>K</span></button>
+    <button class="lang" type="button" lang="pt-BR" data-pt-lang="en" aria-label="Ver em português" title="Ver em português" data-pt-aria-label="View in English" data-pt-title="View in English" data-pt="EN">PT</button>
   </nav>
   <div class="wrap stage">
   <div class="intro">
-    <div class="eyebrow"><b aria-hidden="true">✳</b> AI & Systems Engineer</div>
+    <div class="eyebrow" data-pt='<b aria-hidden="true">✳</b> Engenheiro de IA e Sistemas'><b aria-hidden="true">✳</b> AI & Systems Engineer</div>
     <h1>Israel <i>Araújo</i></h1>
-    <p>I build agents that use computers and the systems that keep them in check.</p>
+    <p data-pt="Construo agentes que usam computadores e os sistemas que os mantêm sob controle.">I build agents that use computers and the systems that keep them in check.</p>
     <div class="actions">
-      <button class="cta" id="tour"><svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M5 3Q5 1 7 2L18 9Q19.3 10 18 11L7 18Q5 19 5 17Z"/></svg>Take a tour</button>
-      <a href="#work">Explore my work <span aria-hidden="true">↓</span></a>
+      <button class="cta" id="tour"><svg viewBox="0 0 20 20" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M5 3Q5 1 7 2L18 9Q19.3 10 18 11L7 18Q5 19 5 17Z"/></svg><span data-pt="Fazer o tour">Take a tour</span></button>
+      <a href="#work" data-pt='Ver meus projetos <span aria-hidden="true">↓</span>'>Explore my work <span aria-hidden="true">↓</span></a>
     </div>
   </div>
   <div id="itinerary" hidden></div>
   </div>
-  <button class="studio" aria-label="About me, visit my lakeside studio"><span>About me ↗</span></button>
-  <button class="boat" aria-label="Click me! Meet Pingo, the lake guide">
+  <button class="studio" aria-label="About me, visit my lakeside studio" data-pt-aria-label="Sobre mim, visite meu ateliê à beira do lago"><span data-pt="Sobre mim ↗">About me ↗</span></button>
+  <button class="boat" aria-label="Click me! Meet Pingo, the lake guide" data-pt-aria-label="Clique aqui! Conheça o Pingo, o guia do lago">
     <img src="/pingo.svg" width="240" height="146" alt="">
-    <span class="scribble" aria-hidden="true"><span>Click me!</span>
+    <span class="scribble" aria-hidden="true"><span data-pt="Clique aqui!">Click me!</span>
       <svg viewBox="0 0 54 26" width="54" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M52 3C38 25 21 27 3 15m2 10L3 15l12-1"/></svg>
     </span>
   </button>
   <div class="caption wrap">
     <div class="place"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 22C9 18 4 13 4 9a8 8 0 0 1 16 0c0 4-5 9-8 13Z"/><circle cx="12" cy="9" r="3"/></svg> Ouro Fino, BR <time></time></div>
     <div class="controls">
-      <button class="sound" aria-label="Lake sounds" aria-pressed="false" title="Lake sounds"><i></i><i></i><i></i><i></i><i></i></button>
-      <label title="Change the light">
+      <button class="sound" aria-label="Lake sounds" aria-pressed="false" title="Lake sounds" data-pt-aria-label="Sons do lago" data-pt-title="Sons do lago"><i></i><i></i><i></i><i></i><i></i></button>
+      <label title="Change the light" data-pt-title="Mudar a luz">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
-        <input aria-label="Landscape brightness" type="range" value="50">
+        <input aria-label="Landscape brightness" data-pt-aria-label="Luz da paisagem" type="range" value="50">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
       </label>
     </div>
@@ -65,31 +68,31 @@
     <main>
       <section class="wrap" id="work">
         <div class="section-head">
-          <h2>Selected <i>work</i></h2>
+          <h2 data-pt="Projetos <i>selecionados</i>">Selected <i>work</i></h2>
           <a class="source-link" href="https://github.com/IsraelAraujo70">GitHub ↗</a>
         </div>
         <div class="projects">
           <button data-study="anabasis">
             <span class="stamp"><img src="/stamps/anabasis.svg" width="120" height="100" alt=""></span><strong>Anabasis</strong
-            ><span>Finding the race condition that lets a payment get refunded twice.</span
+            ><span data-pt="Encontrando a condição de corrida que deixa um pagamento ser reembolsado duas vezes.">Finding the race condition that lets a payment get refunded twice.</span
             ><small>Rust · TLA+</small>
           </button>
           <button data-study="hail">
             <span class="stamp"><img src="/stamps/hail.svg" width="120" height="100" alt=""></span><strong>Hail</strong
-            ><span
+            ><span data-pt="Um navegador que você controla pela voz quando está com as mãos ocupadas."
               >A browser you can drive with your voice while your hands are
               busy.</span
             ><small>Rust · WebKit</small>
           </button>
           <button data-study="agents">
             <span class="stamp"><img src="/stamps/agents.svg" width="120" height="100" alt=""></span><strong>Computer Use</strong
-            ><span
+            ><span data-pt="Um agente trabalhando no Mac sem roubar o seu foco."
               >Letting an agent work on a Mac without stealing your focus.</span
-            ><small>Rust · Accessibility</small>
+            ><small data-pt="Rust · Acessibilidade">Rust · Accessibility</small>
           </button>
           <button data-study="auction">
             <span class="stamp"><img src="/stamps/auction.svg" width="120" height="100" alt=""></span><strong>InsiderXL</strong
-            ><span
+            ><span data-pt="Resposta mediana aos lances caiu de 21,6 s para 0,69 s num teste de carga em homologação."
               >Cutting median bid replies from 21.6s to 0.69s in a staging load
               test.</span
             ><small>AWS · TypeScript</small>
@@ -98,42 +101,42 @@
       </section>
       <section id="about" class="wrap">
         <div class="bio">
-          <div class="portrait"><img src="/israel.jpg" width="146" height="146" loading="lazy" alt="Portrait of Israel Araújo"><span lang="pt-BR">Oi, eu sou o Israel!</span></div>
-          <h2>Behind <i>the pier</i></h2>
-          <p>I’m Israel Araújo, an engineer from Minas Gerais, Brazil. I live in Ouro Fino. The four lakes here inspired the little world you just sailed through.</p>
-          <p>I got my start building websites for small businesses in Poços de Caldas. These days I work on financial systems at Moneria and build auction software for Metropolis Comics.</p>
-          <p>I like problems you can describe in one sentence. How do you enter a comic into inventory when you’re holding it with both hands? That’s how I ended up building a browser in Rust.</p>
-          <a href="/israel-araujo.pdf">Read my résumé ↗</a>
+          <div class="portrait"><img src="/israel.jpg" width="146" height="146" loading="lazy" alt="Portrait of Israel Araújo" data-pt-alt="Retrato de Israel Araújo"><span data-pt="Oi, eu sou o Israel!">Hi, I’m Israel!</span></div>
+          <h2 data-pt="Por trás <i>do píer</i>">Behind <i>the pier</i></h2>
+          <p data-pt="Sou o Israel Araújo, engenheiro de Minas Gerais. Moro em Ouro Fino. Os quatro lagos daqui inspiraram o pequeno mundo por onde você acabou de navegar.">I’m Israel Araújo, an engineer from Minas Gerais, Brazil. I live in Ouro Fino. The four lakes here inspired the little world you just sailed through.</p>
+          <p data-pt="Comecei fazendo sites para pequenos negócios em Poços de Caldas. Hoje trabalho com sistemas financeiros na Moneria e desenvolvo software de leilão para a Metropolis Comics.">I got my start building websites for small businesses in Poços de Caldas. These days I work on financial systems at Moneria and build auction software for Metropolis Comics.</p>
+          <p data-pt="Gosto de problemas que cabem numa frase. Como cadastrar um gibi no estoque quando você está segurando ele com as duas mãos? Foi assim que acabei construindo um navegador em Rust.">I like problems you can describe in one sentence. How do you enter a comic into inventory when you’re holding it with both hands? That’s how I ended up building a browser in Rust.</p>
+          <a href="/israel-araujo.pdf" data-pt="Ler meu currículo (em inglês) ↗">Read my résumé ↗</a>
         </div>
         <div id="experience" class="history">
-          <h3>Experience</h3>
+          <h3 data-pt="Experiência">Experience</h3>
           <dl>
-            <dt>Moneria <small>Oct 2026 — Now</small></dt>
-            <dd>Software Engineer<p>Built a gVisor sandbox for an engineering agent. Moved CI to AWS Spot, cutting queue time from 105s to 1.9s and projected spend by 68–84%.</p></dd>
-            <dt>Metropolis Comics <small>Apr 2026 — Now</small></dt>
-            <dd>Full-Stack & AI Software Engineer · Contract<p>Built InsiderXL from scratch, from the bid queue to a text-based AI assistant that can hand a conversation to a person.</p></dd>
-            <dt>GarantiaBR <small>Oct 2025 — May 2026</small></dt>
-            <dd>Python Developer → Technical Lead<p>Connected more than ten providers and added human review when AI couldn’t read a document reliably.</p></dd>
-            <dt>AdaSistemas <small>Jan — Oct 2025</small></dt>
-            <dd>Full-Stack Developer<p>Built banking integrations in PHP and introduced Cypress tests to a legacy application.</p></dd>
-            <dt>Freelance <small>Jun 2023 — Jun 2025</small></dt>
-            <dd>Frontend Developer</dd>
+            <dt data-pt="Moneria <small>out 2026 — hoje</small>">Moneria <small>Oct 2026 — Now</small></dt>
+            <dd data-pt="Engenheiro de Software<p>Criei um sandbox com gVisor para um agente de engenharia. Levei o CI para instâncias Spot da AWS, reduzindo a fila de 105 s para 1,9 s e o custo projetado em 68–84%.</p>">Software Engineer<p>Built a gVisor sandbox for an engineering agent. Moved CI to AWS Spot, cutting queue time from 105s to 1.9s and projected spend by 68–84%.</p></dd>
+            <dt data-pt="Metropolis Comics <small>abr 2026 — hoje</small>">Metropolis Comics <small>Apr 2026 — Now</small></dt>
+            <dd data-pt="Engenheiro de Software Full-Stack e IA · Contrato<p>Construí o InsiderXL do zero, da fila de lances a um assistente de IA por texto que passa a conversa para uma pessoa quando precisa.</p>">Full-Stack & AI Software Engineer · Contract<p>Built InsiderXL from scratch, from the bid queue to a text-based AI assistant that can hand a conversation to a person.</p></dd>
+            <dt data-pt="GarantiaBR <small>out 2025 — mai 2026</small>">GarantiaBR <small>Oct 2025 — May 2026</small></dt>
+            <dd data-pt="Desenvolvedor Python → Líder Técnico<p>Integrei mais de dez fornecedores e adicionei revisão humana quando a IA não conseguia ler um documento com segurança.</p>">Python Developer → Technical Lead<p>Connected more than ten providers and added human review when AI couldn’t read a document reliably.</p></dd>
+            <dt data-pt="AdaSistemas <small>jan — out 2025</small>">AdaSistemas <small>Jan — Oct 2025</small></dt>
+            <dd data-pt="Desenvolvedor Full-Stack<p>Construí integrações bancárias em PHP e trouxe testes com Cypress para uma aplicação legada.</p>">Full-Stack Developer<p>Built banking integrations in PHP and introduced Cypress tests to a legacy application.</p></dd>
+            <dt data-pt="Freelancer <small>jun 2023 — jun 2025</small>">Freelance <small>Jun 2023 — Jun 2025</small></dt>
+            <dd data-pt="Desenvolvedor Frontend">Frontend Developer</dd>
           </dl>
-          <h3 id="open-source">Open source</h3>
-          <a class="patch" href="https://github.com/longbridge/gpui-kit/pull/4121"><span>gpui-kit</span>Expose diff lines to screen readers ↗</a>
-          <a class="patch" href="https://github.com/anomalyco/opencode/pull/11971"><span>OpenCode</span>Add native Wayland support on Linux ↗</a>
+          <h3 id="open-source" data-pt="Código aberto">Open source</h3>
+          <a class="patch" href="https://github.com/longbridge/gpui-kit/pull/4121" data-pt="<span>gpui-kit</span>Linhas de diff acessíveis a leitores de tela ↗"><span>gpui-kit</span>Expose diff lines to screen readers ↗</a>
+          <a class="patch" href="https://github.com/anomalyco/opencode/pull/11971" data-pt="<span>OpenCode</span>Suporte nativo a Wayland no Linux ↗"><span>OpenCode</span>Add native Wayland support on Linux ↗</a>
         </div>
       </section>
     </main>
     <footer id="contact">
       <div class="wrap">
         <img class="farewell" src="/pingo.svg" alt="" width="240" height="146" loading="lazy">
-        <h2>Get in <i>touch</i></h2>
+        <h2 data-pt="Vamos <i>conversar</i>">Get in <i>touch</i></h2>
         <div class="address">
         <a class="email" href="mailto:israelaraujodeoliveira@gmail.com"
           >israelaraujodeoliveira@gmail.com ↗</a
         >
-        <button class="copy" aria-label="Copy email address" title="Copy email address">
+        <button class="copy" aria-label="Copy email address" title="Copy email address" data-pt-aria-label="Copiar e-mail" data-pt-title="Copiar e-mail">
          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v8a2 2 0 0 0 2 2"/></svg></button>
          <span role="status" class="copy-state"></span>
         </div>
@@ -141,57 +144,57 @@
           <a href="https://www.linkedin.com/in/araisr/">LinkedIn ↗</a
           ><a href="https://github.com/IsraelAraujo70">GitHub ↗</a
           ><a href="https://x.com/calop1337">X ↗</a
-          ><a href="#top">Back to top ↑</a>
+          ><a href="#top" data-pt="Voltar ao topo ↑">Back to top ↑</a>
         </div>
       </div>
     </footer>
-    <aside id="pilot" aria-label="Pingo guide" hidden>
+    <aside id="pilot" aria-label="Pingo guide" data-pt-aria-label="Pingo, o guia" hidden>
       <div class="pilot-tools">
         <img src="/pingo.svg" width="48" height="30" alt="">
         <b>Pingo</b>
         <span class="position"></span>
-        <button class="stop-run" hidden>Stop</button>
-        <button class="minimize" title="Minimize" aria-label="Minimize guide" aria-expanded="true">−</button>
-        <button class="exit" aria-label="Dismiss guide">×</button>
+        <button class="stop-run" data-pt="Parar" hidden>Stop</button>
+        <button class="minimize" title="Minimize" aria-label="Minimize guide" data-pt-title="Minimizar" data-pt-aria-label="Minimizar o guia" aria-expanded="true">−</button>
+        <button class="exit" aria-label="Dismiss guide" data-pt-aria-label="Fechar o guia">×</button>
       </div>
       <div class="pilot-body">
         <p class="asked" hidden></p>
         <p class="narration" role="status" aria-live="polite"></p>
         <div class="pingo-cards" hidden></div>
-        <div class="suggest" role="group" aria-label="Suggested questions" hidden></div>
+        <div class="suggest" role="group" aria-label="Suggested questions" data-pt-aria-label="Perguntas sugeridas" hidden></div>
       </div>
       <form class="pilot-ask" hidden>
-        <input type="text" maxlength="600" autocomplete="off" enterkeyhint="send" aria-label="Ask Pingo a question" placeholder="Ask Pingo anything…">
-        <button aria-label="Send question">↑</button>
+        <input type="text" maxlength="600" autocomplete="off" enterkeyhint="send" aria-label="Ask Pingo a question" placeholder="Ask Pingo anything…" data-pt-aria-label="Faça uma pergunta ao Pingo" data-pt-placeholder="Pergunte qualquer coisa ao Pingo…">
+        <button aria-label="Send question" data-pt-aria-label="Enviar pergunta">↑</button>
       </form>
       <div class="pilot-actions" hidden>
-        <button class="go-back" aria-label="Back">←</button>
-        <button class="go-next">Next →</button>
+        <button class="go-back" aria-label="Back" data-pt-aria-label="Voltar">←</button>
+        <button class="go-next" data-pt="Próximo →">Next →</button>
       </div>
     </aside>
-    <dialog id="project" aria-label="Project details">
-      <form method="dialog"><button type="button" class="ask-here">Ask Pingo ✳</button><button class="share" type="button">Copy link</button><button aria-label="Close project" autofocus>×</button></form>
+    <dialog id="project" aria-label="Project details" data-pt-aria-label="Detalhes do projeto">
+      <form method="dialog"><button type="button" class="ask-here" data-pt="Pergunte ao Pingo ✳">Ask Pingo ✳</button><button class="share" type="button" data-pt="Copiar link">Copy link</button><button aria-label="Close project" data-pt-aria-label="Fechar projeto" autofocus>×</button></form>
       <div id="study-root"></div>
     </dialog>
 <dialog id="pingo" aria-labelledby="guide-name">
   <div class="guide-heading">
     <img src="/pingo.svg" width="82" height="50" alt=""/>
-    <div><h2 id="guide-name">Hey, I’m <i>Pingo.</i></h2><p>Your guide to the lakes of Ouro Fino.</p></div>
-    <button class="exit" aria-label="Close commands">×</button>
+    <div><h2 id="guide-name" data-pt="Oi, eu sou o <i>Pingo.</i>">Hey, I’m <i>Pingo.</i></h2><p data-pt="Seu guia pelos lagos de Ouro Fino.">Your guide to the lakes of Ouro Fino.</p></div>
+    <button class="exit" aria-label="Close commands" data-pt-aria-label="Fechar comandos">×</button>
   </div>
   <div class="query">
     <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>
-    <input id="intent" type="text" role="combobox" aria-expanded="true" aria-controls="options" aria-label="Find a command" autocomplete="off" maxlength="120" autocapitalize="off" placeholder="Try “show me a bug”" spellcheck="false">
-    <button id="mic" hidden type="button" aria-label="Dictate a command" aria-pressed="false" title="Dictate a command"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 1 0 14 0m-7 7v4"/></svg></button>
-  <button class="send" hidden type="button" aria-label="Ask Pingo about this">↑</button>
+    <input id="intent" type="text" role="combobox" aria-expanded="true" aria-controls="options" aria-label="Find a command" autocomplete="off" maxlength="120" autocapitalize="off" placeholder="Try “show me a bug”" data-pt-aria-label="Buscar um comando" data-pt-placeholder="Tente “me mostra um bug”" spellcheck="false">
+    <button id="mic" hidden type="button" aria-label="Dictate a command" aria-pressed="false" title="Dictate a command" data-pt-aria-label="Ditar um comando" data-pt-title="Ditar um comando"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 1 0 14 0m-7 7v4"/></svg></button>
+  <button class="send" hidden type="button" aria-label="Ask Pingo about this" data-pt-aria-label="Perguntar isso ao Pingo">↑</button>
   </div>
   <div class="ideas" hidden>
-    <button data-example="Walk me through a double refund. Draw the two workers’ steps and let me change the order amount.">Play with a refund</button>
-    <button data-example="Show a before-and-after chart of auction bid times, then draw how the queue works.">Chart the bids</button>
+    <button data-example="Walk me through a double refund. Draw the two workers’ steps and let me change the order amount." data-pt-data-example="Me explica um reembolso duplicado. Desenhe os passos das duas tarefas e me deixe mudar o valor do pedido." data-pt="Brincar com um reembolso">Play with a refund</button>
+    <button data-example="Show a before-and-after chart of auction bid times, then draw how the queue works." data-pt-data-example="Mostre um gráfico de antes e depois dos tempos de lance do leilão e desenhe como a fila funciona." data-pt="Lances num gráfico">Chart the bids</button>
   </div>
   <p id="feedback" role="status"></p>
-  <ul id="options" role="listbox" aria-label="Commands"></ul>
-  <p class="tip">Tap anywhere on the lake and I’ll paddle over.</p>
+  <ul id="options" role="listbox" aria-label="Commands" data-pt-aria-label="Comandos"></ul>
+  <p class="tip" data-pt="Toque em qualquer ponto do lago que eu remo até lá.">Tap anywhere on the lake and I’ll paddle over.</p>
 </dialog>
   </body>
 </html>

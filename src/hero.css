@@ -109,3 +109,9 @@ time{border-left:1px solid #ffffff70;padding-left:12px;margin-left:4px}
  .online #top nav{gap:clamp(9px,3vw,20px)}
 }
 @media(max-width:355px){.online .commands{padding:7px 6px}.online .commands .ask-label{font-size:11px}.online #top nav{font-size:12px}}
+/* Portuguese visitors wait for the translation instead of seeing English flash; never longer than 1.5s. */
+html.translating body{visibility:hidden;animation:reveal 0s 1.5s forwards}
+@keyframes reveal{to{visibility:visible}}
+#top nav .lang{font:500 12px var(--mono);letter-spacing:.08em;padding:7px 9px;border:1px solid #ffffff38;border-radius:9px;margin-left:-14px;color:#e2deef}
+#top nav .lang:hover{background:#ffffff18;color:white}
+@media(max-width:700px){#top nav .lang{margin:0;padding:7px 7px;font-size:11px}}

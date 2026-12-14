@@ -1,3 +1,4 @@
+import { t, locale, switchLanguage } from "./i18n";
 import { mountChallenge, mountPassport } from "./challenges";
 import { mountWorkspace } from "./workspace";
 import { mountPilot } from "./pilot";
@@ -9,7 +10,8 @@ import { mountStudies, isStudyId } from "./studies";
 import { mountLake } from "./lake";
 
 const clock = document.querySelector("time")!;
-const localTime = new Intl.DateTimeFormat("en-GB", {
+const localTime = new Intl.DateTimeFormat(locale, {
+  hourCycle: "h23",
   timeZone: "America/Sao_Paulo",
   hour: "2-digit",
   minute: "2-digit",
@@ -44,7 +46,7 @@ function showStudy() {
   }
   studyController = new AbortController();
   dialog.dataset.study = button.dataset.study;
-  dialog.querySelector(".share")!.textContent = "Copy link";
+  dialog.querySelector(".share")!.textContent = t("Copy link", "Copiar link");
   const id = button.dataset.study;
   mountStudies(article, id, studyController.signal);
   mountChallenge(article, id, studyController.signal, (next) => {
@@ -159,12 +161,22 @@ const workspace = mountWorkspace({
 header.querySelector<HTMLButtonElement>(".boat")!.onclick = () =>
   tour.active ? tour.openStop() : commands();
 if (matchMedia("(pointer:coarse)").matches) {
-  header.querySelector(".scribble span")!.textContent = "Tap me!";
+  header.querySelector(".scribble span")!.textContent = t(
+    "Tap me!",
+    "Toque aqui!",
+  );
   header
     .querySelector(".boat")!
-    .setAttribute("aria-label", "Tap me! Meet Pingo, the lake guide");
+    .setAttribute(
+      "aria-label",
+      t(
+        "Tap me! Meet Pingo, the lake guide",
+        "Toque aqui! Conheça o Pingo, o guia do lago",
+      ),
+    );
 }
 mountPassport();
+header.querySelector<HTMLButtonElement>(".lang")!.onclick = switchLanguage;
 showStudy();
 
 function copyAction(
@@ -177,9 +189,9 @@ function copyAction(
   button.onclick = async () => {
     try {
       await navigator.clipboard.writeText(value());
-      output.textContent = "Copied!";
+      output.textContent = t("Copied!", "Copiado!");
     } catch {
-      output.textContent = "Select to copy";
+      output.textContent = t("Select to copy", "Selecione para copiar");
       if (button === output) output.textContent = location.href;
       const range = document.createRange();
       range.selectNodeContents(

@@ -1,4 +1,5 @@
 import "./dictation.css";
+import { t } from "./i18n";
 
 type FieldKey = "series" | "issue" | "grade" | "copies";
 type FieldState = "idle" | "filled" | "corrected" | "ambiguous";
@@ -71,30 +72,30 @@ const FIELD_META: Record<
   }
 > = {
   series: {
-    label: "Series",
-    placeholder: "e.g. Solar Drift",
-    defaultTag: "title",
+    label: t("Series", "Série"),
+    placeholder: t("e.g. Solar Drift", "ex.: Solar Drift"),
+    defaultTag: t("title", "título"),
     prefix: "",
     inputMode: "text",
   },
   issue: {
-    label: "Issue",
+    label: t("Issue", "Edição"),
     placeholder: "42",
-    defaultTag: "no.",
+    defaultTag: t("no.", "nº"),
     prefix: "#",
     inputMode: "numeric",
   },
   grade: {
-    label: "Grade",
+    label: t("Grade", "Nota"),
     placeholder: "8.5",
     defaultTag: "0.5–10",
     prefix: "",
     inputMode: "decimal",
   },
   copies: {
-    label: "Copies",
+    label: t("Copies", "Cópias"),
     placeholder: "1",
-    defaultTag: "qty",
+    defaultTag: t("qty", "qtd"),
     prefix: "",
     inputMode: "numeric",
   },
@@ -113,19 +114,28 @@ const CATALOG: readonly string[] = [
 
 const SAMPLES: readonly SampleOrder[] = [
   {
-    label: "1/3 · Standard",
+    label: t("1/3 · Standard", "1/3 · Padrão"),
     text: "Solar Drift, issue 42, grade 8.5, 3 copies",
-    hint: "Press Dictate to fill locally, or edit the line first.",
+    hint: t(
+      "Press Dictate to fill locally, or edit the line first.",
+      "Aperte Ditar para preencher aqui mesmo, ou edite a linha antes.",
+    ),
   },
   {
-    label: "2/3 · Self-correction",
+    label: t("2/3 · Self-correction", "2/3 · Autocorreção"),
     text: "Night Lantern, issue seven, wait make it twelve, near mint, two copies",
-    hint: "Spoken numbers and live self-corrections update the sheet.",
+    hint: t(
+      "Spoken numbers and live self-corrections update the sheet.",
+      "Números falados e autocorreções ao vivo atualizam a ficha.",
+    ),
   },
   {
-    label: "3/3 · Ambiguous",
+    label: t("3/3 · Ambiguous", "3/3 · Ambíguo"),
     text: "Starlight Patrol, 8, grade 9.4",
-    hint: "Unlabeled numbers pause for a quick disambiguation choice.",
+    hint: t(
+      "Unlabeled numbers pause for a quick disambiguation choice.",
+      "Números sem rótulo pausam para você escolher a que campo pertencem.",
+    ),
   },
 ];
 
@@ -249,6 +259,8 @@ const FILLER_WORDS = new Set([
   "to",
   "with",
 ]);
+
+const LISTENING = t("Listening…", "Ouvindo…");
 
 const cleanups = new WeakMap<HTMLElement, () => void>();
 let instanceCounter = 0;
@@ -820,21 +832,24 @@ export function parseUtterance(input: string): ParsePlan {
       if (!latest.series || isCorrection) {
         const match = matchCatalog(cleanedTitle);
         if (match.kind === "exact") {
-          pushAction("series", match.title, "catalog", rawClause);
+          pushAction("series", match.title, t("catalog", "catálogo"), rawClause);
         } else if (match.kind === "custom") {
-          pushAction("series", match.title, "custom", rawClause);
+          pushAction("series", match.title, t("custom", "personalizado"), rawClause);
         } else {
           const catalogOptions: AmbiguityOption[] = match.matches.map((title) => ({
             field: "series",
             value: title,
-            tag: "catalog",
+            tag: t("catalog", "catálogo"),
             label: title,
           }));
           catalogOptions.push({
             field: "series",
             value: titleCase(cleanedTitle),
-            tag: "custom",
-            label: `Keep "${titleCase(cleanedTitle)}"`,
+            tag: t("custom", "personalizado"),
+            label: t(
+              `Keep "${titleCase(cleanedTitle)}"`,
+              `Manter "${titleCase(cleanedTitle)}"`,
+            ),
           });
           ambiguities.push({
             kind: "series",
@@ -854,7 +869,7 @@ export function parseUtterance(input: string): ParsePlan {
         field: "issue",
         value: String(bare.value),
         tag: "✓",
-        label: `Issue #${bare.value}`,
+        label: t(`Issue #${bare.value}`, `Edição #${bare.value}`),
       });
     }
     if (latest.copies === undefined && bare.value <= 500) {
@@ -862,7 +877,10 @@ export function parseUtterance(input: string): ParsePlan {
         field: "copies",
         value: String(bare.value),
         tag: "✓",
-        label: bare.value === 1 ? "1 copy" : `${bare.value} copies`,
+        label:
+          bare.value === 1
+            ? t("1 copy", "1 cópia")
+            : t(`${bare.value} copies`, `${bare.value} cópias`),
       });
     }
     if (latest.grade === undefined && isValidGrade(bare.value)) {
@@ -870,7 +888,7 @@ export function parseUtterance(input: string): ParsePlan {
         field: "grade",
         value: formatGrade(bare.value),
         tag: gradeCode(bare.value),
-        label: `Grade ${formatGrade(bare.value)}`,
+        label: t(`Grade ${formatGrade(bare.value)}`, `Nota ${formatGrade(bare.value)}`),
       });
     }
 
@@ -903,9 +921,15 @@ function describeAction(action: FillAction): string {
         : action.value;
   if (action.correctedFrom !== null) {
     const prev = action.field === "issue" ? `#${action.correctedFrom}` : action.correctedFrom;
-    return `Self-corrected ${FIELD_META[action.field].label} ${prev} → ${display}.`;
+    return t(
+      `Self-corrected ${FIELD_META[action.field].label} ${prev} → ${display}.`,
+      `Autocorreção: ${FIELD_META[action.field].label} ${prev} → ${display}.`,
+    );
   }
-  return `Filled ${FIELD_META[action.field].label} → ${display}.`;
+  return t(
+    `Filled ${FIELD_META[action.field].label} → ${display}.`,
+    `Preenchido: ${FIELD_META[action.field].label} → ${display}.`,
+  );
 }
 
 function getSpeechConstructor(): (new () => SpeechRecognition) | null {
@@ -957,13 +981,13 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
   // Build isolated DOM
   const section = document.createElement("section");
   section.className = "dc";
-  section.setAttribute("aria-label", "Interactive comic sheet dictation demo");
+  section.setAttribute("aria-label", t("Interactive comic sheet dictation demo", "Demo interativa de ditado para a ficha de HQs"));
 
   const head = document.createElement("div");
   head.className = "dc__head";
   const kicker = document.createElement("span");
   kicker.className = "dc__kicker";
-  kicker.textContent = "Comic sheet · Local demo";
+  kicker.textContent = t("Comic sheet · Local demo", "Ficha de HQs · Demo local");
   const pill = document.createElement("span");
   pill.className = "dc__pill";
   head.append(kicker, pill);
@@ -976,7 +1000,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
   const barLabel = document.createElement("label");
   barLabel.className = "dc__bar-label";
   barLabel.htmlFor = `${uid}-utterance`;
-  barLabel.textContent = "Spoken order";
+  barLabel.textContent = t("Spoken order", "Pedido falado (em inglês)");
   const sampleTag = document.createElement("span");
   sampleTag.className = "dc__sample-tag";
   barHead.append(barLabel, sampleTag);
@@ -987,14 +1011,20 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
   utteranceInput.className = "dc__utterance";
   utteranceInput.autocomplete = "off";
   utteranceInput.spellcheck = false;
-  utteranceInput.placeholder = "e.g. Issue 42, grade 8.5, 3 copies";
+  utteranceInput.placeholder = t(
+    "e.g. Issue 42, grade 8.5, 3 copies",
+    "ex.: Issue 42, grade 8.5, 3 copies",
+  );
   bar.append(barHead, utteranceInput);
 
   // Mini comic inventory form
   const sheet = document.createElement("div");
   sheet.className = "dc__sheet";
   sheet.setAttribute("role", "group");
-  sheet.setAttribute("aria-label", "Comic inventory sheet");
+  sheet.setAttribute(
+    "aria-label",
+    t("Comic inventory sheet", "Ficha de estoque de HQs"),
+  );
 
   interface FieldRefs {
     readonly card: HTMLDivElement;
@@ -1061,7 +1091,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
   const choicesEl = document.createElement("div");
   choicesEl.className = "dc__choices";
   choicesEl.setAttribute("role", "group");
-  choicesEl.setAttribute("aria-label", "Disambiguation choices");
+  choicesEl.setAttribute("aria-label", t("Disambiguation choices", "Opções para esclarecer"));
   choicesEl.hidden = true;
   statusBox.append(noteEl, choicesEl);
 
@@ -1076,7 +1106,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
   dictateBtn.type = "button";
   dictateBtn.className = "dc__btn dc__btn--primary";
   dictateBtn.dataset.dictate = "";
-  dictateBtn.textContent = "Dictate";
+  dictateBtn.textContent = t("Dictate", "Ditar");
 
   const SpeechCtor = getSpeechConstructor();
   const micBtn = document.createElement("button");
@@ -1084,12 +1114,14 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
   micBtn.className = "dc__btn dc__btn--mic";
   micBtn.dataset.mic = "";
   micBtn.setAttribute("aria-pressed", "false");
-  micBtn.setAttribute("aria-label", "Dictate using browser microphone");
+  micBtn.setAttribute("aria-label",
+    t("Dictate using browser microphone", "Ditar usando o microfone do navegador"),
+  );
   const micDot = document.createElement("span");
   micDot.className = "dc__mic-dot";
   micDot.setAttribute("aria-hidden", "true");
   const micLabel = document.createElement("span");
-  micLabel.textContent = "Mic";
+  micLabel.textContent = t("Mic", "Mic");
   micBtn.append(micDot, micLabel);
   micBtn.hidden = SpeechCtor === null;
 
@@ -1102,21 +1134,23 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
   backBtn.type = "button";
   backBtn.className = "dc__btn";
   backBtn.dataset.act = "back";
-  backBtn.textContent = "← Back";
+  backBtn.textContent = t("← Back", "← Voltar");
 
   const anotherBtn = document.createElement("button");
   anotherBtn.type = "button";
   anotherBtn.className = "dc__btn";
   anotherBtn.dataset.act = "another";
-  anotherBtn.textContent = "Try another";
+  anotherBtn.textContent = t("Try another", "Tentar outro");
 
   navGroup.append(backBtn, anotherBtn);
   controls.append(actionsGroup, navGroup);
 
   const foot = document.createElement("p");
   foot.className = "dc__foot";
-  foot.textContent =
-    "This demo parses text locally. The optional mic uses your browser’s speech service.";
+  foot.textContent = t(
+    "This demo parses text locally. The optional mic uses your browser’s speech service.",
+    "Esta demo analisa o texto localmente. O microfone opcional usa o serviço de voz do seu navegador. Os comandos são em inglês, como na loja de HQs.",
+  );
 
   section.append(head, bar, sheet, statusBox, controls, foot);
   root.replaceChildren(section);
@@ -1132,7 +1166,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
     activeField: null,
     ambiguities: [],
     note: SAMPLES[0]?.hint ?? "",
-    pill: "Ready",
+    pill: t("Ready", "Pronto"),
     tone: "idle",
   };
   let undoStack: Snapshot[] = [];
@@ -1153,7 +1187,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
     pill.textContent = state.pill;
 
     const currentSample = SAMPLES[sampleIdx] ?? SAMPLES[0];
-    sampleTag.textContent = customEdited ? "Custom order" : (currentSample?.label ?? "");
+    sampleTag.textContent = customEdited ? t("Custom order", "Pedido personalizado") : (currentSample?.label ?? "");
 
     const activeAmbiguity = state.ambiguities[0];
     const ambiguousFields = new Set<FieldKey>(
@@ -1189,7 +1223,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
       skip.type = "button";
       skip.className = "dc__choice dc__choice--muted";
       skip.dataset.choice = "skip";
-      skip.textContent = "Skip";
+      skip.textContent = t("Skip", "Pular");
       choicesEl.replaceChildren(...buttons, skip);
     } else {
       choicesEl.hidden = true;
@@ -1198,9 +1232,13 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
 
     const listening = recognition !== null;
     micBtn.setAttribute("aria-pressed", String(listening));
-    micLabel.textContent = listening ? "Listening…" : "Mic";
+    micLabel.textContent = listening ? LISTENING : t("Mic", "Mic");
     dictateBtn.textContent =
-      timer !== null ? "Filling…" : hasRun ? "Replay" : "Dictate";
+      timer !== null
+        ? t("Filling…", "Preenchendo…")
+        : hasRun
+          ? t("Replay", "Repetir")
+          : t("Dictate", "Ditar");
     backBtn.disabled = undoStack.length === 0;
   };
 
@@ -1222,9 +1260,15 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
         ambiguities,
         note:
           firstAmb.kind === "number"
-            ? `Clarify "${firstAmb.raw}" — pick a field:`
-            : `Multiple series match "${firstAmb.raw}":`,
-        pill: "Needs choice",
+            ? t(
+                `Clarify "${firstAmb.raw}" — pick a field:`,
+                `Esclareça "${firstAmb.raw}" — escolha um campo:`,
+              )
+            : t(
+                `Multiple series match "${firstAmb.raw}":`,
+                `Várias séries combinam com "${firstAmb.raw}":`,
+              ),
+        pill: t("Needs choice", "Precisa de escolha"),
         tone: "ambiguous",
       };
     }
@@ -1235,8 +1279,11 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
         tags,
         activeField: null,
         ambiguities: [],
-        note: 'No fields detected. Try "Issue 42, grade 8.5, 3 copies".',
-        pill: "0/4 filled",
+        note: t(
+          'No fields detected. Try "Issue 42, grade 8.5, 3 copies".',
+          'Nenhum campo detectado. Tente, em inglês, "Issue 42, grade 8.5, 3 copies".',
+        ),
+        pill: t("0/4 filled", "0/4 preenchidos"),
         tone: "idle",
       };
     }
@@ -1247,9 +1294,15 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
       activeField: null,
       ambiguities: [],
       note: highlightNote
-        ? `${filled}/4 filled · ${highlightNote}`
-        : `${filled}/4 filled locally. Edit any field or step Back.`,
-      pill: `${filled}/4 filled`,
+        ? t(
+            `${filled}/4 filled · ${highlightNote}`,
+            `${filled}/4 preenchidos · ${highlightNote}`,
+          )
+        : t(
+            `${filled}/4 filled locally. Edit any field or step Back.`,
+            `${filled}/4 preenchidos localmente. Edite qualquer campo ou volte um passo.`,
+          ),
+      pill: t(`${filled}/4 filled`, `${filled}/4 preenchidos`),
       tone: "done",
     };
   };
@@ -1279,7 +1332,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
       activeField: action.field,
       ambiguities: [],
       note: describeAction(action),
-      pill: `Filling ${stepNum}/${total}`,
+      pill: t(`Filling ${stepNum}/${total}`, `Preenchendo ${stepNum}/${total}`),
       tone: "active",
     };
   };
@@ -1298,8 +1351,13 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
       tags: defaultTags(),
       activeField: null,
       ambiguities: [],
-      note: raw ? "Extracting spoken order locally…" : "Type or load an English order first.",
-      pill: raw ? "Parsing" : "Ready",
+      note: raw
+        ? t("Extracting spoken order locally…", "Extraindo o pedido falado localmente…")
+        : t(
+            "Type or load an English order first.",
+            "Digite ou carregue primeiro um pedido em inglês.",
+          ),
+      pill: raw ? t("Parsing", "Analisando") : t("Ready", "Pronto"),
       tone: raw ? "active" : "idle",
     };
 
@@ -1325,7 +1383,10 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
     const formatCorrection = (action: FillAction): string => {
       const prev = action.field === "issue" ? `#${action.correctedFrom}` : (action.correctedFrom ?? "");
       const next = action.field === "issue" ? `#${action.value}` : action.value;
-      return `corrected ${FIELD_META[action.field].label} ${prev} → ${next}.`;
+      return t(
+        `corrected ${FIELD_META[action.field].label} ${prev} → ${next}.`,
+        `corrigido: ${FIELD_META[action.field].label} ${prev} → ${next}.`,
+      );
     };
 
     if (reducedMotion || plan.actions.length === 0) {
@@ -1391,7 +1452,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
         { ...state.states },
         { ...state.tags },
         remaining,
-        `skipped "${currentAmb.raw}".`,
+        t(`skipped "${currentAmb.raw}".`, `ignorado "${currentAmb.raw}".`),
       );
       render();
       return;
@@ -1427,7 +1488,10 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
       nextStates,
       nextTags,
       prunedRemaining,
-      `resolved "${currentAmb.raw}" → ${chosen.label}.`,
+      t(
+        `resolved "${currentAmb.raw}" → ${chosen.label}.`,
+        `resolvido "${currentAmb.raw}" → ${chosen.label}.`,
+      ),
     );
     state = { ...nextStatus, activeField: chosen.field };
     render();
@@ -1449,7 +1513,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
       activeField: null,
       ambiguities: [],
       note: sample?.hint ?? "",
-      pill: "Ready",
+      pill: t("Ready", "Pronto"),
       tone: "idle",
     };
     render();
@@ -1459,7 +1523,12 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
     if (!SpeechCtor) return;
     if (recognition) {
       stopRecognition();
-      state = { ...state, note: "Microphone stopped.", pill: "Ready", tone: "idle" };
+      state = {
+        ...state,
+        note: t("Microphone stopped.", "Microfone parado."),
+        pill: t("Ready", "Pronto"),
+        tone: "idle",
+      };
       render();
       return;
     }
@@ -1482,8 +1551,11 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
       } else {
         state = {
           ...state,
-          note: "Heard nothing clear. Edit the text above or try Dictate.",
-          pill: "Ready",
+          note: t(
+            "Heard nothing clear. Edit the text above or try Dictate.",
+            "Não entendi nada com clareza. Edite o texto acima ou use Ditar.",
+          ),
+          pill: t("Ready", "Pronto"),
           tone: "idle",
         };
         render();
@@ -1495,8 +1567,11 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
       stopRecognition();
       state = {
         ...state,
-        note: "Browser mic unavailable. You can still edit the line and press Dictate.",
-        pill: "Mic off",
+        note: t(
+          "Browser mic unavailable. You can still edit the line and press Dictate.",
+          "Microfone do navegador indisponível. Você ainda pode editar a linha e apertar Ditar.",
+        ),
+        pill: t("Mic off", "Mic desligado"),
         tone: "idle",
       };
       render();
@@ -1505,11 +1580,14 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
     rec.onend = () => {
       if (recognition !== rec) return;
       recognition = null;
-      if (state.pill === "Listening…") {
+      if (state.pill === LISTENING) {
         state = {
           ...state,
-          note: "No speech detected. Try again or press Dictate.",
-          pill: "Ready",
+          note: t(
+            "No speech detected. Try again or press Dictate.",
+            "Nenhuma fala detectada. Tente de novo ou aperte Ditar.",
+          ),
+          pill: t("Ready", "Pronto"),
           tone: "idle",
         };
       }
@@ -1518,8 +1596,11 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
 
     state = {
       ...state,
-      note: 'Listening in browser… say e.g. "Solar Drift, issue 42, grade 8.5, 3 copies".',
-      pill: "Listening…",
+      note: t(
+        'Listening in browser… say e.g. "Solar Drift, issue 42, grade 8.5, 3 copies".',
+        'Ouvindo no navegador… diga, em inglês, por exemplo "Solar Drift, issue 42, grade 8.5, 3 copies".',
+      ),
+      pill: LISTENING,
       tone: "active",
     };
     render();
@@ -1530,8 +1611,11 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
       stopRecognition();
       state = {
         ...state,
-        note: "Browser mic unavailable. Edit the line above and press Dictate.",
-        pill: "Mic off",
+        note: t(
+          "Browser mic unavailable. Edit the line above and press Dictate.",
+          "Microfone do navegador indisponível. Edite a linha acima e aperte Ditar.",
+        ),
+        pill: t("Mic off", "Mic desligado"),
         tone: "idle",
       };
       render();
@@ -1608,9 +1692,9 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
         if (trimmed) {
           if (key === "grade") {
             const n = Number.parseFloat(trimmed);
-            nextTag = isValidGrade(n) ? gradeCode(n) : "manual";
+            nextTag = isValidGrade(n) ? gradeCode(n) : t("manual", "manual");
           } else {
-            nextTag = "edited";
+            nextTag = t("edited", "editado");
           }
         }
         const nextValues: SheetValues = { ...state.values, [key]: val };
@@ -1626,9 +1710,15 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
           states: nextStates,
           tags: nextTags,
           activeField: null,
-          pill: filled > 0 ? `${filled}/4 filled` : "Ready",
+          pill:
+            filled > 0
+              ? t(`${filled}/4 filled`, `${filled}/4 preenchidos`)
+              : t("Ready", "Pronto"),
           tone: filled > 0 ? "done" : "idle",
-          note: `Updated ${FIELD_META[key].label} manually.`,
+          note: t(
+            `Updated ${FIELD_META[key].label} manually.`,
+            `Atualização manual: ${FIELD_META[key].label}.`,
+          ),
         };
         render();
       },

@@ -1,4 +1,5 @@
 import "./refund.css";
+import { t } from "./i18n";
 
 type Mode = "race" | "atomic";
 type Worker = "A" | "B";
@@ -13,11 +14,11 @@ const CODE: Record<Mode, readonly string[]> = {
   atomic: ["if (!(await claimOnce(id))) return 409;", "await credit(id, 100);"],
 };
 const OP: Record<Op, { readonly label: string; readonly line: number; readonly tone: "run" | "safe" }> = {
-  "read-ok": { label: "read", line: 0, tone: "run" },
+  "read-ok": { label: t("read", "ler"), line: 0, tone: "run" },
   "read-stop": { label: "409", line: 0, tone: "safe" },
   credit: { label: "$100", line: 1, tone: "run" },
-  mark: { label: "mark", line: 2, tone: "run" },
-  "claim-ok": { label: "claim", line: 0, tone: "safe" },
+  mark: { label: t("mark", "marcar"), line: 2, tone: "run" },
+  "claim-ok": { label: t("claim", "reservar"), line: 0, tone: "safe" },
   "claim-stop": { label: "409", line: 0, tone: "safe" },
 };
 const INIT: State = { refunded: false, paid: 0, pcA: 0, pcB: 0 };
@@ -56,29 +57,29 @@ function explore(mode: Mode): Result {
     }
   };
   dfs(INIT);
-  const failed = traces.filter((t) => t.failed).length;
+  const failed = traces.filter((trace) => trace.failed).length;
   const pick =
     mode === "race"
-      ? traces.findIndex((t) => t.failed && t.breach === 4 && t.steps[0]?.worker === "A" && t.steps[1]?.worker === "B")
-      : traces.findIndex((t) => t.steps[0]?.worker === "A" && t.steps[1]?.worker === "B");
+      ? traces.findIndex((trace) => trace.failed && trace.breach === 4 && trace.steps[0]?.worker === "A" && trace.steps[1]?.worker === "B")
+      : traces.findIndex((trace) => trace.steps[0]?.worker === "A" && trace.steps[1]?.worker === "B");
   return { traces, failed, safe: traces.length - failed, states: seen.size, pick: Math.max(0, pick) };
 }
 
 function narrate(step: Step | undefined, mode: Mode, ran: boolean): string {
   if (!step) {
-    if (!ran) return "Two workers try to refund the same $100 order. Run the explorer to check every read/write order.";
+    if (!ran) return t("Two workers try to refund the same $100 order. Run the explorer to check every read/write order.", "Duas tarefas tentam reembolsar o mesmo pedido de $100. Rode o explorador para checar todas as ordens de execução de leitura e escrita.");
     return mode === "race"
-      ? "Start: refunded = false, $0 paid. Step forward to trace this schedule."
-      : "Start: both workers race for one atomic claim before crediting $100.";
+      ? t("Start: refunded = false, $0 paid. Step forward to trace this schedule.", "Início: refunded = false, $0 pagos. Avance passo a passo para acompanhar esta ordem de execução.")
+      : t("Start: both workers race for one atomic claim before crediting $100.", "Início: as duas tarefas disputam uma única reserva atômica antes de creditar $100.");
   }
-  const w = `Worker ${step.worker}`;
+  const w = t(`Worker ${step.worker}`, `Tarefa ${step.worker}`);
   switch (step.op) {
-    case "read-ok": return `${w} reads refunded = false and clears the guard.`;
-    case "read-stop": return `${w} reads refunded = true and exits with 409.`;
-    case "credit": return step.state.paid > 100 ? `${w} credits $100 again — double refund ($200 paid on a $100 order).` : `${w} credits $100 to the customer ledger.`;
-    case "mark": return `${w} writes refunded = true${step.state.paid > 100 ? ", too late to stop the extra $100." : "."}`;
-    case "claim-ok": return `${w} wins the atomic claim and flips refunded = true in one step.`;
-    case "claim-stop": return `${w} hits the closed atomic claim and exits with 409.`;
+    case "read-ok": return t(`${w} reads refunded = false and clears the guard.`, `${w} lê refunded = false e passa pela verificação.`);
+    case "read-stop": return t(`${w} reads refunded = true and exits with 409.`, `${w} lê refunded = true e encerra com 409.`);
+    case "credit": return step.state.paid > 100 ? t(`${w} credits $100 again — double refund ($200 paid on a $100 order).`, `${w} credita $100 de novo — reembolso duplicado ($200 pagos em um pedido de $100).`) : t(`${w} credits $100 to the customer ledger.`, `${w} credita $100 na conta do cliente.`);
+    case "mark": return t(`${w} writes refunded = true${step.state.paid > 100 ? ", too late to stop the extra $100." : "."}`, `${w} grava refunded = true${step.state.paid > 100 ? ", tarde demais para evitar os $100 extras." : "."}`);
+    case "claim-ok": return t(`${w} wins the atomic claim and flips refunded = true in one step.`, `${w} vence a reserva atômica e muda refunded = true em um único passo.`);
+    case "claim-stop": return t(`${w} hits the closed atomic claim and exits with 409.`, `${w} encontra a reserva atômica já fechada e encerra com 409.`);
     default: { const _exhaustive: never = step.op; return _exhaustive; }
   }
 }
@@ -110,8 +111,8 @@ export function mountRefund(host: HTMLElement): void {
 
   const root = document.createElement("section");
   root.className = "rf";
-  root.setAttribute("aria-label", "Interactive refund race explorer");
-  root.innerHTML = /* HTML */ `<div class="rf__head"><span class="rf__kicker">$100 refund · 2 workers</span><div class="rf__tabs" role="tablist" aria-label="Refund guard"><button type="button" class="rf__tab" role="tab" data-mode="race">Check-then-act</button><button type="button" class="rf__tab" role="tab" data-mode="atomic">Atomic claim</button></div></div><div class="rf__readout"><div><p class="rf__money"></p><p class="rf__sub"></p></div><div class="rf__verdict"><p class="rf__tally"></p><p class="rf__states"></p></div></div><div class="rf__controls"><div class="rf__actions"><button type="button" class="rf__btn rf__btn--primary" data-act="run"></button><button type="button" class="rf__btn rf__btn--mint" data-act="fix">Apply atomic fix →</button></div><div class="rf__stepper"><button type="button" class="rf__btn" data-act="prev">← Prev</button><span class="rf__step-num"></span><button type="button" class="rf__btn" data-act="next">Next →</button></div></div><div class="rf__tape"><div class="rf__tape-head"><span>All interleavings</span><span class="rf__tape-meta"></span></div><div class="rf__bars" role="group" aria-label="Explored interleavings"></div></div><div class="rf__stage"><div class="rf__timeline"></div><p class="rf__narration" aria-live="polite"></p><pre class="rf__code"></pre></div>`;
+  root.setAttribute("aria-label", t("Interactive refund race explorer", "Explorador interativo da condição de corrida no reembolso"));
+  root.innerHTML = /* HTML */ `<div class="rf__head"><span class="rf__kicker">${t("$100 refund · 2 workers", "Reembolso de $100 · 2 tarefas")}</span><div class="rf__tabs" role="tablist" aria-label="${t("Refund guard", "Proteção do reembolso")}"><button type="button" class="rf__tab" role="tab" data-mode="race">${t("Check-then-act", "Verificar e depois agir")}</button><button type="button" class="rf__tab" role="tab" data-mode="atomic">${t("Atomic claim", "Reserva atômica")}</button></div></div><div class="rf__readout"><div><p class="rf__money"></p><p class="rf__sub"></p></div><div class="rf__verdict"><p class="rf__tally"></p><p class="rf__states"></p></div></div><div class="rf__controls"><div class="rf__actions"><button type="button" class="rf__btn rf__btn--primary" data-act="run"></button><button type="button" class="rf__btn rf__btn--mint" data-act="fix">${t("Apply atomic fix →", "Aplicar a correção atômica →")}</button></div><div class="rf__stepper"><button type="button" class="rf__btn" data-act="prev">${t("← Prev", "← Anterior")}</button><span class="rf__step-num"></span><button type="button" class="rf__btn" data-act="next">${t("Next →", "Próximo →")}</button></div></div><div class="rf__tape"><div class="rf__tape-head"><span>${t("All interleavings", "Todas as ordens de execução")}</span><span class="rf__tape-meta"></span></div><div class="rf__bars" role="group" aria-label="${t("Explored interleavings", "Ordens de execução exploradas")}"></div></div><div class="rf__stage"><div class="rf__timeline"></div><p class="rf__narration" aria-live="polite"></p><pre class="rf__code"></pre></div>`;
   host.replaceChildren(root);
 
   const q = <T extends HTMLElement>(s: string): T => root.querySelector<T>(s)!;
@@ -135,13 +136,13 @@ export function mountRefund(host: HTMLElement): void {
     });
 
     q(".rf__money").textContent = `$${cur.paid}`;
-    q(".rf__sub").textContent = violated ? "Double refund · $100 lost" : `Order $100 · refunded ${cur.refunded}`;
-    q(".rf__tally").textContent = !isRan ? "Unchecked" : res.failed > 0 ? `${res.failed} of ${res.traces.length} orders double-refund` : `0 of ${res.traces.length} orders fail`;
-    q(".rf__states").textContent = !isRan ? "Exhaustive browser search ready" : `${res.safe} safe · ${res.states} reachable states`;
-    q(".rf__tape-meta").textContent = isRan ? `Order #${traceIdx + 1} · ${trace.failed ? "$200 fail" : "$100 safe"}` : `${res.traces.length} possible orders`;
+    q(".rf__sub").textContent = violated ? t("Double refund · $100 lost", "Reembolso duplicado · $100 perdidos") : t(`Order $100 · refunded ${cur.refunded}`, `Pedido $100 · reembolsado ${cur.refunded}`);
+    q(".rf__tally").textContent = !isRan ? t("Unchecked", "Não verificado") : res.failed > 0 ? t(`${res.failed} of ${res.traces.length} orders double-refund`, `${res.failed} de ${res.traces.length} ordens de execução com reembolso duplicado`) : t(`0 of ${res.traces.length} orders fail`, `0 de ${res.traces.length} ordens de execução falham`);
+    q(".rf__states").textContent = !isRan ? t("Exhaustive browser search ready", "Busca exaustiva no navegador pronta") : t(`${res.safe} safe · ${res.states} reachable states`, `${res.safe} seguras · ${res.states} estados alcançáveis`);
+    q(".rf__tape-meta").textContent = isRan ? t(`Order #${traceIdx + 1} · ${trace.failed ? "$200 fail" : "$100 safe"}`, `Ordem #${traceIdx + 1} · ${trace.failed ? "$200 falha" : "$100 seguro"}`) : t(`${res.traces.length} possible orders`, `${res.traces.length} ordens de execução possíveis`);
 
-    q(".rf__bars").replaceChildren(...res.traces.map((t, i) =>
-      makeBtn("rf__bar", `Order ${i + 1} of ${res.traces.length}: ${t.failed ? "double refund ($200)" : "safe ($100)"}`, isRan && i === traceIdx, { trace: String(i), kind: !isRan ? "idle" : t.failed ? "fail" : "safe" }),
+    q(".rf__bars").replaceChildren(...res.traces.map((tr, i) =>
+      makeBtn("rf__bar", t(`Order ${i + 1} of ${res.traces.length}: ${tr.failed ? "double refund ($200)" : "safe ($100)"}`, `Ordem ${i + 1} de ${res.traces.length}: ${tr.failed ? "reembolso duplicado ($200)" : "seguro ($100)"}`), isRan && i === traceIdx, { trace: String(i), kind: !isRan ? "idle" : tr.failed ? "fail" : "safe" }),
     ));
 
     const cols = trace.steps.length;
@@ -158,7 +159,7 @@ export function mountRefund(host: HTMLElement): void {
         const col = i + 1;
         const own = s.worker === worker;
         const tone = isRan && s.state.paid > 100 && s.op === "credit" ? "fail" : OP[s.op].tone;
-        return makeBtn(own ? "rf__cell rf__cell--op" : "rf__cell rf__cell--wait", `Step ${col}: Worker ${s.worker} ${OP[s.op].label}`, isRan && col === stepIdx, { step: String(col), pos: !isRan || col > stepIdx ? "future" : col === stepIdx ? "now" : "past", ...(own ? { tone } : {}) }, own ? OP[s.op].label : "");
+        return makeBtn(own ? "rf__cell rf__cell--op" : "rf__cell rf__cell--wait", t(`Step ${col}: Worker ${s.worker} ${OP[s.op].label}`, `Passo ${col}: Tarefa ${s.worker} ${OP[s.op].label}`), isRan && col === stepIdx, { step: String(col), pos: !isRan || col > stepIdx ? "future" : col === stepIdx ? "now" : "past", ...(own ? { tone } : {}) }, own ? OP[s.op].label : "");
       }));
       return lane;
     }));
@@ -174,7 +175,7 @@ export function mountRefund(host: HTMLElement): void {
     }));
 
     const runBtn = q<HTMLButtonElement>('[data-act="run"]');
-    runBtn.textContent = isRan ? "Replay order" : "Explore all orders";
+    runBtn.textContent = isRan ? t("Replay order", "Repetir ordem de execução") : t("Explore all orders", "Explorar todas as ordens de execução");
     runBtn.className = isRan ? "rf__btn" : "rf__btn rf__btn--primary";
     q<HTMLButtonElement>('[data-act="fix"]').hidden = !(mode === "race" && isRan);
     q<HTMLButtonElement>('[data-act="prev"]').disabled = stepIdx <= 0;
@@ -211,11 +212,11 @@ export function mountRefund(host: HTMLElement): void {
     } else if (btn.dataset.trace !== undefined) {
       stop();
       const idx = Number.parseInt(btn.dataset.trace, 10);
-      const t = resultOf(mode).traces[idx];
-      if (!t) return;
+      const picked = resultOf(mode).traces[idx];
+      if (!picked) return;
       ran[mode] = true;
       traceIdx = idx;
-      stepIdx = t.failed && t.breach > 0 ? t.breach : t.steps.length;
+      stepIdx = picked.failed && picked.breach > 0 ? picked.breach : picked.steps.length;
       render();
     } else if (btn.dataset.step !== undefined) {
       stop();
@@ -236,7 +237,7 @@ export function mountRefund(host: HTMLElement): void {
     e.preventDefault();
     const next: Mode = mode === "race" ? "atomic" : "race";
     run(next, true);
-    tabs.find((t) => t.dataset.mode === next)?.focus();
+    tabs.find((tab) => tab.dataset.mode === next)?.focus();
   }, { signal: ac.signal });
 
   render();
@@ -247,13 +248,13 @@ export function mountRefund(host: HTMLElement): void {
 export function mountRefundChallenge(host: HTMLElement) {
   host.classList.add("exercise", "race-game");
   host.innerHTML = `
-    <div class="exercise-line"><b class="phase"></b><button class="reset-game">Start over</button></div>
+    <div class="exercise-line"><b class="phase"></b><button class="reset-game">${t("Start over", "Recomeçar")}</button></div>
     <p class="goal"></p>
-    <div class="payout"><div><small>Paid out</small><strong>$0</strong></div><div class="receipt"></div></div>
-    <div class="workers"><button data-worker="A"><b>Worker A</b><span></span></button><button data-worker="B"><b>Worker B</b><span></span></button></div>
-    <div class="patches" hidden><button>Wait before paying</button><button>Reserve before paying</button><button>Mark after paying</button></div>
+    <div class="payout"><div><small>${t("Paid out", "Valor pago")}</small><strong>$0</strong></div><div class="receipt"></div></div>
+    <div class="workers"><button data-worker="A"><b>${t("Worker A", "Tarefa A")}</b><span></span></button><button data-worker="B"><b>${t("Worker B", "Tarefa B")}</b><span></span></button></div>
+    <div class="patches" hidden><button>${t("Wait before paying", "Esperar antes de pagar")}</button><button>${t("Reserve before paying", "Reservar antes de pagar")}</button><button>${t("Mark after paying", "Marcar depois de pagar")}</button></div>
     <p class="outcome" role="status"></p>
-    <div class="exercise-line"><button class="rewind">↶ Undo move</button><button class="hint">Pingo’s hint</button></div>`;
+    <div class="exercise-line"><button class="rewind">${t("↶ Undo move", "↶ Desfazer jogada")}</button><button class="hint">${t("Pingo’s hint", "Dica do Pingo")}</button></div>`;
   const find = (s: string) => host.querySelector<HTMLElement>(s)!;
   const workers = host.querySelectorAll<HTMLButtonElement>("[data-worker]");
   const undo = host.querySelector<HTMLButtonElement>(".rewind")!;
@@ -261,27 +262,27 @@ export function mountRefundChallenge(host: HTMLElement) {
   let mode: Mode = "race";
   const current = () => moves.at(-1)?.state ?? INIT;
   const labels: Record<Op, string> = {
-    "read-ok": "Check order",
-    "read-stop": "Check order",
-    credit: "Pay $100",
-    mark: "Mark refunded",
-    "claim-ok": "Claim order",
-    "claim-stop": "Claim order",
+    "read-ok": t("Check order", "Verificar pedido"),
+    "read-stop": t("Check order", "Verificar pedido"),
+    credit: t("Pay $100", "Pagar $100"),
+    mark: t("Mark refunded", "Marcar como reembolsado"),
+    "claim-ok": t("Claim order", "Reservar pedido"),
+    "claim-stop": t("Claim order", "Reservar pedido"),
   };
   function render(note: string) {
     const state = current();
     const broken = state.paid > 100;
     const patch = mode === "atomic";
     find(".phase").textContent = patch
-      ? "03 / 03 · Test the fix"
+      ? t("03 / 03 · Test the fix", "03 / 03 · Teste a correção")
       : broken
-        ? "02 / 03 · Patch the bug"
-        : "01 / 03 · Break the rule";
+        ? t("02 / 03 · Patch the bug", "02 / 03 · Corrija o bug")
+        : t("01 / 03 · Break the rule", "01 / 03 · Quebre a regra");
     find(".goal").textContent = patch
-      ? "Give both workers a turn. Can you keep the payout at $100?"
+      ? t("Give both workers a turn. Can you keep the payout at $100?", "Dê a vez às duas tarefas. Consegue manter o pagamento em $100?")
       : broken
-        ? "Both workers paid. Which change would stop that from happening?"
-        : "Get two $100 refunds on a single order. Choose who takes each next action.";
+        ? t("Both workers paid. Which change would stop that from happening?", "As duas tarefas pagaram. Qual mudança impediria isso?")
+        : t("Get two $100 refunds on a single order. Choose who takes each next action.", "Consiga dois reembolsos de $100 em um único pedido. Escolha quem executa cada próxima ação.");
     find(".payout strong").textContent = "$" + state.paid;
     find(".receipt").replaceChildren(
       ...moves.map((step) => {
@@ -290,7 +291,7 @@ export function mountRefundChallenge(host: HTMLElement) {
         return chip;
       }),
     );
-    if (!moves.length) find(".receipt").textContent = "One order · $100";
+    if (!moves.length) find(".receipt").textContent = t("One order · $100", "Um pedido · $100");
     find(".workers").hidden = broken;
     find(".patches").hidden = !broken;
     for (const button of workers) {
@@ -302,16 +303,16 @@ export function mountRefundChallenge(host: HTMLElement) {
       button.disabled = !move;
       button.querySelector("span")!.textContent = move
         ? labels[move.op]
-        : "Finished";
+        : t("Finished", "Concluída");
     }
     const finished = Array.from(workers).every((b) => b.disabled);
     const won = finished && patch && state.paid === 100;
     host.dataset.result = won ? "won" : broken ? "broken" : "playing";
     undo.disabled = !moves.length;
     find(".outcome").textContent = won
-      ? "One payment. The claim blocks the other worker. All four possible orders are safe."
+      ? t("One payment. The claim blocks the other worker. All four possible orders are safe.", "Um só pagamento. A reserva bloqueia a outra tarefa. As quatro ordens de execução possíveis são seguras.")
       : finished && !broken
-        ? "Only one refund. You marked the order before the second check. Undo a few moves and try a different order."
+        ? t("Only one refund. You marked the order before the second check. Undo a few moves and try a different order.", "Só um reembolso. Você marcou o pedido antes da segunda verificação. Desfaça algumas jogadas e tente outra ordem de execução.")
         : note;
     if (won) host.dispatchEvent(new Event("solved", { bubbles: true }));
   }
@@ -332,33 +333,33 @@ export function mountRefundChallenge(host: HTMLElement) {
         if (i !== 1) {
           find(".outcome").textContent =
             i === 0
-              ? "A delay changes the timing. Both workers can still pass the check."
-              : "That’s the original bug. After the payment, the other worker may already have checked.";
+              ? t("A delay changes the timing. Both workers can still pass the check.", "Um atraso só muda o tempo. As duas tarefas ainda podem passar pela verificação.")
+              : t("That’s the original bug. After the payment, the other worker may already have checked.", "Esse é o bug original. Depois do pagamento, a outra tarefa pode já ter verificado.");
           return;
         }
         mode = "atomic";
         moves.length = 0;
         render(
-          "Now a worker must reserve the refund in one step before it can pay.",
+          t("Now a worker must reserve the refund in one step before it can pay.", "Agora uma tarefa precisa reservar o reembolso em um único passo antes de poder pagar."),
         );
         workers[0].focus({ preventScroll: true });
       };
     });
   undo.onclick = () => {
     moves.pop();
-    render("Move undone. Choose who goes next.");
+    render(t("Move undone. Choose who goes next.", "Jogada desfeita. Escolha quem vai agora."));
   };
   find(".reset-game").onclick = () => {
     moves.length = 0;
     mode = "race";
-    render("Both workers are ready.");
+    render(t("Both workers are ready.", "As duas tarefas estão prontas."));
   };
   find(".hint").onclick = () =>
     (find(".outcome").textContent =
       mode === "atomic"
-        ? "Try claiming the same order with each worker."
+        ? t("Try claiming the same order with each worker.", "Tente reservar o mesmo pedido com cada tarefa.")
         : current().paid > 100
-          ? "What could you lock before money moves?"
-          : "Both workers need to see an unmarked order. A check alone does not mark it.");
-  render("Both workers are ready.");
+          ? t("What could you lock before money moves?", "O que você poderia travar antes de o dinheiro sair?")
+          : t("Both workers need to see an unmarked order. A check alone does not mark it.", "As duas tarefas precisam ver um pedido ainda não marcado. Só verificar não o marca."));
+  render(t("Both workers are ready.", "As duas tarefas estão prontas."));
 }

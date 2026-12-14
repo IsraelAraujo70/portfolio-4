@@ -2,6 +2,7 @@ import type { mountPilot } from "./pilot";
 import "./guide.css";
 import type { StudyId } from "./studies";
 import type { mountLake } from "./lake";
+import { locale, t } from "./i18n";
 
 interface GuideActions {
   pilot: ReturnType<typeof mountPilot>;
@@ -51,8 +52,17 @@ export function mountGuide({
   void pilot.ready.then((value) => {
     online = value;
     if (value) {
-      input.placeholder = "Ask for a demo or a diagram…";
-      input.setAttribute("aria-label", "Ask Pingo or find a command");
+      input.placeholder = t(
+        "Ask for a demo or a diagram…",
+        "Peça uma demo ou um diagrama…",
+      );
+      input.setAttribute(
+        "aria-label",
+        t(
+          "Ask Pingo or find a command",
+          "Pergunte ao Pingo ou busque um comando",
+        ),
+      );
       input.maxLength = 600;
       if (menu.open) refresh();
     }
@@ -63,85 +73,94 @@ export function mountGuide({
   }
   const commands = [
     {
-      label: "Take a tour with me",
-      tag: "4 stops",
+      label: t("Take a tour with me", "Faça o tour comigo"),
+      tag: t("4 stops", "4 paradas"),
       keys: "pingo passeio guia tour capivara boat barco capybara",
       run: tour,
     },
     {
-      label: "Show me a double refund",
+      label: t("Show me a double refund", "Me mostra um reembolso duplicado"),
       tag: "Anabasis",
       keys: "bug bugs race condition concurrency model checker money parallel concurrent logic tla rust erro falha reembolso duplicado concorrencia garantir estorno pagamento dinheiro",
       run: () => openStudy("anabasis"),
     },
     {
-      label: "Make it night",
-      tag: "Lakeside",
+      label: t("Make it night", "Fazer anoitecer"),
+      tag: t("Lakeside", "Lago"),
       keys: "moon stars noite escuro lua estrelas anoitecer dark",
       run: () => light(0),
     },
     {
-      label: "Try a voice-controlled browser",
+      label: t(
+        "Try a voice-controlled browser",
+        "Testar um navegador controlado por voz",
+      ),
       tag: "Hail",
       keys: "voice talk speech agent audio rust mac navegador voz falar ditado quadrinhos comics",
       run: () => openStudy("hail"),
     },
     {
-      label: "Meet Israel",
-      tag: "About",
+      label: t("Meet Israel", "Conhecer o Israel"),
+      tag: t("About", "Sobre"),
       keys: "where you who experience career work history quem experiencia onde trabalha sobre carreira empregos moneria claude python terraform sandbox gvisor ci spot aws stack comicconnect",
       run: () => jump("about"),
     },
     {
-      label: "How fast can an agent work?",
+      label: t(
+        "How fast can an agent work?",
+        "Quão rápido um agente trabalha?",
+      ),
       tag: "Computer Use",
       keys: "agents ai benchmarks test background mac macos agent mcp agentes ia computador automacao desempenho",
       run: () => openStudy("agents"),
     },
     {
-      label: "Speed up a live auction",
+      label: t("Speed up a live auction", "Acelerar um leilão ao vivo"),
       tag: "InsiderXL",
       keys: "serverless aws queue latency bids auction backend bid sms fila leilao lance latencia performance metro metropolis",
       run: () => openStudy("auction"),
     },
     {
-      label: "Browse all projects",
-      tag: "Work",
+      label: t("Browse all projects", "Ver todos os projetos"),
+      tag: t("Work", "Projetos"),
       keys: "selected portfolio projetos trabalhos tudo explorar",
       run: () => jump("work"),
     },
     {
-      label: "Watch the sunset",
-      tag: "Lakeside",
+      label: t("Watch the sunset", "Ver o pôr do sol"),
+      tag: t("Lakeside", "Lago"),
       keys: "dusk por sol voltar normal entardecer tarde",
       run: () => light(0.5),
     },
     {
-      label: "Bring back daylight",
-      tag: "Lakeside",
+      label: t("Bring back daylight", "Trazer a luz do dia"),
+      tag: t("Lakeside", "Lago"),
       keys: "sun morning day bright manha dia claro luz",
       run: () => light(1),
     },
     {
-      label: "Toggle the lake sounds",
-      tag: "Audio",
+      label: t("Toggle the lake sounds", "Ligar ou desligar os sons do lago"),
+      tag: t("Audio", "Áudio"),
       keys: "music listen music mute audio ouvir som ligar desligar tocar silencio agua",
       run: sound,
     },
     {
-      label: "Get in touch",
-      tag: "Contact",
+      label: t("Get in touch", "Falar com o Israel"),
+      tag: t("Contact", "Contato"),
       keys: "contact email message hire hiring contato contratar mensagem vaga linkedin",
       run: () => jump("contact"),
     },
     {
-      label: "Read open source contributions",
+      label: t(
+        "Read open source contributions",
+        "Ver contribuições de código aberto",
+      ),
       tag: "GitHub",
       keys: "source codigo aberto contribuicoes opencode patches github",
       run: () => jump("open-source"),
     },
     {
-      label: "Open the résumé",
+      label: t("Open the résumé", "Abrir o currículo (em inglês)"),
       tag: "PDF",
       keys: "curriculo cv baixar resume",
       run: () => location.assign("/israel-araujo.pdf"),
@@ -204,12 +223,20 @@ export function mountGuide({
     ideas.hidden = !online || typing || pilot.recent.length > 0;
     if (typing)
       choices = [
-        { label: "Ask Pingo", tag: "↵", keys: "", run: ask },
+        {
+          label: t("Ask Pingo", "Perguntar ao Pingo"),
+          tag: "↵",
+          keys: "",
+          run: ask,
+        },
         ...choices,
       ];
     feedback.textContent = choices.length
       ? ""
-      : "I couldn’t find that. Try “voice”, “refund” or “night”.";
+      : t(
+          "I couldn’t find that. Try “voice”, “refund” or “night”.",
+          "Não achei isso. Tente “voz”, “reembolso” ou “noite”.",
+        );
     list.replaceChildren(
       ...choices.map(({ label, tag }, i) => {
         const li = document.createElement("li");
@@ -252,6 +279,11 @@ export function mountGuide({
     mic.setAttribute("aria-pressed", "false");
   }
   mic.hidden = !Recognition;
+  const listening = t("Listening…", "Ouvindo…");
+  const unavailable = t(
+    "Voice input is unavailable. You can still type or choose below.",
+    "A voz não está disponível. Você ainda pode digitar ou escolher abaixo.",
+  );
   mic.onclick = () => {
     if (active) {
       stop();
@@ -260,9 +292,7 @@ export function mountGuide({
     }
     const recognition = new Recognition();
     active = recognition;
-    recognition.lang = navigator.language.toLowerCase().startsWith("pt")
-      ? "pt-BR"
-      : "en-US";
+    recognition.lang = locale;
     recognition.onresult = (event) => {
       if (active !== recognition) return;
       input.value = event.results[0][0].transcript.slice(0, input.maxLength);
@@ -270,25 +300,25 @@ export function mountGuide({
       input.focus();
     };
     recognition.onerror = () => {
-      if (active === recognition)
-        feedback.textContent =
-          "Voice input is unavailable. You can still type or choose below.";
+      if (active === recognition) feedback.textContent = unavailable;
     };
     recognition.onend = () => {
       if (active !== recognition) return;
       active = undefined;
       mic.setAttribute("aria-pressed", "false");
-      if (feedback.textContent === "Listening…")
-        feedback.textContent = "Try again or type a command.";
+      if (feedback.textContent === listening)
+        feedback.textContent = t(
+          "Try again or type a command.",
+          "Tente de novo ou digite um comando.",
+        );
     };
-    feedback.textContent = "Listening…";
+    feedback.textContent = listening;
     mic.setAttribute("aria-pressed", "true");
     try {
       recognition.start();
     } catch {
       stop();
-      feedback.textContent =
-        "Voice input is unavailable. You can still type or choose below.";
+      feedback.textContent = unavailable;
     }
   };
   function open() {

@@ -26,6 +26,8 @@ const line = z.string().trim().min(1);
 export const requestSchema = z.strictObject({
   mode: z.enum(["ask", "tour"]),
   text: line.max(600),
+  // The page's language. Pingo answers in it, whatever language the visitor types.
+  lang: z.enum(["en", "pt"]).default("en"),
   focus: destination.nullable(),
   recent: z
     .array(z.strictObject({ question: line.max(600), answer: line.max(700) }))

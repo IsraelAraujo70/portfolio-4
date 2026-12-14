@@ -10,6 +10,7 @@ import type { Question } from "./protocol.ts";
 const question: Question = {
   mode: "ask",
   text: "How does Hail work?",
+  lang: "en",
   focus: "hail",
   recent: [],
 };
@@ -259,4 +260,23 @@ test("a chart from another project is dropped, and a card left empty goes with i
     { title: "Before and after", blocks: [{ kind: "figure", plot: "bid" }] },
     { title: "Checker", blocks: [{ kind: "p", text: "CI runtime." }] },
   ]);
+});
+
+test("the page language reaches the model, whatever language the question is in", async (t) => {
+  const seen: string[] = [];
+  const { post } = await listen(
+    t,
+    createPingoHandler("testing", async (q) => {
+      seen.push(q.lang);
+      return reply;
+    }),
+  );
+  assert.equal(
+    (await post({ ...question, text: "How does it work?", lang: "pt" })).status,
+    200,
+  );
+  const { lang: _, ...older } = question;
+  assert.equal((await post(older)).status, 200);
+  assert.equal((await post({ ...question, lang: "es" })).status, 400);
+  assert.deepEqual(seen, ["pt", "en"]);
 });

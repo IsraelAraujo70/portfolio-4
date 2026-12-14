@@ -1,9 +1,10 @@
 import { isStudyId, type StudyId } from "./studies";
 import "./workspace.css";
+import { t } from "./i18n";
 
 const modes = {
   lake: [
-    "Lake",
+    t("Lake", "Lago"),
     "M2 14q3-3 6 0t6 0 7 0M2 19q3-3 6 0t6 0 7 0M6 10a6 6 0 0 1 12 0",
   ],
   desktop: [
@@ -17,11 +18,17 @@ const modes = {
 } as const;
 type Mode = keyof typeof modes;
 const applications = {
-  work: ["Projects", "M2 7h7l2 2h11v11H2zM2 7V5h7l2 2h9v2"],
-  about: ["About", "M17 8a5 5 0 1 1-10 0 5 5 0 1 1 10 0M3 22a9 8 0 0 1 18 0"],
-  resume: ["Résumé", "M5 2h10l4 4v16H5zM14 2v5h5M8 11h8m-8 4h8m-8 3h5"],
+  work: [t("Projects", "Projetos"), "M2 7h7l2 2h11v11H2zM2 7V5h7l2 2h9v2"],
+  about: [
+    t("About", "Sobre"),
+    "M17 8a5 5 0 1 1-10 0 5 5 0 1 1 10 0M3 22a9 8 0 0 1 18 0",
+  ],
+  resume: [
+    t("Résumé", "Currículo"),
+    "M5 2h10l4 4v16H5zM14 2v5h5M8 11h8m-8 4h8m-8 3h5",
+  ],
   tour: ["Tour", "M11 3 4 20l7-5 8 5zM11 4v11"],
-  contact: ["Contact", "M2 5h20v14H2zM2 6l10 8L22 6"],
+  contact: [t("Contact", "Contato"), "M2 5h20v14H2zM2 6l10 8L22 6"],
   pingo: ["Pingo", ""],
   anabasis: ["Anabasis", ""],
   hail: ["Hail", ""],
@@ -59,7 +66,7 @@ function shortcut(id: App) {
     "</span></button>"
   );
 }
-const control = `<div class="view-picker" role="group" aria-label="Portfolio view">${Object.entries(
+const control = `<div class="view-picker" role="group" aria-label="${t("Portfolio view", "Modo do portfólio")}">${Object.entries(
   modes,
 )
   .map(
@@ -68,9 +75,9 @@ const control = `<div class="view-picker" role="group" aria-label="Portfolio vie
   )
   .join("")}</div>`;
 const lights = `<div class="lights">
-  <button type="button" aria-label="Close window" title="Close window">×</button>
-  <button type="button" aria-label="Minimize window" title="Minimize window">−</button>
-  <button type="button" aria-label="Maximize window" title="Maximize window">+</button>
+  <button type="button" aria-label="${t("Close window", "Fechar janela")}" title="${t("Close window", "Fechar janela")}">×</button>
+  <button type="button" aria-label="${t("Minimize window", "Minimizar janela")}" title="${t("Minimize window", "Minimizar janela")}">−</button>
+  <button type="button" aria-label="${t("Maximize window", "Maximizar janela")}" title="${t("Maximize window", "Maximizar janela")}">+</button>
 </div>`;
 
 interface WorkspaceActions {
@@ -94,8 +101,8 @@ export function mountWorkspace({
   home.innerHTML = `
     <div class="desk-name"><img src="/mark.svg" width="30" height="30" alt=""> Israel Araújo</div>
     <div class="phone-status" aria-hidden="true"><span class="phone-clock"></span><i></i><svg width="54" height="16" viewBox="0 0 54 16" fill="currentColor"><path d="M0 13V9h2v4zm4 0V7h2v6zm4 0V5h2v8zm4 0V3h2v10zM17 6q8-8 16 0l-2 2q-6-6-12 0zm3 3q5-5 10 0l-2 2q-3-3-6 0zm3 3q2-2 4 0l-2 2z"/><rect x="36" y="4" width="16" height="9" rx="2" fill="none" stroke="currentColor"/><rect x="38" y="6" width="12" height="5" rx="1"/></svg></div>
-    <button class="profile-widget" data-app="about"><img src="/israel.jpg" alt="" width="72" height="72"><span><strong>Israel Araújo</strong><span>AI &amp; Systems Engineer</span><small>Ouro Fino, MG</small></span></button>
-    <div class="desk-projects" role="group" aria-label="Interactive projects">${projects.map(shortcut).join("")}<button class="play-challenges"></button></div>
+    <button class="profile-widget" data-app="about"><img src="/israel.jpg" alt="" width="72" height="72"><span><strong>Israel Araújo</strong><span>${t("AI &amp; Systems Engineer", "Engenheiro de IA e Sistemas")}</span><small>Ouro Fino, MG</small></span></button>
+    <div class="desk-projects" role="group" aria-label="${t("Interactive projects", "Projetos interativos")}">${projects.map(shortcut).join("")}<button class="play-challenges"></button></div>
     <div class="app-dock" role="group" aria-label="Dock">${(["work", "tour", "pingo", "resume", "contact"] as const).map(shortcut).join("")}</div>`;
   top.append(home);
   top.querySelector(".logo")!.insertAdjacentHTML("afterend", control);
@@ -121,7 +128,7 @@ export function mountWorkspace({
     const win = document.createElement("dialog");
     win.className = "desk-window";
     win.setAttribute("aria-label", applications[id][0]);
-    win.innerHTML = `<div class="window-head">${lights}<b>${applications[id][0]}</b><button class="home-button" aria-label="Home">×</button></div><div class="window-content"></div>`;
+    win.innerHTML = `<div class="window-head">${lights}<b>${applications[id][0]}</b><button class="home-button" aria-label="${t("Home", "Início")}">×</button></div><div class="window-content"></div>`;
     win.querySelector<HTMLButtonElement>(".home-button")!.onclick = () =>
       win.close();
     document.body.append(win);
@@ -169,7 +176,9 @@ export function mountWorkspace({
     };
     function maximize() {
       const full = win.classList.toggle("maximized");
-      max.title = full ? "Restore window" : "Maximize window";
+      max.title = full
+        ? t("Restore window", "Restaurar janela")
+        : t("Maximize window", "Maximizar janela");
       max.setAttribute("aria-label", max.title);
     }
     max.onclick = maximize;
