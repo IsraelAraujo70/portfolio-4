@@ -117,8 +117,9 @@ test.describe("four-lake circuit", () => {
   test.use({ reducedMotion: "no-preference" });
   test("earn a postcard by solving every challenge across views", async ({
     page,
+    isMobile,
   }) => {
-    await page.goto("/?view=desktop");
+    await page.goto("/?view=" + (isMobile ? "iphone" : "desktop"));
     await page.locator(".desk-projects .play-challenges").click();
     const quest = page.locator(".quest");
     const next = async () => {
@@ -132,7 +133,6 @@ test.describe("four-lake circuit", () => {
     for (const move of "ABA")
       await quest.locator("[data-worker=" + move + "]").click();
     await next();
-    await page.locator("#top [data-view=iphone]").click();
     for (const word of ["Issue 42", "3 copies"])
       await quest.getByText(word, { exact: true }).click();
     await quest.locator(".check-entry").click();

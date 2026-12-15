@@ -4,7 +4,7 @@ An interactive portfolio built with TypeScript, Vite and Canvas. The illustratio
 
 Use Node 24 and run `npm ci`, then `npm run dev`. Run `npm run build` for a type-checked static build in `dist/`. To test that build on desktop and mobile, run `npx playwright install chromium --only-shell` once and then `npm test`.
 
-Open `/?view=desktop` for a windowed workspace or `/?view=iphone` for an app grid. Both share the same lake, project views and in-progress challenge. Solve the four challenges to earn a downloadable postcard. Completed stamps persist locally in the browser.
+Open `/?view=desktop` for a windowed workspace or `/?view=iphone` for an app grid. Phones only offer the iPhone view and larger screens only the desktop view; asking for the other one opens the device's own. Both share the same lake, project views and in-progress challenge. Solve the four challenges to earn a downloadable postcard. Completed stamps persist locally in the browser.
 
 The page is in English or Brazilian Portuguese: `?lang=pt` or `?lang=en` wins, then the visitor's last choice, then the browser language. Write every visible string as `t("English", "Português")` (or `data-pt` / `data-pt-<attr>` in `index.html`); Pingo answers in the page language.
 

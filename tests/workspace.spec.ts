@@ -1,15 +1,16 @@
 import { test, expect } from "@playwright/test";
 
-test("switching between the lake, desktop and iPhone keeps the in-progress mission", async ({
+test("switching between the lake and this device's workspace keeps the in-progress mission", async ({
   page,
+  isMobile,
 }) => {
   await page.goto("/#anabasis");
   await page.getByRole("button", { name: "Start the challenge →" }).click();
   const worker = page.locator("[data-worker=A]");
   await worker.click();
-  await page.locator("#project [data-view=desktop]").click();
-  await expect(worker).toContainText("Pay $100");
-  await page.locator("#top [data-view=iphone]").click();
+  await page
+    .locator("#project [data-view=" + (isMobile ? "iphone" : "desktop") + "]")
+    .click();
   await expect(worker).toContainText("Pay $100");
   await worker.click();
   await page.locator("#top [data-view=lake]").click();
@@ -19,9 +20,36 @@ test("switching between the lake, desktop and iPhone keeps the in-progress missi
   await expect(page.locator("#project")).toBeHidden();
 });
 
+test("phones offer the lake and the iPhone, larger screens the lake and the desktop", async ({
+  page,
+  isMobile,
+}) => {
+  const [own, other] = isMobile ? ["iphone", "desktop"] : ["desktop", "iphone"];
+  await page.goto("/?view=" + other);
+  await expect(page.locator("body")).toHaveAttribute("data-mode", own);
+  await expect(page).toHaveURL(new RegExp("view=" + own));
+  await page.locator("#top [data-view=lake]").click();
+  await expect(page.locator("#top [data-view=" + own + "]")).toBeVisible();
+  await expect(page.locator("#top [data-view=" + other + "]")).toBeHidden();
+});
+
+test("narrowing the desktop to phone size moves it to the iPhone view", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "Phones never offer the desktop view");
+  await page.goto("/?view=desktop");
+  await page.setViewportSize({ width: 600, height: 900 });
+  await expect(page.locator("body")).toHaveAttribute("data-mode", "iphone");
+  await expect(page.locator("#top [data-view=iphone]")).toBeVisible();
+  await expect(page.locator("#top [data-view=desktop]")).toBeHidden();
+});
+
 test("desktop windows move, minimize, restore and maximize", async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, "Phones never offer the desktop view");
   await page.goto("/?view=desktop");
   await page.locator("[data-app=about]").click();
   const win = page.getByRole("dialog", { name: "About" });
@@ -53,7 +81,9 @@ test("desktop windows move, minimize, restore and maximize", async ({
 
 test("iPhone apps open at their title and close back to the home screen", async ({
   page,
+  isMobile,
 }) => {
+  test.skip(!isMobile, "Only phones offer the iPhone view");
   await page.goto("/");
   await page.locator("#top [data-view=iphone]").click();
   for (const id of ["anabasis", "hail", "agents", "auction"]) {
