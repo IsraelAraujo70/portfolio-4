@@ -50,7 +50,22 @@ function quota() {
   };
 }
 
-export function createPingoHandler(key?: string, generate = askPingo) {
+// Only behind a proxy that writes X-Forwarded-For (Caddy in production). Its rightmost
+// entry is the address the proxy saw, so a visitor can't pick their own budget.
+function visitor(req: IncomingMessage, trustProxy: boolean) {
+  const forwarded = String(req.headers["x-forwarded-for"] ?? "");
+  return (
+    (trustProxy && forwarded.split(",").at(-1)?.trim()) ||
+    req.socket.remoteAddress ||
+    "unknown"
+  );
+}
+
+export function createPingoHandler(
+  key?: string,
+  generate = askPingo,
+  trustProxy = false,
+) {
   const admit = quota();
   let pending = 0;
   return async (req: IncomingMessage, res: ServerResponse) => {
@@ -88,7 +103,7 @@ export function createPingoHandler(key?: string, generate = askPingo) {
     }
     const question = requestSchema.safeParse(data);
     if (!question.success) return respond(400, { error: "question" });
-    if (pending >= 5 || !admit(req.socket.remoteAddress ?? "unknown"))
+    if (pending >= 5 || !admit(visitor(req, trustProxy)))
       return respond(429, { error: "busy" });
     const disconnected = new AbortController();
     const stop = () => disconnected.abort();

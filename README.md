@@ -8,7 +8,9 @@ Open `/?view=desktop` for a windowed workspace or `/?view=iphone` for an app gri
 
 The page is in English or Brazilian Portuguese: `?lang=pt` or `?lang=en` wins, then the visitor's last choice, then the browser language. Write every visible string as `t("English", "Português")` (or `data-pt` / `data-pt-<attr>` in `index.html`); Pingo answers in the page language.
 
-The guided tour and challenges work offline. Use `PINGO_OFFLINE=1 npm run dev` to disable AI locally. For AI answers, provide `OPENROUTER_API_KEY` to the server only. Serve the production build with `npm start` to enable the same-origin Pingo API.
+The guided tour and challenges work offline. Use `PINGO_OFFLINE=1 npm run dev` to disable AI locally. For AI answers, provide `OPENROUTER_API_KEY` to the server only. Serve the production build with `npm start` to enable the same-origin Pingo API. Set `TRUST_PROXY=1` only behind a proxy that writes `X-Forwarded-For`, so each visitor gets their own Pingo budget.
+
+Production runs the `Dockerfile` image as the `portfolio4` service on the `israel-core-vm` GCP VM (`/opt/apps`), behind Caddy at portfolio.israeldeveloper.com.br. Build with `gcloud builds submit --project=israel-personal-prod --region=southamerica-east1 --tag=southamerica-east1-docker.pkg.dev/israel-personal-prod/apps/portfolio-4:latest`, then run `docker compose pull portfolio4 && docker compose up -d portfolio4` on the VM.
 
 The page content lives in `index.html`. Project buttons select case studies in `src/studies.ts`. Keep benchmark scope and environment alongside each result when updating the copy.
 

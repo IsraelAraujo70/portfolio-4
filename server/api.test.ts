@@ -130,6 +130,17 @@ test("the visitor budget is bounded even with different forwarded headers", asyn
   assert.equal(calls, 12);
 });
 
+test("behind the production proxy each visitor gets their own budget, which a forged entry can't escape", async (t) => {
+  const { post } = await listen(t, createPingoHandler("testing", basic, true));
+  const from = (forwarded: string) =>
+    post(question, { "x-forwarded-for": forwarded });
+  for (let i = 0; i < 12; i++)
+    assert.equal((await from("192.0.2.1")).status, 200);
+  assert.equal((await from("192.0.2.1")).status, 429);
+  assert.equal((await from("198.51.100.7, 192.0.2.1")).status, 429);
+  assert.equal((await from("192.0.2.2")).status, 200);
+});
+
 test(
   "disconnecting the visitor cancels outstanding provider work",
   { timeout: 3000 },

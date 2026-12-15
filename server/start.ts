@@ -1,8 +1,13 @@
 import { createServer } from "node:http";
 import sirv from "sirv";
 import { createPingoHandler } from "./api.ts";
+import { askPingo } from "./pingo.ts";
 
-const pingo = createPingoHandler(process.env.OPENROUTER_API_KEY);
+const pingo = createPingoHandler(
+  process.env.OPENROUTER_API_KEY,
+  askPingo,
+  process.env.TRUST_PROXY === "1",
+);
 const assets = sirv("dist", { etag: true });
 const port = Number(process.env.PORT || 3000);
 const server = createServer((request, response) => {
