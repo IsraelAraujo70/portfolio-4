@@ -1,12 +1,12 @@
 #itinerary{width:min(43vw,635px)}
-#itinerary h2{font-size:clamp(56px,min(6.2vw,10vh),108px);line-height:.98;letter-spacing:-.025em;margin:6px 0 20px}
+#itinerary h2{font-size:clamp(52px,min(5.8vw,9.4vh),100px);line-height:.98;letter-spacing:-.025em;margin:6px 0 20px}
 #itinerary h2 i{display:block;color:#ffc096}
 #itinerary p{font-size:clamp(16px,1.3vw,21px);width:min(100%,27em);min-height:4.5em;line-height:1.5}
 .tour-head{display:flex;align-items:center;justify-content:space-between;width:min(100%,27em);font-size:clamp(16px,1.3vw,21px)}
 .tour-head .eyebrow{white-space:pre}
 .exit,#previous{font-size:22px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid #f9eee454}
 .exit:hover,#previous:hover{background:#f9eee426}
-#previous:disabled{opacity:.3;cursor:default}
+#previous:disabled{opacity:.45;cursor:default}
 #next{font-size:15px;min-height:42px}
 #next:hover{color:#ffbc98}
 #itinerary .actions{gap:20px}
@@ -48,9 +48,7 @@
   #itinerary .actions{gap:7px}
   #next{font-size:12px}
 }
-/* Headlines stay above the water; the controls read as a set. */
-#itinerary h2{font-size:clamp(52px,min(5.8vw,9.4vh),100px)}
-#previous:disabled{opacity:.45}
+/* The tour controls read as a set. */
 #next{border:1px solid #f9eee454;border-radius:30px;padding:0 16px}
 /* Controls stay readable when they cross the sun. */
 #previous,#next{background:#141123a8;backdrop-filter:blur(8px)}

@@ -171,11 +171,12 @@ const showcases: Record<StudyId, Showcase> = {
     scene: `<div class="hail">
       <div class="book"><div class="comic"><b>SOLAR<br>DRIFT</b><span>#42</span></div><small>${t("Both hands on the book", "As duas mãos no gibi")}</small></div>
       <div class="voice"><div class="wave">${"<i></i>".repeat(11)}</div><p class="said" lang="en"></p></div>
-      <div class="inventory"><div class="inventory-head"><small>${t("Inventory form", "Formulário do estoque")}</small><span class="saved">${t("Saved ✓", "Salvo ✓")}</span><span class="keys">✕ ${t("Can’t type", "Não dá pra digitar")}</span></div>
+      <div class="inventory"><small>${t("Inventory form", "Formulário do estoque")}</small>
         <label>${t("Series", "Série")}<span data-f="series"></span></label>
         <label>${t("Issue", "Edição")}<span data-f="issue"></span></label>
         <label>${t("Grade", "Nota")}<span data-f="grade"></span></label>
         <label>${t("Copies", "Cópias")}<span data-f="copies"></span></label>
+        <div class="inventory-status"><span class="saved">${t("Saved ✓", "Salvo ✓")}</span><span class="keys">✕ ${t("Can’t type", "Não dá pra digitar")}</span></div>
       </div>
     </div>`,
     beats: [
@@ -408,7 +409,7 @@ export function mountShowcase(
     <div class="beats" role="group" aria-label="${t("How it works, in three steps", "Como funciona, em três passos")}">
       ${show.beats.map((beat, i) => `<button type="button"><span>0${i + 1}</span>${beat.label}<i></i></button>`).join("")}
     </div>
-    <div class="caption-row"><p class="beat-caption" aria-live="polite"></p><button type="button" class="replay" hidden>↻ ${t("Replay", "Ver de novo")}</button></div>
+    <div class="caption-row"><p class="beat-caption" aria-live="polite"></p><button type="button" class="replay">↻ ${t("Replay", "Ver de novo")}</button></div>
     <dl class="numbers">${show.numbers.map(([value, label]) => `<div><dt>${value}</dt><dd>${label}</dd></div>`).join("")}</dl>`;
   article.querySelector(".study__header")!.after(section);
 
@@ -428,35 +429,38 @@ export function mountShowcase(
   const replay = section.querySelector<HTMLButtonElement>(".replay")!;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let timers: number[] = [];
-  let current = -1;
 
   function render(i: number) {
     stage.innerHTML = show.scene;
     stage.dataset.beat = String(i);
   }
   // The stage keeps the height of its tallest step, so nothing below it
-  // moves while the animation plays.
+  // moves while the animation plays. Steps run in a hidden copy, never on
+  // the live stage.
   function measure() {
-    stage.style.minHeight = "";
+    const probe = document.createElement("div");
+    probe.className = "show-stage";
+    probe.style.cssText =
+      "position:absolute;inset:0 0 auto;visibility:hidden;pointer-events:none";
+    section.append(probe);
     let tallest = 0;
     show.beats.forEach((beat, i) => {
-      render(i);
-      for (const [, run] of beat.steps) run(stage);
-      tallest = Math.max(tallest, stage.offsetHeight);
+      probe.innerHTML = show.scene;
+      probe.dataset.beat = String(i);
+      for (const [, run] of beat.steps) run(probe);
+      tallest = Math.max(tallest, probe.offsetHeight);
     });
+    probe.remove();
     stage.style.minHeight = tallest + "px";
-    if (current < 0) render(0);
-    else play(current);
   }
 
   function play(i: number) {
     timers.forEach(clearTimeout);
     timers = [];
-    current = i;
     const beat = show.beats[i];
     render(i);
     caption.textContent = beat.caption;
-    replay.hidden = true;
+    replay.classList.remove("ready");
     buttons.forEach((button, j) => {
       button.setAttribute("aria-pressed", String(j === i));
       button.classList.toggle("seen", j < i);
@@ -465,7 +469,7 @@ export function mountShowcase(
     section.style.setProperty("--beat", end + "ms");
     if (still) {
       for (const [, run] of beat.steps) run(stage);
-      replay.hidden = i < 2;
+      replay.classList.toggle("ready", i === 2);
       return;
     }
     for (const [at, run] of beat.steps)
@@ -473,7 +477,7 @@ export function mountShowcase(
     timers.push(
       window.setTimeout(() => {
         if (i < 2) play(i + 1);
-        else replay.hidden = false;
+        else replay.classList.add("ready");
       }, end),
     );
   }

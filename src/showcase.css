@@ -121,8 +121,7 @@ body[data-mode="lake"] .study__title {
 .caption-row .beat-caption {
   flex: 1;
 }
-.replay[hidden] {
-  display: block;
+.replay:not(.ready) {
   visibility: hidden;
 }
 .replay {
@@ -562,17 +561,14 @@ body[data-mode="lake"] .study__title {
   border-color: #8b80ff;
   box-shadow: 0 0 0 3px #8b80ff33;
 }
-.inventory-head {
+.inventory-status {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
   min-height: 24px;
 }
 .saved,
 .keys {
-  grid-area: 1 / 2;
-  justify-self: end;
+  grid-area: 1 / 1;
+  justify-self: start;
   white-space: nowrap;
   padding: 3px 9px;
   border-radius: 20px;

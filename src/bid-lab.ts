@@ -638,6 +638,7 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
     const packets = el("div", "bl__packets");
     const you = el("span", "bl__you");
     you.textContent = t("YOU", "VOCÊ");
+    you.dataset.tone = "mint";
     track.append(fill, trackNote, packets, you);
 
     const endNode = el("span", "bl__node bl__node--end");
@@ -784,7 +785,6 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
     const sharedClamped = Math.max(0, Math.min(1, sharedP));
     const sharedYouLeft = 10 + sharedClamped * 78;
     sharedCard.you.style.left = `clamp(20px, ${sharedYouLeft.toFixed(1)}%, calc(100% - 20px))`;
-    sharedCard.you.dataset.tone = "mint";
     sharedCard.fill.style.width = `${(sharedClamped * 100).toFixed(1)}%`;
     renderPackets(
       sharedCard.packets,
@@ -878,7 +878,6 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       customCard.clock.textContent = t("Test bid", "Teste um lance");
       customCard.clock.dataset.tone = "";
       customCard.you.style.left = "max(20px, 10%)";
-      customCard.you.dataset.tone = "mint";
       customCard.fill.style.width = "0%";
       customCard.trackNote.textContent = "";
       customCard.endNode.textContent = route.lane2 === "end" ? t("Held", "Retida") : t("Reply", "Resposta");
@@ -921,7 +920,6 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       customCard.clock.textContent =
         m.routeMs !== null ? formatSec(m.routeMs * routeClamped) : t("Held", "Retida");
       customCard.clock.dataset.tone = isExpress ? "mint" : "warm";
-      customCard.you.dataset.tone = "mint";
       customCard.trackNote.textContent = "";
       customCard.endNode.textContent = activeRoute.lane2 === "end" ? t("Held", "Retida") : t("Reply", "Resposta");
       customCard.endNode.dataset.arrived = "";
@@ -939,7 +937,6 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       customCard.clock.textContent =
         m.routeMs !== null ? formatSec(m.routeMs) : t("Conflict", "Conflito");
       customCard.clock.dataset.tone = "warm";
-      customCard.you.dataset.tone = "mint";
       customCard.trackNote.textContent = t("⚠ Bid order race", "⚠ Corrida na ordem dos lances");
       customCard.endNode.textContent = t("Out of order", "Fora de ordem");
       customCard.endNode.dataset.arrived = "warm";
@@ -951,7 +948,6 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       customCard.tag.textContent = t("No live reply", "Sem resposta ao vivo");
       customCard.clock.textContent = t("Held", "Retida");
       customCard.clock.dataset.tone = "warm";
-      customCard.you.dataset.tone = "mint";
       customCard.trackNote.textContent = t("Paused at reply gate", "Parada na porta de resposta");
       customCard.endNode.textContent = t("Locked", "Bloqueada");
       customCard.endNode.dataset.arrived = "warm";
@@ -963,7 +959,6 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       customCard.tag.textContent = t("Express", "Expressa");
       customCard.clock.textContent = formatSec(m.routeMs);
       customCard.clock.dataset.tone = "mint";
-      customCard.you.dataset.tone = "mint";
       const bidWord =
         m.rivalBids === 1 ? t("bid", "lance") : t("bids", "lances");
       customCard.trackNote.textContent = t(
@@ -989,7 +984,6 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       customCard.tag.textContent = t("Jammed", "Travada");
       customCard.clock.textContent = formatSec(m.routeMs);
       customCard.clock.dataset.tone = "warm";
-      customCard.you.dataset.tone = "mint";
       customCard.trackNote.textContent = t(
         `${m.alerts} alerts blocked lane`,
         `${m.alerts} alertas bloquearam a faixa`,

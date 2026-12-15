@@ -365,21 +365,29 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     request?.abort();
     request = undefined;
   }
-  function dismiss() {
+  // Clear the conversation before showing something new in the same panel.
+  function reset() {
     cancel();
     unmark();
-    const focused = bar.contains(document.activeElement);
     bar.hidden = true;
-    if (focused)
-      (panel.open
-        ? panel.querySelector<HTMLElement>(".ask-here")
-        : document.querySelector<HTMLElement>("#top nav .commands")
-      )?.focus({ preventScroll: true });
     cards.replaceChildren();
     cards.hidden = true;
     asked.hidden = true;
     index = 0;
     plan = undefined;
+  }
+  // Close the guide. Keyboard focus moves to the closest visible way back in.
+  function dismiss() {
+    const focused = bar.contains(document.activeElement);
+    reset();
+    if (!focused) return;
+    const ways = panel.open
+      ? ["#project .ask-here", "#project > form > button:last-child"]
+      : ["#top nav .commands", '.app-dock [data-app="pingo"]', "#tour"];
+    ways
+      .map((way) => document.querySelector<HTMLElement>(way))
+      .find((el) => el?.checkVisibility({ visibilityProperty: true }))
+      ?.focus({ preventScroll: true });
   }
   function interrupt() {
     if (request) dismiss();
@@ -408,7 +416,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
       focus: readFocus(),
       recent: mode === "ask" ? recent.slice(-4) : [],
     };
-    dismiss();
+    reset();
     index = 0;
     const run = new AbortController();
     request = run;
@@ -463,7 +471,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
   }
 
   function inspect(target: Destination, caption: string) {
-    dismiss();
+    reset();
     go(target, "title");
     message(caption);
   }
@@ -494,7 +502,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
   }
 
   function start() {
-    dismiss();
+    reset();
     if (panel.open || (location.hash && location.hash !== "#top")) jump("top");
     tour.start();
     if (enabled)
@@ -568,12 +576,20 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     dock();
   });
   document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || bar.hidden) return;
+    // The modal project view handles this through its cancel event above.
     if (
-      event.key !== "Escape" ||
-      document.querySelector("dialog[open]") ||
-      bar.hidden
-    )
+      panel.open &&
+      !panel.matches(":modal") &&
+      bar.contains(document.activeElement)
+    ) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      muted = true;
+      dismiss();
       return;
+    }
+    if (document.querySelector("dialog[open]")) return;
     dismiss();
   });
   const ready = fetch("/api/pingo")

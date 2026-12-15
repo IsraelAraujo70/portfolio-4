@@ -169,11 +169,12 @@ export function mountTour(
     lake.sail({ x: 0.52, y: 0.41 });
     start.focus({ preventScroll: true });
   }
-  next.onclick = () => {
+  function advance() {
     if (index < stops.length - 1) return visit(index + 1);
     end();
     onFinish();
-  };
+  }
+  next.onclick = advance;
   prev.onclick = () => visit(index - 1);
 
   back.onclick = end;
@@ -188,7 +189,7 @@ export function mountTour(
     )
       return;
     if (event.key === "Escape") end();
-    if (event.key === "ArrowRight") visit(index + 1);
+    if (event.key === "ArrowRight") advance();
     if (event.key === "ArrowLeft" && index > 0) visit(index - 1);
   });
   return {

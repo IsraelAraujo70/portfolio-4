@@ -739,11 +739,6 @@
   will-change: left;
 }
 
-.bl__you[data-tone="warm"] {
-  background: var(--bl-tang);
-  color: #10111b;
-}
-
 .bl__you[data-tone="mint"] {
   background: var(--bl-mint);
   color: #0b1412;

@@ -154,7 +154,7 @@ test("inside a project the conversation happens beside the demo, never in a menu
   await page.goto("/#hail");
   await expect(page.locator("body")).toHaveClass(/online/);
   const guide = page.getByLabel("Pingo guide");
-  const invite = page.getByRole("button", { name: "Ask Pingo ✳" });
+  const invite = page.getByRole("button", { name: "Ask Pingo", exact: true });
   // On a wide screen the guide is already waiting; on a phone it is one tap away.
   if (await invite.isVisible()) await invite.click();
   await expect(guide).toContainText("This is Hail");
@@ -173,6 +173,8 @@ test("inside a project the conversation happens beside the demo, never in a menu
   await field.press("Enter");
   await expect(guide.locator(".asked")).toHaveText("is it open source?");
   await expect(field).toHaveValue("");
+  // Asking from the keyboard keeps the keyboard in the conversation.
+  await expect(field).toBeFocused();
   expect(questions).toEqual(["Explain it simply", "is it open source?"]);
 
   await page.keyboard.press("Control+k");
@@ -207,6 +209,7 @@ test("Stop cancels a slow answer but keeps the conversation open", async ({
     return route.fulfill({ json: plan }).catch(() => {});
   });
   await page.goto("/#hail");
+  await expect(page.locator("body")).toHaveClass(/online/);
   const ask = page.locator("#project .ask-here");
   if (await ask.isVisible()) await ask.click();
   const field = page.getByRole("textbox", { name: "Ask Pingo a question" });
@@ -225,6 +228,7 @@ test("closing the guide hands keyboard focus back to the project", async ({
     route.fulfill({ json: { enabled: true } }),
   );
   await page.goto("/#hail");
+  await expect(page.locator("body")).toHaveClass(/online/);
   const ask = page.locator("#project .ask-here");
   if (await ask.isVisible()) await ask.click();
   await page.getByRole("textbox", { name: "Ask Pingo a question" }).focus();

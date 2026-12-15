@@ -91,10 +91,13 @@ dialog.onclose = () => {
     );
     if (document.activeElement === document.body && from === "#work") {
       document.querySelector("#work")!.scrollIntoView();
-      document
-        .querySelector<HTMLElement>(
-          '.projects button[data-study="' + dialog.dataset.study + '"]',
-        )
+      const id = dialog.dataset.study;
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          `.projects button[data-study="${id}"], .workspace [data-app="${id}"]`,
+        ),
+      )
+        .find((el) => el.checkVisibility())
         ?.focus({ preventScroll: true });
     }
   }
@@ -185,15 +188,15 @@ if (matchMedia("(pointer:coarse)").matches) {
     );
 }
 mountPassport();
+header.querySelector<HTMLButtonElement>(".lang")!.onclick = switchLanguage;
+showStudy();
 try {
-  const y = sessionStorage.getItem("scroll");
+  const y = Number(sessionStorage.getItem("scroll"));
   sessionStorage.removeItem("scroll");
-  if (y && !dialog.open) scrollTo(0, Number(y));
+  if (y > 0 && !dialog.open) scrollTo({ top: y, behavior: "instant" });
 } catch {
   /* Nothing to restore. */
 }
-header.querySelector<HTMLButtonElement>(".lang")!.onclick = switchLanguage;
-showStudy();
 
 function copyAction(
   button: HTMLButtonElement,

@@ -43,7 +43,7 @@
   box-shadow: 0 1px 5px #0004;
 }
 #top nav .view-picker {
-  margin: 0 auto 0 calc(-1 * clamp(12px, 2vw, 32px));
+  margin: 0 auto 0 calc(-1 * clamp(4px, 1vw, 20px));
 }
 #top nav:has(.view-picker) .logo {
   margin: 0;
@@ -68,7 +68,7 @@
     padding: 8px;
   }
   #top nav .view-picker {
-    margin-left: -12px;
+    margin-left: 0;
   }
 }
 @media (max-width: 700px) {
@@ -868,11 +868,11 @@ body[data-mode="iphone"] :is(.desk-window, #project)[open] {
 @media (max-width: 700px) {
   body[data-mode="desktop"] .workspace .desk-projects {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    left: 6%;
-    right: 6%;
+    left: 3%;
+    right: 3%;
   }
   body[data-mode="desktop"] .workspace .desk-projects [data-app] {
-    font-size: 10.5px;
+    font-size: 10px;
   }
 }
 @media (max-height: 800px) and (min-width: 701px) {
