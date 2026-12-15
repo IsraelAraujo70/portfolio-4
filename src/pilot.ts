@@ -150,10 +150,9 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
   let marker: HTMLElement | undefined;
   let enabled = false;
   let muted = false;
-  // Closing the guide on purpose gives its column back to the project.
   const mute = (value: boolean) => {
     muted = value;
-    document.body.classList.toggle("guide-closed", value);
+    if (value) document.body.classList.add("guide-closed");
   };
 
   function dock() {
@@ -286,6 +285,9 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
   function message(text: string, shortcuts: Shortcut[] = []) {
     dock();
     bar.hidden = false;
+    // While the guide talks, its column is there; once the visitor closes
+    // it (×, Escape or Done) the project takes the whole width.
+    document.body.classList.remove("guide-closed");
     collapse(false);
     speak.textContent = text;
     scroller.scrollTop = 0;
@@ -544,7 +546,10 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
   next.onclick = () => {
     if (index < (plan?.steps.length ?? 0) - 1) show(index + 1, "title");
     else if (tour.active) travel(1);
-    else dismiss();
+    else {
+      dismiss();
+      document.body.classList.add("guide-closed");
+    }
   };
   const send = form.querySelector("button")!;
   field.addEventListener("input", () => (send.disabled = !field.value.trim()));

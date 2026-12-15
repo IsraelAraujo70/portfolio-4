@@ -94,15 +94,16 @@ dialog.onclose = () => {
       const id = dialog.dataset.study;
       // The desktop and iPhone views bring their home screen back on this same
       // close event, after this handler; look for the app icon a frame later.
-      requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (dialog.open || document.activeElement !== document.body) return;
         Array.from(
           document.querySelectorAll<HTMLElement>(
             `.projects button[data-study="${id}"], .workspace [data-app="${id}"]`,
           ),
         )
           .find((el) => el.checkVisibility())
-          ?.focus({ preventScroll: true }),
-      );
+          ?.focus({ preventScroll: true });
+      });
     }
   }
 };
