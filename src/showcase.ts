@@ -455,6 +455,7 @@ export function mountShowcase(
   }
 
   function play(i: number) {
+    seen.disconnect();
     timers.forEach(clearTimeout);
     timers = [];
     const beat = show.beats[i];

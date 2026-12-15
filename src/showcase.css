@@ -1021,18 +1021,27 @@ body[data-mode="lake"] .study__title {
 }
 
 @media (min-width: 1050px) {
-  body:is([data-mode="lake"], [data-mode="desktop"]):not(.offline)
+  body:is([data-mode="lake"], [data-mode="desktop"]):not(
+      .offline,
+      .guide-closed
+    )
     #project#project[open] {
     display: grid;
     grid-template-columns: minmax(0, 1fr) min(30%, 392px);
     grid-template-rows: auto minmax(0, 1fr);
   }
-  body:is([data-mode="lake"], [data-mode="desktop"]):not(.offline)
+  body:is([data-mode="lake"], [data-mode="desktop"]):not(
+      .offline,
+      .guide-closed
+    )
     #project
     > form {
     grid-column: 1 / -1;
   }
-  body:is([data-mode="lake"], [data-mode="desktop"]):not(.offline)
+  body:is([data-mode="lake"], [data-mode="desktop"]):not(
+      .offline,
+      .guide-closed
+    )
     #project
     #study-root {
     grid-column: 1;
@@ -1040,14 +1049,20 @@ body[data-mode="lake"] .study__title {
     margin-right: 12px;
     padding-right: 24px;
   }
-  body:is([data-mode="lake"], [data-mode="desktop"]):not(.offline)
+  body:is([data-mode="lake"], [data-mode="desktop"]):not(
+      .offline,
+      .guide-closed
+    )
     #project
     #pilot {
     grid-column: 2;
     grid-row: 2;
     margin: 0 22px 22px 0;
   }
-  body:is([data-mode="lake"], [data-mode="desktop"]):not(.offline)
+  body:is([data-mode="lake"], [data-mode="desktop"]):not(
+      .offline,
+      .guide-closed
+    )
     #project
     #pilot:not(.compact) {
     align-self: stretch;
@@ -1057,7 +1072,7 @@ body[data-mode="lake"] .study__title {
 /* Lake view with Pingo's column: a little less side padding so the
    project keeps its desktop layout on 13" laptops. */
 @media (min-width: 1050px) {
-  body[data-mode="lake"]:not(.offline) #study-root {
+  body[data-mode="lake"]:not(.offline, .guide-closed) #study-root {
     padding-left: clamp(18px, 3.4vw, 56px);
   }
 }
@@ -1093,5 +1108,11 @@ body[data-mode="lake"] .study__title {
 @media (min-width: 1050px) {
   body[data-mode="desktop"]:not(.offline) #project[open] {
     --window-w: min(96vw, 1120px);
+  }
+}
+
+@container (max-width: 640px) {
+  .wave {
+    gap: 3px;
   }
 }

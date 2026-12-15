@@ -925,3 +925,10 @@ body[data-mode="iphone"] :is(.desk-window, #project)[open] {
     min-height: 40px;
   }
 }
+
+@media (max-width: 340px) {
+  body[data-mode="desktop"] .workspace .desk-projects [data-app] {
+    font-size: 9.5px;
+    letter-spacing: -0.01em;
+  }
+}

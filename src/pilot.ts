@@ -150,6 +150,11 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
   let marker: HTMLElement | undefined;
   let enabled = false;
   let muted = false;
+  // Closing the guide on purpose gives its column back to the project.
+  const mute = (value: boolean) => {
+    muted = value;
+    document.body.classList.toggle("guide-closed", value);
+  };
 
   function dock() {
     const container = panel.open ? panel : document.body;
@@ -382,7 +387,11 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     reset();
     if (!focused) return;
     const ways = panel.open
-      ? ["#project .ask-here", "#project > form > button:last-child"]
+      ? [
+          "#project .ask-here",
+          "#project > form > button:last-child",
+          "#project .lights button",
+        ]
       : ["#top nav .commands", '.app-dock [data-app="pingo"]', "#tour"];
     ways
       .map((way) => document.querySelector<HTMLElement>(way))
@@ -480,7 +489,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
   // have one, so the caller can fall back to the command menu.
   function compose() {
     if (!enabled || !panel.open) return false;
-    muted = false;
+    mute(false);
     if (bar.hidden) message(copy.greeting(panel.getAttribute("aria-label")!));
     collapse(false);
     field.focus();
@@ -560,14 +569,14 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     field.focus();
   };
   bar.querySelector<HTMLButtonElement>(".exit")!.onclick = () => {
-    muted = true;
+    mute(true);
     dismiss();
   };
   panel.querySelector<HTMLButtonElement>(".ask-here")!.onclick = compose;
   panel.addEventListener("cancel", (event) => {
     if (bar.hidden || !bar.contains(document.activeElement)) return;
     event.preventDefault();
-    muted = true;
+    mute(true);
     dismiss();
   });
   panel.addEventListener("close", () => {
@@ -585,7 +594,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     ) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      muted = true;
+      mute(true);
       dismiss();
       return;
     }
@@ -619,7 +628,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     farewell,
     chat: () => {
       if (!enabled) return false;
-      muted = false;
+      mute(false);
       if (panel.open) return compose();
       if (bar.hidden)
         message(
