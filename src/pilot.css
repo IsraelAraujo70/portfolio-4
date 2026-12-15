@@ -1,393 +1,108 @@
 #pilot {
   --edge: #fcb884;
-  border: 1px solid #e0b08961;
-  border-radius: 20px;
-  background: #191a2afa;
-  color: #f8f4ed;
-  padding: 13px 18px 15px;
-  box-shadow: 0 10px 55px #08081757;
-  line-height: 1.48;
+  border:1px solid #e0b08961;border-radius:20px;background:#191a2afa;
+  color:#f8f4ed;padding:13px 18px 15px;box-shadow:0 10px 55px #08081757;line-height:1.48
 }
-body > #pilot {
-  position: fixed;
-  bottom: 22px;
-  right: 24px;
-  width: min(95vw, 420px);
-  z-index: 6;
+body > #pilot{position:fixed;bottom:22px;right:24px;width:min(95vw,420px);z-index:6}
+.pilot-tools,.pilot-actions{display:flex;align-items:center;gap:9px}
+.pilot-tools b{font-size:16px}
+.pilot-tools .position{font:11px var(--mono);color:#ffbb92;margin-right:auto}
+.pilot-tools button{min-width:33px;min-height:33px;font-size:19px;line-height:1}
+.pilot-tools .stop-run,.pilot-actions button{font-weight:650;font-size:14px}
+.pilot-actions{margin-top:12px}
+.pilot-actions button,.stop-run{padding:8px 14px;border-radius:25px;border:1px solid #fff3}
+.pilot-actions .go-next{background:var(--edge);color:#171629}
+#pilot .narration{font-size:15px;overflow:auto;max-height:min(23dvh,184px);margin-top:9px;white-space:pre-line;overflow-wrap:anywhere}
+#pilot.compact{padding:6px 12px;width:fit-content}
+.compact .pilot-actions,.compact .narration{display:none}
+#project[open]{display:flex;flex-direction:column;overflow:hidden;max-height:92dvh;padding:0}
+#project>form{flex:none;padding:9px clamp(16px,4vw,34px);display:flex;align-items:center}
+#project .ask-here{border-radius:9px;padding-inline:7px;margin-right:auto;width:auto;color:#ffbd97;border:none;font-size:15px;font-weight:700}
+#study-root{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 clamp(18px,5vw,44px) 44px}
+#project #pilot{flex:none;border-radius:13px;margin:0 9px 9px;background:#252436}
+#project #pilot .narration{max-height:17dvh}
+#project #pilot.compact{align-self:end}
+.pingo-focus{position:relative;outline:2px dashed #ffbd8c;outline-offset:5px;border-radius:7px;scroll-margin:20px}
+.pingo-focus:after{content:"✳";position:absolute;top:-12px;right:-8px;color:#ffaf7d;background:#18162c;line-height:21px;border-radius:100%;font-size:20px;animation:ping-in .54s ease-out;pointer-events:none}
+@keyframes ping-in{from{transform:translate(-12px,10px) rotate(130deg) scale(.45);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:700px){
+ body>#pilot{right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:calc(100vw - 20px)}
+ #pilot{padding:9px 12px}
+ #pilot .narration{font-size:14px;margin-top:5px}
+ .pilot-actions{margin-top:6px}
+ .pilot-actions button{font-size:13px}
+ .pilot-tools{gap:6px}
+ #project>form{padding:6px 15px}
+ #project>form .share{font-size:11px;padding:0 7px}
 }
-.pilot-tools,
-.pilot-actions {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+#pilot{display:flex;flex-direction:column;max-height:77dvh;min-width:0}
+#pilot .narration,#project #pilot .narration{max-height:none;overflow:visible}
+#pilot .pilot-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#pilot.compact .pilot-body{display:none}
+#project #pilot{max-height:43dvh}
+.pilot-actions button{white-space:nowrap}
+.pilot-tools img{flex-shrink:0}
+.pilot-tools .position{line-height:1.3}
+#pilot[aria-busy=true] img{animation:sailing 1s ease-in-out alternate infinite}
+@keyframes sailing{from{transform:translateY(1px) rotate(-3deg)}to{transform:translateY(-3px) rotate(5deg)}}
+@media(min-width:1050px){
+ #project[open]:has(#pilot:not([hidden],.compact)){
+   width:min(94%,1130px);display:grid;
+   grid-template-columns:minmax(0,1fr) min(35%,392px);
+   grid-template-rows:auto minmax(0,1fr);
+ }
+ #project #pilot:not(.compact){max-height:none;align-self:stretch;margin:0 22px 22px 0}
+ #project>form{grid-column:1/-1}
+ #project #study-root{min-width:0}
+ #project:has(#pilot:not([hidden],.compact)) #study-root{
+   margin-right:12px;
+   padding-right:24px;
+ }
 }
-.pilot-tools b {
-  font-size: 16px;
+@media(max-width:370px){
+ .pilot-actions button{padding-inline:9px}
+ .pilot-tools img{width:34px;height:auto}
+ .pilot-tools .position{font-size:10px}
+ .pilot-tools button{min-width:27px}
 }
-.pilot-tools .position {
-  font: 11px var(--mono);
-  color: #ffbb92;
-  margin-right: auto;
-}
-.pilot-tools button {
-  min-width: 33px;
-  min-height: 33px;
-  font-size: 19px;
-  line-height: 1;
-}
-.pilot-tools .stop-run,
-.pilot-actions button {
-  font-weight: 650;
-  font-size: 14px;
-}
-.pilot-actions {
-  margin-top: 12px;
-}
-.pilot-actions button,
-.stop-run {
-  padding: 8px 14px;
-  border-radius: 25px;
-  border: 1px solid #fff3;
-}
-.pilot-actions .go-next {
-  background: var(--edge);
-  color: #171629;
-}
-#pilot .narration {
-  font-size: 15px;
-  overflow: auto;
-  max-height: min(23dvh, 184px);
-  margin-top: 9px;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-#pilot.compact {
-  padding: 6px 12px;
-  width: fit-content;
-}
-.compact .pilot-actions,
-.compact .narration {
-  display: none;
-}
-#project[open] {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  max-height: 92dvh;
-  padding: 0;
-}
-#project > form {
-  flex: none;
-  padding: 9px clamp(16px, 4vw, 34px);
-  display: flex;
-  align-items: center;
-}
-#project .ask-here {
-  border-radius: 9px;
-  padding-inline: 7px;
-  margin-right: auto;
-  width: auto;
-  color: #ffbd97;
-  border: none;
-  font-size: 15px;
-  font-weight: 700;
-}
-#study-root {
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 0 clamp(18px, 5vw, 44px) 44px;
-}
-#project #pilot {
-  flex: none;
-  border-radius: 13px;
-  margin: 0 9px 9px;
-  background: #252436;
-}
-#project #pilot .narration {
-  max-height: 17dvh;
-}
-#project #pilot.compact {
-  align-self: end;
-}
-.pingo-focus {
-  position: relative;
-  outline: 2px dashed #ffbd8c;
-  outline-offset: 5px;
-  border-radius: 7px;
-  scroll-margin: 20px;
-}
-.pingo-focus:after {
-  content: "✳";
-  position: absolute;
-  top: -12px;
-  right: -8px;
-  color: #ffaf7d;
-  background: #18162c;
-  line-height: 21px;
-  border-radius: 100%;
-  font-size: 20px;
-  animation: ping-in 0.54s ease-out;
-  pointer-events: none;
-}
-@keyframes ping-in {
-  from {
-    transform: translate(-12px, 10px) rotate(130deg) scale(0.45);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-@media (max-width: 700px) {
-  body > #pilot {
-    right: 10px;
-    bottom: max(10px, env(safe-area-inset-bottom));
-    width: calc(100vw - 20px);
-  }
-  #pilot {
-    padding: 9px 12px;
-  }
-  #pilot .narration {
-    font-size: 14px;
-    margin-top: 5px;
-  }
-  .pilot-actions {
-    margin-top: 6px;
-  }
-  .pilot-actions button {
-    font-size: 13px;
-  }
-  .pilot-tools {
-    gap: 6px;
-  }
-  #project > form {
-    padding: 6px 15px;
-  }
-  #project > form .share {
-    font-size: 11px;
-    padding: 0 7px;
-  }
-}
-#pilot {
-  display: flex;
-  flex-direction: column;
-  max-height: 77dvh;
-  min-width: 0;
-}
-#pilot .narration,
-#project #pilot .narration {
-  max-height: none;
-  overflow: visible;
-}
-#pilot .pilot-body {
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-#pilot.compact .pilot-body {
-  display: none;
-}
-#project #pilot {
-  max-height: 43dvh;
-}
-.pilot-actions button {
-  white-space: nowrap;
-}
-.pilot-tools img {
-  flex-shrink: 0;
-}
-.pilot-tools .position {
-  line-height: 1.3;
-}
-#pilot[aria-busy="true"] img {
-  animation: sailing 1s ease-in-out alternate infinite;
-}
-@keyframes sailing {
-  from {
-    transform: translateY(1px) rotate(-3deg);
-  }
-  to {
-    transform: translateY(-3px) rotate(5deg);
-  }
-}
-@media (min-width: 1050px) {
-  #project[open]:has(#pilot:not([hidden], .compact)) {
-    width: min(94%, 1130px);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) min(35%, 392px);
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  #project #pilot:not(.compact) {
-    max-height: none;
-    align-self: stretch;
-    margin: 0 22px 22px 0;
-  }
-  #project > form {
-    grid-column: 1/-1;
-  }
-  #project #study-root {
-    min-width: 0;
-  }
-  #project:has(#pilot:not([hidden], .compact)) #study-root {
-    margin-right: 12px;
-    padding-right: 24px;
-  }
-}
-@media (max-width: 370px) {
-  .pilot-actions button {
-    padding-inline: 9px;
-  }
-  .pilot-tools img {
-    width: 34px;
-    height: auto;
-  }
-  .pilot-tools .position {
-    font-size: 10px;
-  }
-  .pilot-tools button {
-    min-width: 27px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #pilot[aria-busy="true"] img,
-  .pingo-focus:after {
-    animation: none;
-  }
-}
+@media(prefers-reduced-motion:reduce){#pilot[aria-busy=true] img,.pingo-focus:after{animation:none}}
 
-body > #pilot.above-controls {
-  bottom: max(96px, 13dvh);
-}
-#pilot .pilot-body {
-  scroll-padding-block: 10px;
-}
+body>#pilot.above-controls{bottom:max(96px,13dvh)}
+#pilot .pilot-body{scroll-padding-block:10px}
 
 /* The conversation: what the visitor asked, questions worth asking, and a place to type. */
-[hidden]:is(.pilot-ask, .pilot-actions, .suggest, .asked) {
-  display: none !important;
-}
-#pilot .pilot-body {
-  flex: 1;
-}
-#pilot .asked {
-  width: fit-content;
-  max-width: 88%;
-  margin: 10px 0 2px auto;
-  padding: 7px 12px;
-  border-radius: 14px 14px 4px 14px;
-  background: #ffffff14;
-  color: #efe9f7;
-  font-size: 13px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-.suggest {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 13px;
-}
-.suggest button {
-  border: 1px solid #eaa07f66;
-  border-radius: 50px;
-  padding: 8px 13px;
-  color: #ffcfab;
-  font-weight: 600;
-  font-size: 13px;
-  line-height: 1.3;
-  text-align: left;
-}
-.suggest button:hover {
-  background: #fdac8119;
-}
-.pilot-ask {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 12px;
-  padding: 4px 4px 4px 14px;
-  border-radius: 25px;
-  border: 1px solid #fff3;
-  background: #0d0f1aab;
-}
-.pilot-ask:focus-within {
-  border-color: #ffb78f;
-}
-.pilot-ask input {
-  flex: 1;
-  min-width: 0;
-  height: 36px;
-  border: none;
-  outline: none;
-  background: none;
-  color: #fff;
-  font: inherit;
-  font-size: 15px;
-}
-.pilot-ask input::placeholder {
-  color: #bcb3c9;
-}
-.pilot-ask button {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--edge);
-  color: #171629;
-  font: 21px sans-serif;
-}
-.pilot-ask button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-.pilot-actions .go-next {
-  margin-left: auto;
-}
-#pilot.compact :is(.pilot-ask, .pilot-actions) {
-  display: none;
-}
+[hidden]:is(.pilot-ask,.pilot-actions,.suggest,.asked){display:none!important}
+#pilot .pilot-body{flex:1}
+#pilot .asked{width:fit-content;max-width:88%;margin:10px 0 2px auto;padding:7px 12px;border-radius:14px 14px 4px 14px;background:#ffffff14;color:#efe9f7;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.suggest{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.suggest button{border:1px solid #eaa07f66;border-radius:50px;padding:8px 13px;color:#ffcfab;font-weight:600;font-size:13px;line-height:1.3;text-align:left}
+.suggest button:hover{background:#fdac8119}
+.pilot-ask{display:flex;align-items:center;gap:6px;margin-top:12px;padding:4px 4px 4px 14px;border-radius:25px;border:1px solid #fff3;background:#0d0f1aab}
+.pilot-ask:focus-within{border-color:#ffb78f}
+.pilot-ask input{flex:1;min-width:0;height:36px;border:none;outline:none;background:none;color:#fff;font:inherit;font-size:15px}
+.pilot-ask input::placeholder{color:#bcb3c9}
+.pilot-ask button{flex:none;width:34px;height:34px;border-radius:50%;background:var(--edge);color:#171629;font:21px sans-serif}
+.pilot-ask button:disabled{opacity:.35;cursor:default}
+.pilot-actions .go-next{margin-left:auto}
+#pilot.compact :is(.pilot-ask,.pilot-actions){display:none}
 /* The header shortcut is only an invitation; hide it once the guide is talking. */
-body:not(.online) #project .ask-here,
-#project:has(#pilot:not([hidden])) .ask-here {
-  visibility: hidden;
-}
+body:not(.online) #project .ask-here,#project:has(#pilot:not([hidden])) .ask-here{visibility:hidden}
 /* A soft edge tells the visitor there is more to scroll. */
-#pilot .pilot-body {
-  padding-bottom: 10px;
-  mask-image: linear-gradient(#000 calc(100% - 14px), #0000);
-}
-@media (max-width: 700px) {
-  .suggest {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin: 9px -12px 0;
-    padding-inline: 12px;
-    mask-image: linear-gradient(90deg, #000 calc(100% - 32px), #0000);
-  }
-  .suggest button {
-    flex: none;
-    font-size: 12px;
-    padding: 7px 11px;
-  }
-  .pilot-ask {
-    margin-top: 8px;
-  }
-  .pilot-ask input {
-    font-size: 16px;
-  }
+#pilot .pilot-body{padding-bottom:10px;mask-image:linear-gradient(#000 calc(100% - 14px),#0000)}
+@media(max-width:700px){
+ .suggest{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:9px -12px 0;padding-inline:12px;mask-image:linear-gradient(90deg,#000 calc(100% - 32px),#0000)}
+ .suggest button{flex:none;font-size:12px;padding:7px 11px}
+ .pilot-ask{margin-top:8px}
+ .pilot-ask input{font-size:16px}
 }
 
-#study-root,
-#pilot .pilot-body {
+
+#study-root, #pilot .pilot-body {
   scrollbar-width: thin;
   scrollbar-color: #837895 transparent;
 }
 @supports selector(::-webkit-scrollbar) {
-  #study-root,
-  #pilot .pilot-body {
+  #study-root, #pilot .pilot-body {
     scrollbar-width: auto;
     scrollbar-color: auto;
   }
@@ -412,64 +127,20 @@ body:not(.online) #project .ask-here,
     background-color: var(--peach);
   }
 }
-#project .ask-here {
-  white-space: nowrap;
-}
+#project .ask-here{white-space:nowrap}
 /* Phones have their own share sheet; keep the title bar to the guide and close. */
-@media (max-width: 400px) {
-  #project > form .share {
-    display: none;
-  }
-}
+@media(max-width:400px){#project>form .share{display:none}}
 /* Minimize matches the close button beside it. */
-.pilot-tools .minimize {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid #f9eee454;
-  display: grid;
-  place-items: center;
-}
-.pilot-tools .minimize:hover {
-  background: #f9eee426;
-}
+.pilot-tools .minimize{width:40px;height:40px;border-radius:50%;border:1px solid #f9eee454;display:grid;place-items:center}
+.pilot-tools .minimize:hover{background:#f9eee426}
 /* Keyboard focus on the text field is as visible as everywhere else. */
-.pilot-ask:has(input:focus-visible) {
-  outline: 2px solid var(--peach);
-  outline-offset: 2px;
-}
+.pilot-ask:has(input:focus-visible){outline:2px solid var(--peach);outline-offset:2px}
 /* On the lake the guide sits above the clock, sound and light controls. */
-@media (min-width: 701px) {
-  body > #pilot {
-    bottom: max(96px, 13dvh);
-  }
-}
+@media(min-width:701px){body>#pilot{bottom:max(96px,13dvh)}}
 /* Fingers need 40px. */
-@media (pointer: coarse) {
-  .pilot-tools button,
-  .pilot-ask button,
-  #project .view-picker button,
-  #itinerary .exit,
-  #previous,
-  #pingo .exit,
-  #pingo #mic,
-  #pingo .send,
-  #top nav .lang,
-  .sound {
-    min-width: 40px;
-    min-height: 40px;
-  }
-  .suggest button,
-  .ideas button,
-  .sheet-content ol button,
-  .sheet-content summary {
-    min-height: 40px;
-  }
-  .sheet-content summary {
-    display: flex;
-    align-items: center;
-  }
-  #top nav > a {
-    padding-block: 11px;
-  }
+@media(pointer:coarse){
+ .pilot-tools button,.pilot-ask button,#project .view-picker button,#itinerary .exit,#previous,#pingo .exit,#pingo #mic,#pingo .send,#top nav .lang,.sound{min-width:40px;min-height:40px}
+ .suggest button,.ideas button,.sheet-content ol button,.sheet-content summary{min-height:40px}
+ .sheet-content summary{display:flex;align-items:center}
+ #top nav>a{padding-block:11px}
 }

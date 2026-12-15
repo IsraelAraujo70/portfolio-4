@@ -113,16 +113,12 @@
   border: 1px solid rgba(246, 243, 236, 0.18);
   background: #121629;
   box-shadow: 0 8px 20px rgba(4, 6, 16, 0.55);
-  transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .bl__comic[data-state="lead"] {
   border-color: rgba(108, 232, 190, 0.65);
-  box-shadow:
-    0 0 0 1px rgba(108, 232, 190, 0.24),
-    0 8px 20px rgba(108, 232, 190, 0.14);
+  box-shadow: 0 0 0 1px rgba(108, 232, 190, 0.24), 0 8px 20px rgba(108, 232, 190, 0.14);
 }
 
 .bl__comic[data-state="conflict"] {
@@ -239,10 +235,7 @@
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    opacity 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
 }
 
 .bl__btn:hover:not(:disabled) {
@@ -442,10 +435,7 @@
   line-height: 1.2;
   text-align: center;
   cursor: pointer;
-  transition:
-    background-color 140ms ease,
-    color 140ms ease,
-    border-color 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
 .bl__choice:hover {

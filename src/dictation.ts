@@ -212,27 +212,26 @@ const GRADE_TERMS: readonly {
   { pattern: /\bpoor\b|\bpr\b/i, value: 0.5 },
 ];
 
-const GRADE_SCALE: readonly { readonly min: number; readonly code: string }[] =
-  [
-    { min: 9.9, code: "GM" },
-    { min: 9.7, code: "NM/M" },
-    { min: 9.5, code: "NM+" },
-    { min: 9.3, code: "NM" },
-    { min: 9.1, code: "NM-" },
-    { min: 8.9, code: "VF/NM" },
-    { min: 8.4, code: "VF+" },
-    { min: 7.9, code: "VF" },
-    { min: 7.4, code: "VF-" },
-    { min: 6.9, code: "FN/VF" },
-    { min: 6.4, code: "FN+" },
-    { min: 5.9, code: "FN" },
-    { min: 4.9, code: "VG/FN" },
-    { min: 3.9, code: "VG" },
-    { min: 2.9, code: "GD/VG" },
-    { min: 1.9, code: "GD" },
-    { min: 0.9, code: "FR" },
-    { min: 0.5, code: "PR" },
-  ];
+const GRADE_SCALE: readonly { readonly min: number; readonly code: string }[] = [
+  { min: 9.9, code: "GM" },
+  { min: 9.7, code: "NM/M" },
+  { min: 9.5, code: "NM+" },
+  { min: 9.3, code: "NM" },
+  { min: 9.1, code: "NM-" },
+  { min: 8.9, code: "VF/NM" },
+  { min: 8.4, code: "VF+" },
+  { min: 7.9, code: "VF" },
+  { min: 7.4, code: "VF-" },
+  { min: 6.9, code: "FN/VF" },
+  { min: 6.4, code: "FN+" },
+  { min: 5.9, code: "FN" },
+  { min: 4.9, code: "VG/FN" },
+  { min: 3.9, code: "VG" },
+  { min: 2.9, code: "GD/VG" },
+  { min: 1.9, code: "GD" },
+  { min: 0.9, code: "FR" },
+  { min: 0.5, code: "PR" },
+];
 
 const FILLER_WORDS = new Set([
   "a",
@@ -301,11 +300,7 @@ function isValidGrade(value: number): boolean {
 function parseNumberTokens(
   tokens: readonly string[],
   allowGradePair: boolean,
-): {
-  readonly value: number;
-  readonly consumed: number;
-  readonly isDecimal: boolean;
-} | null {
+): { readonly value: number; readonly consumed: number; readonly isDecimal: boolean } | null {
   if (tokens.length === 0) return null;
   const first = tokens[0] ?? "";
 
@@ -319,12 +314,7 @@ function parseNumberTokens(
   let idx = 0;
   if (first === "a" || first === "an") {
     const next = tokens[1] ?? "";
-    if (
-      next === "dozen" ||
-      next === "pair" ||
-      next === "couple" ||
-      next === "single"
-    ) {
+    if (next === "dozen" || next === "pair" || next === "couple" || next === "single") {
       return { value: SMALL_WORDS[next] ?? 1, consumed: 2, isDecimal: false };
     }
     if (next === "hundred") {
@@ -430,8 +420,7 @@ function titleCase(text: string): string {
     .filter(Boolean)
     .map((word) => {
       if (word.length === 0) return word;
-      if (word !== word.toLowerCase() && word !== word.toUpperCase())
-        return word;
+      if (word !== word.toLowerCase() && word !== word.toUpperCase()) return word;
       return `${word.charAt(0).toUpperCase()}${word.slice(1).toLowerCase()}`;
     })
     .join(" ");
@@ -457,9 +446,7 @@ function splitClauses(input: string): readonly string[] {
       const prev = clauses[clauses.length - 1];
       if (
         prev !== undefined &&
-        /^(?:wait|sorry|actually|no|scratch\s+that|i\s+mean|correction)$/i.test(
-          prev,
-        )
+        /^(?:wait|sorry|actually|no|scratch\s+that|i\s+mean|correction)$/i.test(prev)
       ) {
         clauses[clauses.length - 1] = `${prev} ${piece}`;
       } else {
@@ -503,19 +490,10 @@ function consumeFollowingNumber(
   text: string,
   offset: number,
   allowGradePair: boolean,
-): {
-  readonly value: number;
-  readonly end: number;
-  readonly isDecimal: boolean;
-} | null {
+): { readonly value: number; readonly end: number; readonly isDecimal: boolean } | null {
   const slice = text.slice(offset);
   const wordRegex = /#?\d+(?:\.\d+)?|[a-z]+(?:-[a-z]+)*/gi;
-  const hits: {
-    readonly raw: string;
-    readonly start: number;
-    readonly end: number;
-    readonly pieces: readonly string[];
-  }[] = [];
+  const hits: { readonly raw: string; readonly start: number; readonly end: number; readonly pieces: readonly string[] }[] = [];
   let m = wordRegex.exec(slice);
   while (m !== null && hits.length < 6) {
     const raw = m[0];
@@ -550,11 +528,7 @@ function consumeFollowingNumber(
   if (!parsed) return null;
   const endOffset = tokenToHitEnd[parsed.consumed - 1];
   if (endOffset === undefined) return null;
-  return {
-    value: parsed.value,
-    end: offset + endOffset,
-    isDecimal: parsed.isDecimal,
-  };
+  return { value: parsed.value, end: offset + endOffset, isDecimal: parsed.isDecimal };
 }
 
 function extractClauseSpans(clause: string): {
@@ -582,13 +556,7 @@ function extractClauseSpans(clause: string): {
     const start = m.index;
     const after = m.index + m[0].length;
     const num = consumeFollowingNumber(clause, after, false);
-    if (
-      num &&
-      Number.isInteger(num.value) &&
-      num.value >= 1 &&
-      num.value <= 9999 &&
-      isFree(start, num.end)
-    ) {
+    if (num && Number.isInteger(num.value) && num.value >= 1 && num.value <= 9999 && isFree(start, num.end)) {
       claim({
         start,
         end: num.end,
@@ -671,13 +639,7 @@ function extractClauseSpans(clause: string): {
     const start = m.index;
     const after = m.index + m[0].length;
     const num = consumeFollowingNumber(clause, after, false);
-    if (
-      num &&
-      Number.isInteger(num.value) &&
-      num.value >= 1 &&
-      num.value <= 999 &&
-      isFree(start, num.end)
-    ) {
+    if (num && Number.isInteger(num.value) && num.value >= 1 && num.value <= 999 && isFree(start, num.end)) {
       claim({
         start,
         end: num.end,
@@ -699,18 +661,10 @@ function extractClauseSpans(clause: string): {
     if (isFree(unitStart, unitEnd)) {
       const before = clause.slice(0, unitStart);
       const wordRegex = /\d+|[a-z]+(?:-[a-z]+)*/gi;
-      const prevHits: {
-        readonly raw: string;
-        readonly start: number;
-        readonly end: number;
-      }[] = [];
+      const prevHits: { readonly raw: string; readonly start: number; readonly end: number }[] = [];
       let bm = wordRegex.exec(before);
       while (bm !== null) {
-        prevHits.push({
-          raw: bm[0],
-          start: bm.index,
-          end: bm.index + bm[0].length,
-        });
+        prevHits.push({ raw: bm[0], start: bm.index, end: bm.index + bm[0].length });
         bm = wordRegex.exec(before);
       }
       // Try suffixes of 1..4 words immediately preceding unitStart
@@ -780,10 +734,7 @@ function cleanResidualTitle(raw: string): string {
   while (words.length > 0 && FILLER_WORDS.has((words[0] ?? "").toLowerCase())) {
     words.shift();
   }
-  while (
-    words.length > 0 &&
-    FILLER_WORDS.has((words[words.length - 1] ?? "").toLowerCase())
-  ) {
+  while (words.length > 0 && FILLER_WORDS.has((words[words.length - 1] ?? "").toLowerCase())) {
     words.pop();
   }
   return words.join(" ");
@@ -834,10 +785,7 @@ export function parseUtterance(input: string): ParsePlan {
   };
 
   for (const rawClause of clauses) {
-    const { isCorrection, text } = stripCorrectionCue(
-      rawClause,
-      lastField !== null,
-    );
+    const { isCorrection, text } = stripCorrectionCue(rawClause, lastField !== null);
     if (!text) continue;
 
     const { spans, remainder } = extractClauseSpans(text);
@@ -852,44 +800,17 @@ export function parseUtterance(input: string): ParsePlan {
     if (pureNum !== null) {
       if (isCorrection) {
         if (pureNum.isDecimal && isValidGrade(pureNum.value)) {
-          pushAction(
-            "grade",
-            formatGrade(pureNum.value),
-            gradeCode(pureNum.value),
-            rawClause,
-          );
-        } else if (
-          lastField === "issue" &&
-          Number.isInteger(pureNum.value) &&
-          pureNum.value >= 1
-        ) {
+          pushAction("grade", formatGrade(pureNum.value), gradeCode(pureNum.value), rawClause);
+        } else if (lastField === "issue" && Number.isInteger(pureNum.value) && pureNum.value >= 1) {
           pushAction("issue", String(pureNum.value), "✓", rawClause);
-        } else if (
-          lastField === "copies" &&
-          Number.isInteger(pureNum.value) &&
-          pureNum.value >= 1
-        ) {
+        } else if (lastField === "copies" && Number.isInteger(pureNum.value) && pureNum.value >= 1) {
           pushAction("copies", String(pureNum.value), "✓", rawClause);
         } else if (lastField === "grade" && isValidGrade(pureNum.value)) {
-          pushAction(
-            "grade",
-            formatGrade(pureNum.value),
-            gradeCode(pureNum.value),
-            rawClause,
-          );
+          pushAction("grade", formatGrade(pureNum.value), gradeCode(pureNum.value), rawClause);
         }
       } else if (pureNum.isDecimal && isValidGrade(pureNum.value)) {
-        pushAction(
-          "grade",
-          formatGrade(pureNum.value),
-          gradeCode(pureNum.value),
-          rawClause,
-        );
-      } else if (
-        Number.isInteger(pureNum.value) &&
-        pureNum.value >= 1 &&
-        pureNum.value <= 9999
-      ) {
+        pushAction("grade", formatGrade(pureNum.value), gradeCode(pureNum.value), rawClause);
+      } else if (Number.isInteger(pureNum.value) && pureNum.value >= 1 && pureNum.value <= 9999) {
         bareNumbers.push({ raw: remainder, value: pureNum.value });
       }
       continue;
@@ -911,28 +832,16 @@ export function parseUtterance(input: string): ParsePlan {
       if (!latest.series || isCorrection) {
         const match = matchCatalog(cleanedTitle);
         if (match.kind === "exact") {
-          pushAction(
-            "series",
-            match.title,
-            t("catalog", "catálogo"),
-            rawClause,
-          );
+          pushAction("series", match.title, t("catalog", "catálogo"), rawClause);
         } else if (match.kind === "custom") {
-          pushAction(
-            "series",
-            match.title,
-            t("custom", "personalizado"),
-            rawClause,
-          );
+          pushAction("series", match.title, t("custom", "personalizado"), rawClause);
         } else {
-          const catalogOptions: AmbiguityOption[] = match.matches.map(
-            (title) => ({
-              field: "series",
-              value: title,
-              tag: t("catalog", "catálogo"),
-              label: title,
-            }),
-          );
+          const catalogOptions: AmbiguityOption[] = match.matches.map((title) => ({
+            field: "series",
+            value: title,
+            tag: t("catalog", "catálogo"),
+            label: title,
+          }));
           catalogOptions.push({
             field: "series",
             value: titleCase(cleanedTitle),
@@ -979,10 +888,7 @@ export function parseUtterance(input: string): ParsePlan {
         field: "grade",
         value: formatGrade(bare.value),
         tag: gradeCode(bare.value),
-        label: t(
-          `Grade ${formatGrade(bare.value)}`,
-          `Nota ${formatGrade(bare.value).replace(".", ",")}`,
-        ),
+        label: t(`Grade ${formatGrade(bare.value)}`, `Nota ${formatGrade(bare.value).replace(".", ",")}`),
       });
     }
 
@@ -1014,10 +920,7 @@ function describeAction(action: FillAction): string {
         ? `${action.value} (${action.tag})`
         : action.value;
   if (action.correctedFrom !== null) {
-    const prev =
-      action.field === "issue"
-        ? `#${action.correctedFrom}`
-        : action.correctedFrom;
+    const prev = action.field === "issue" ? `#${action.correctedFrom}` : action.correctedFrom;
     return t(
       `Self-corrected ${FIELD_META[action.field].label} ${prev} → ${display}.`,
       `Autocorreção: ${FIELD_META[action.field].label} ${prev} → ${display}.`,
@@ -1078,22 +981,13 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
   // Build isolated DOM
   const section = document.createElement("section");
   section.className = "dc";
-  section.setAttribute(
-    "aria-label",
-    t(
-      "Interactive comic sheet dictation demo",
-      "Demo interativa de ditado para a ficha de HQs",
-    ),
-  );
+  section.setAttribute("aria-label", t("Interactive comic sheet dictation demo", "Demo interativa de ditado para a ficha de HQs"));
 
   const head = document.createElement("div");
   head.className = "dc__head";
   const kicker = document.createElement("span");
   kicker.className = "dc__kicker";
-  kicker.textContent = t(
-    "Comic sheet · Local demo",
-    "Ficha de HQs · Demo local",
-  );
+  kicker.textContent = t("Comic sheet · Local demo", "Ficha de HQs · Demo local");
   const pill = document.createElement("span");
   pill.className = "dc__pill";
   head.append(kicker, pill);
@@ -1197,10 +1091,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
   const choicesEl = document.createElement("div");
   choicesEl.className = "dc__choices";
   choicesEl.setAttribute("role", "group");
-  choicesEl.setAttribute(
-    "aria-label",
-    t("Disambiguation choices", "Opções para esclarecer"),
-  );
+  choicesEl.setAttribute("aria-label", t("Disambiguation choices", "Opções para esclarecer"));
   choicesEl.hidden = true;
   statusBox.append(noteEl, choicesEl);
 
@@ -1223,12 +1114,8 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
   micBtn.className = "dc__btn dc__btn--mic";
   micBtn.dataset.mic = "";
   micBtn.setAttribute("aria-pressed", "false");
-  micBtn.setAttribute(
-    "aria-label",
-    t(
-      "Dictate using browser microphone",
-      "Ditar usando o microfone do navegador",
-    ),
+  micBtn.setAttribute("aria-label",
+    t("Dictate using browser microphone", "Ditar usando o microfone do navegador"),
   );
   const micDot = document.createElement("span");
   micDot.className = "dc__mic-dot";
@@ -1300,9 +1187,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
     pill.textContent = state.pill;
 
     const currentSample = SAMPLES[sampleIdx] ?? SAMPLES[0];
-    sampleTag.textContent = customEdited
-      ? t("Custom order", "Pedido personalizado")
-      : (currentSample?.label ?? "");
+    sampleTag.textContent = customEdited ? t("Custom order", "Pedido personalizado") : (currentSample?.label ?? "");
 
     const activeAmbiguity = state.ambiguities[0];
     const ambiguousFields = new Set<FieldKey>(
@@ -1315,28 +1200,25 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
         input.value = state.values[key];
       }
       const visualState: FieldState =
-        ambiguousFields.has(key) && state.values[key] === ""
-          ? "ambiguous"
-          : state.states[key];
+        ambiguousFields.has(key) && state.values[key] === "" ? "ambiguous" : state.states[key];
       card.dataset.state = visualState;
       card.dataset.focus = state.activeField === key ? "active" : "none";
-      tag.textContent = visualState === "ambiguous" ? "?" : state.tags[key];
+      tag.textContent =
+        visualState === "ambiguous" ? "?" : state.tags[key];
     }
 
     noteEl.textContent = state.note;
 
     if (activeAmbiguity) {
       choicesEl.hidden = false;
-      const buttons: HTMLButtonElement[] = activeAmbiguity.options.map(
-        (opt, idx) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "dc__choice";
-          b.dataset.choice = String(idx);
-          b.textContent = opt.label;
-          return b;
-        },
-      );
+      const buttons: HTMLButtonElement[] = activeAmbiguity.options.map((opt, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dc__choice";
+        b.dataset.choice = String(idx);
+        b.textContent = opt.label;
+        return b;
+      });
       const skip = document.createElement("button");
       skip.type = "button";
       skip.className = "dc__choice dc__choice--muted";
@@ -1425,22 +1307,13 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
     };
   };
 
-  const applyActionTo = (
-    base: Snapshot,
-    action: FillAction,
-    stepNum: number,
-    total: number,
-  ): Snapshot => {
-    const values: SheetValues = {
-      ...base.values,
-      [action.field]: action.value,
-    };
+  const applyActionTo = (base: Snapshot, action: FillAction, stepNum: number, total: number): Snapshot => {
+    const values: SheetValues = { ...base.values, [action.field]: action.value };
     const states: SheetStates = {
       ...base.states,
       [action.field]: action.correctedFrom !== null ? "corrected" : "filled",
     };
-    const nextDisplay =
-      action.field === "issue" ? `#${action.value}` : action.value;
+    const nextDisplay = action.field === "issue" ? `#${action.value}` : action.value;
     const prevDisplay =
       action.correctedFrom !== null
         ? action.field === "issue"
@@ -1450,9 +1323,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
     const tags: SheetTags = {
       ...base.tags,
       [action.field]:
-        action.correctedFrom !== null
-          ? `${prevDisplay}→${nextDisplay}`
-          : action.tag,
+        action.correctedFrom !== null ? `${prevDisplay}→${nextDisplay}` : action.tag,
     };
     return {
       values,
@@ -1481,10 +1352,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
       activeField: null,
       ambiguities: [],
       note: raw
-        ? t(
-            "Extracting spoken order locally…",
-            "Extraindo o pedido falado localmente…",
-          )
+        ? t("Extracting spoken order locally…", "Extraindo o pedido falado localmente…")
         : t(
             "Type or load an English order first.",
             "Digite ou carregue primeiro um pedido em inglês.",
@@ -1513,10 +1381,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const formatCorrection = (action: FillAction): string => {
-      const prev =
-        action.field === "issue"
-          ? `#${action.correctedFrom}`
-          : (action.correctedFrom ?? "");
+      const prev = action.field === "issue" ? `#${action.correctedFrom}` : (action.correctedFrom ?? "");
       const next = action.field === "issue" ? `#${action.value}` : action.value;
       return t(
         `corrected ${FIELD_META[action.field].label} ${prev} → ${next}.`,
@@ -1530,8 +1395,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
       plan.actions.forEach((action, idx) => {
         undoStack.push(cloneSnapshot(cur));
         cur = applyActionTo(cur, action, idx + 1, plan.actions.length);
-        if (action.correctedFrom !== null)
-          correctionSummary = formatCorrection(action);
+        if (action.correctedFrom !== null) correctionSummary = formatCorrection(action);
       });
       state = applyFinalStatus(
         cur.values,
@@ -1566,8 +1430,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
       }
       undoStack.push(cloneSnapshot(state));
       state = applyActionTo(state, action, idx + 1, plan.actions.length);
-      if (action.correctedFrom !== null)
-        correctionSummary = formatCorrection(action);
+      if (action.correctedFrom !== null) correctionSummary = formatCorrection(action);
       idx += 1;
       render();
       timer = window.setTimeout(step, idx < plan.actions.length ? 260 : 280);
@@ -1599,14 +1462,8 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
     const chosen = currentAmb.options[optIdx];
     if (!chosen) return;
 
-    const nextValues: SheetValues = {
-      ...state.values,
-      [chosen.field]: chosen.value,
-    };
-    const nextStates: SheetStates = {
-      ...state.states,
-      [chosen.field]: "filled",
-    };
+    const nextValues: SheetValues = { ...state.values, [chosen.field]: chosen.value };
+    const nextStates: SheetStates = { ...state.states, [chosen.field]: "filled" };
     const nextTags: SheetTags = { ...state.tags, [chosen.field]: chosen.tag };
 
     // Filter out options in subsequent ambiguities that collide with the newly filled field
@@ -1795,8 +1652,7 @@ export function mountDictation(root: HTMLElement, signal: AbortSignal): void {
   choicesEl.addEventListener(
     "click",
     (e) => {
-      const btn =
-        e.target instanceof Element ? e.target.closest("button") : null;
+      const btn = e.target instanceof Element ? e.target.closest("button") : null;
       if (!(btn instanceof HTMLButtonElement)) return;
       const choice = btn.dataset.choice;
       if (choice !== undefined) resolveAmbiguity(choice);

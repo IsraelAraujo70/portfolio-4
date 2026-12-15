@@ -7,14 +7,7 @@
   --fl-blue: #9db4ff;
   --fl-peach: var(--peach, #ff9878);
   --fl-mint: #6ce8be;
-  --fl-mono: var(
-    --mono,
-    "IBM Plex Mono",
-    ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    monospace
-  );
+  --fl-mono: var(--mono, "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace);
 
   container-type: inline-size;
   container-name: focus-lab;
@@ -74,9 +67,7 @@
   background: #0a0d18;
   border: 1px solid var(--fl-line);
   min-width: 0;
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .fl__choice-group[data-missing="true"] {
@@ -116,10 +107,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
-  transition:
-    background-color 140ms ease,
-    color 140ms ease,
-    border-color 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
 .fl__radio:hover {
@@ -154,43 +142,21 @@
   padding: 0.6rem;
   border: 1px solid var(--fl-line);
   background:
-    radial-gradient(
-      circle at 12% 0%,
-      rgba(157, 180, 255, 0.09),
-      transparent 48%
-    ),
-    radial-gradient(
-      circle at 92% 100%,
-      rgba(108, 232, 190, 0.06),
-      transparent 52%
-    ),
-    radial-gradient(rgba(157, 180, 255, 0.11) 1px, transparent 1px), #090c17;
-  background-size:
-    auto,
-    auto,
-    16px 16px,
-    auto;
+    radial-gradient(circle at 12% 0%, rgba(157, 180, 255, 0.09), transparent 48%),
+    radial-gradient(circle at 92% 100%, rgba(108, 232, 190, 0.06), transparent 52%),
+    radial-gradient(rgba(157, 180, 255, 0.11) 1px, transparent 1px),
+    #090c17;
+  background-size: auto, auto, 16px 16px, auto;
   min-width: 0;
 }
 
 .fl[data-tone="warn"] .fl__stage {
   background:
-    radial-gradient(
-      circle at 12% 0%,
-      rgba(157, 180, 255, 0.07),
-      transparent 46%
-    ),
-    radial-gradient(
-      circle at 86% 88%,
-      rgba(255, 152, 120, 0.12),
-      transparent 54%
-    ),
-    radial-gradient(rgba(157, 180, 255, 0.1) 1px, transparent 1px), #090c17;
-  background-size:
-    auto,
-    auto,
-    16px 16px,
-    auto;
+    radial-gradient(circle at 12% 0%, rgba(157, 180, 255, 0.07), transparent 46%),
+    radial-gradient(circle at 86% 88%, rgba(255, 152, 120, 0.12), transparent 54%),
+    radial-gradient(rgba(157, 180, 255, 0.1) 1px, transparent 1px),
+    #090c17;
+  background-size: auto, auto, 16px 16px, auto;
 }
 
 .fl__windows {
@@ -326,10 +292,7 @@
   color: var(--fl-ivory-3);
   white-space: nowrap;
   flex-shrink: 0;
-  transition:
-    border-color 160ms ease,
-    color 160ms ease,
-    background-color 160ms ease;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
 }
 
 .fl__win-pill[data-tone="blue"] {
@@ -385,9 +348,7 @@
   font-family: var(--fl-mono);
   font-size: 0.74rem;
   line-height: 1.46;
-  transition:
-    border-color 140ms ease,
-    background-color 140ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
 .fl__notes::placeholder {
@@ -768,10 +729,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   min-width: 0;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    opacity 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
 }
 
 .fl__step-btn:hover:not(:disabled) {
@@ -931,10 +889,7 @@
   cursor: pointer;
   white-space: nowrap;
   max-width: 100%;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    opacity 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
 }
 
 .fl__btn:hover:not(:disabled) {
