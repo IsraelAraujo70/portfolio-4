@@ -1,0 +1,149 @@
+[hidden]{display:none!important}
+#top{
+  isolation:isolate;position:relative;
+  height:clamp(690px,100svh,1120px);
+  display:flex;flex-direction:column;
+  overflow:hidden;border-bottom:1px solid var(--line);
+}
+.scene,.scene canvas,.grain{position:absolute;inset:0;width:100%;height:100%}
+.scene{z-index:-1;background:linear-gradient(170deg,#12142c 10%,#62425a 64%,#10111b)}
+.grain{opacity:.19;mix-blend-mode:soft-light;pointer-events:none}
+.flock{position:absolute;top:28%;left:72%;width:10%;pointer-events:none}
+#surface{clip-path:inset(var(--shore,65%) 0 0);cursor:crosshair}
+.boat{
+  position:absolute;left:0;top:0;cursor:pointer;width:clamp(124px,11vw,205px);
+  transform:translate(49vw,71svh);z-index:1;transition:opacity .2s;
+}
+.boat img{display:block;width:100%;height:auto;transform:scaleX(var(--facing,1)) rotate(var(--rock,0deg));transform-origin:50% 80%;filter:drop-shadow(0 2px 4px #24132255)}
+.scribble{position:absolute;left:108%;top:4%;white-space:nowrap;font:500 24px Caveat,cursive;transform:rotate(-9deg);text-shadow:0 1px 5px #211433;transition:opacity .25s}
+.scribble svg{position:absolute;top:95%;left:-25%;transform:rotate(12deg)}
+.sailed .scribble{opacity:0;pointer-events:none}
+.studio{position:absolute;right:0;bottom:30%;width:22%;height:20%;clip-path:polygon(0 49%,64% 0,100% 0,100% 100%,0 100%);z-index:0}
+.studio span{position:absolute;top:52%;left:40%;border-radius:30px;padding:8px 12px;background:#141123db;color:#ffdeb3;font-size:13px;opacity:0;transition:opacity .2s}
+.studio:hover span,.studio:focus-visible span{opacity:1}
+#top nav,.caption,.place,.controls,.caption label,.cta,.eyebrow,.actions,.commands,.sound{display:flex;align-items:center}
+#top nav{margin:0 auto;height:clamp(80px,11svh,110px);gap:clamp(26px,3.3vw,56px);font-weight:600;font-size:14px;position:relative;z-index:2}
+.logo{margin-right:auto;display:flex;transition:transform .3s}
+.logo:hover{transform:rotate(-8deg)}
+.outline,.commands{border:1px solid #ffffff52;padding:11px 19px;border-radius:30px}
+.outline span{margin-left:11px}
+.commands{border-radius:9px;gap:3px;font:14px var(--mono);padding:7px 9px;margin-left:-14px;color:#e2deef}
+.commands:hover,.outline:hover{background:#ffffff18;color:white}
+.stage.wrap{margin:clamp(35px,8vh,110px) auto 0;pointer-events:none}
+.stage.wrap>*{pointer-events:auto;width:fit-content}
+.eyebrow,small,.place,h3{font:400 12px var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.eyebrow{gap:12px;color:#ffbf93}
+.eyebrow b{font:24px Arial}
+h1,h2{font:400 clamp(90px,10.2vw,168px)/1.04 "Instrument Serif",serif;letter-spacing:-.035em}
+h1 i{margin-left:.04em}
+h1{margin:12px 0 22px}
+.stage p{font-size:clamp(18px,1.5vw,23px);line-height:1.45;letter-spacing:-.018em;width:22em;max-width:100%;color:#f5edf2;text-wrap:pretty}
+.actions{margin-top:32px;gap:32px;font-size:14px;font-weight:650}
+.actions a{display:flex;align-items:center;gap:10px;min-height:44px}
+.actions a span{font:20px Arial}
+.cta{background:#ffb387;color:#171325;padding:16px 23px;border-radius:40px;gap:11px;font-weight:780;box-shadow:0 3px 20px #431f2926;transition:background .2s,transform .25s}
+.cta:hover{background:#ffcca2;transform:translateY(-2px)}
+.caption.wrap{margin:auto auto clamp(18px,3.2vh,40px);justify-content:space-between;pointer-events:none;z-index:2}
+.place{font-size:11px;gap:9px;letter-spacing:.08em;text-shadow:0 1px 4px #10111b}
+time{border-left:1px solid #ffffff70;padding-left:12px;margin-left:4px}
+.controls{pointer-events:auto;gap:18px}
+.caption label{gap:10px}
+.caption input{width:92px;cursor:ew-resize;appearance:none;background:transparent;height:36px}
+.sound{width:40px;height:40px;justify-content:center;gap:2.5px;border-radius:50%;border:1px solid #fffd}
+.sound i{height:5px;width:2px;background:currentColor;border-radius:5px}
+.sound i:nth-child(2){height:12px;animation-delay:-.4s}
+.sound i:nth-child(3){height:17px;animation-delay:-.2s}
+.sound i:nth-child(4){height:10px;animation-delay:-.5s}
+.sound[aria-pressed=true]{color:var(--peach);border-color:currentColor}
+.sound[aria-pressed=true] i{animation-name:wave;animation-duration:.68s;animation-iteration-count:infinite;animation-direction:alternate}
+@keyframes wave{to{transform:scaleY(.34)}}
+@media(max-height:800px) and (min-width:701px){
+  .stage.wrap{margin-top:4.5svh}h1{font-size:clamp(90px,min(10vw,16svh),142px)}.actions{margin-top:24px}
+}
+@media(max-width:970px) and (min-width:701px){
+  .stage p{max-width:46vw}.actions{gap:20px}
+  .scribble{font-size:20px}
+}
+@media(max-width:700px){
+  #top{height:clamp(725px,100svh,1020px)}
+  #top nav{height:72px;font-size:13px;gap:clamp(12px,4.7vw,24px)}
+  .logo img{width:37px}
+  .outline,.commands span{display:none}
+  .commands{margin:0;padding:8px 10px}
+  .stage.wrap{margin-top:clamp(20px,4.6vh,50px)}
+  h1{font-size:clamp(60px,18.4vw,110px);margin:10px 0 14px}
+  .eyebrow{font-size:10px;gap:8px}
+  .eyebrow b{font-size:20px}
+  .stage p{font-size:clamp(16px,4.3vw,19px);max-width:19em}
+  .cta{padding:13px 17px;gap:8px}
+  .actions{font-size:13px;gap:21px;margin-top:21px}
+  .caption.wrap{margin-bottom:14px}
+  .place{font-size:10px;gap:4px;letter-spacing:.025em}
+  .caption label{gap:3px}
+  .controls{gap:9px}
+  .caption input{width:57px}
+  .sound{width:34px;height:34px}
+  time{padding-left:7px}
+  .boat{width:105px}
+  .scribble{font-size:20px;left:-72%;top:6%}
+  .scribble svg{transform:scaleX(-1) rotate(-5deg);left:40%;width:40px}
+  .flock{width:18%;top:49%;left:9%}
+  .studio span{font-size:10px;left:24%}
+}
+@media(max-width:375px) {
+  .actions{font-size:12px;gap:13px}
+  .cta{padding:13px}
+  .controls{gap:5px}.caption input{width:45px}
+}
+.stage h1{margin:12px 0 20px}
+@media(max-width:700px){.stage h1{margin:10px 0 18px}.flock{top:48%;left:14%}}
+@media(max-height:760px) and (max-width:700px){.stage.wrap{margin-top:15px}.stage h1{margin:8px 0 13px;font-size:min(18vw,74px)}}
+
+.commands .ask-label{display:none;font:650 13px 'Manrope Variable',sans-serif}
+.online .commands .ask-label{display:inline;color:#ffceaf;margin-right:6px}
+.online .commands{border-color:#efc8ae59}
+.studio:focus-visible span{outline:2px solid #ffbc95;outline-offset:4px}
+@media(max-width:700px){
+ .online .commands>:not(.ask-label){display:none}
+ .online .commands .ask-label{margin:0;font-size:12px}
+ .online #top nav{gap:clamp(9px,3vw,20px)}
+}
+@media(max-width:355px){.online .commands{padding:7px 6px}.online .commands .ask-label{font-size:11px}.online #top nav{font-size:12px}}
+/* Portuguese visitors wait for the translation instead of seeing English flash; never longer than 1.5s. */
+html.translating body{visibility:hidden;animation:reveal 0s 1.5s forwards}
+@keyframes reveal{to{visibility:visible}}
+#top nav .lang{font:500 12px var(--mono);letter-spacing:.08em;padding:7px 9px;border:1px solid #ffffff38;border-radius:9px;margin-left:-14px;color:#e2deef}
+#top nav .lang:hover{background:#ffffff18;color:white}
+@media(max-width:700px){#top nav .lang{margin:0;padding:7px 7px;font-size:11px}}
+/* One line per nav item; on small phones the résumé link lives in About. */
+#top nav>a,#top nav>button{white-space:nowrap}
+@media(max-width:480px){#top nav>a[href$=".pdf"]{display:none}}
+.skip{position:absolute;left:12px;top:-80px;z-index:20;padding:10px 16px;border-radius:10px;background:#ffe0c7;color:#1d1729;font-weight:700}
+.skip:focus{top:12px}
+/* Collapse the view picker before the nav runs out of room; small phones ask just "Pingo". */
+@media(max-width:1280px){#top nav .view-picker span{display:none}#top nav .view-picker button{padding:8px}}
+@media(max-width:1180px){#top nav{gap:clamp(14px,2vw,34px)}}
+@media(max-width:420px){#top nav{gap:12px}}
+/* Framed controls in the nav share one height. */
+#top nav :is(.outline,.commands,.lang){height:38px;box-sizing:border-box;align-items:center;justify-content:center}
+#top nav .lang{display:inline-flex}
+@media(min-width:821px){#top nav .outline{display:inline-flex}}
+@media(max-width:820px){#top nav .outline{display:none}}
+.outline{padding-block:0}
+.outline span{margin-left:6px}
+/* The whole hero fits on a 320×640 phone. */
+@media(max-width:700px){#top{height:clamp(600px,100svh,1020px)}}
+/* Hero copy stays inside the page gutters. */
+.stage.wrap>*{max-width:100%}
+@media(max-width:700px){.stage p{width:auto;max-width:min(19em,100%)}}
+/* Below 960px the Pingo button drops its verb so the nav fits in Portuguese too. */
+@media(max-width:960px){.ask-verb{display:none}}
+@media(max-width:1180px){#top nav :is(.commands,.lang){margin-left:-6px}}
+/* The footer title leaves room for the boat on small phones. */
+@media(max-width:400px){footer h2{padding-right:64px}}
+/* On small phones the clock, sound and light controls stay apart. */
+@media(max-width:360px){.place{white-space:nowrap;font-size:9.5px}.caption input{width:40px}}
+@media(pointer:coarse){
+ .caption input{height:40px}
+ #top nav>a{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;padding-block:0}
+}

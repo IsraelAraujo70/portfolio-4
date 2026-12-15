@@ -1,0 +1,54 @@
+#itinerary{width:min(43vw,635px)}
+#itinerary h2{font-size:clamp(52px,min(5.8vw,9.4vh),100px);line-height:.98;letter-spacing:-.025em;margin:6px 0 20px}
+#itinerary h2 i{display:block;color:#ffc096}
+#itinerary p{font-size:clamp(16px,1.3vw,21px);width:min(100%,27em);min-height:4.5em;line-height:1.5}
+.tour-head{display:flex;align-items:center;justify-content:space-between;width:min(100%,27em);font-size:clamp(16px,1.3vw,21px)}
+.tour-head .eyebrow{white-space:pre}
+.exit,#previous{font-size:22px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid #f9eee454}
+.exit:hover,#previous:hover{background:#f9eee426}
+#previous:disabled{opacity:.45;cursor:default}
+#next{font-size:15px;min-height:42px}
+#next:hover{color:#ffbc98}
+#itinerary .actions{gap:20px}
+#itinerary .cta{margin-right:8px;white-space:nowrap}
+.route{position:absolute;inset:var(--shore) 0 0;pointer-events:none;color:#ffebc6}
+.route button{
+  position:absolute;transform:translate(-50%,-72%);pointer-events:auto;
+  font:13px var(--mono);border:1px solid #ffe2ab99;border-radius:50%;background:#231831bd;box-shadow:0 0 20px #ff986855;
+  width:44px;height:44px;transition:opacity .3s,background .3s
+}
+.route button::after{content:"";position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:#ffdb90;box-shadow:0 0 12px 4px #ffa44da8}
+.route button:hover{background:#b35d41}
+.route [aria-current=step]{opacity:0;pointer-events:none;visibility:hidden}
+.route::before{content:"";display:block;position:absolute;inset:0;background:url('/route.svg') center/100% 100% no-repeat;opacity:.8}
+@media(max-width:970px) and (min-width:701px){
+  #itinerary{width:50vw}
+  #itinerary .actions{gap:12px}
+  #itinerary .cta{font-size:13px;padding-inline:15px;margin:0}
+}
+@media(min-width:701px) and (max-height:790px){
+  .touring .stage.wrap{margin-top:2vh}
+  #itinerary h2{font-size:clamp(52px,8.8vh,70px);margin-bottom:12px}
+  #itinerary p{min-height:0}
+}
+@media(max-width:700px){
+  #itinerary{width:100%}
+  .touring .stage.wrap{margin-top:10px}
+  #itinerary h2{font-size:clamp(42px,min(12.2vw,6.5svh),64px);margin-bottom:12px}
+  #itinerary p{font-size:clamp(14px,3.85vw,17px);min-height:0;line-height:1.4}
+  #itinerary .actions{margin-top:16px;gap:12px;font-size:12px}
+  #itinerary .cta{margin-right:0;padding:14px 15px}
+  #previous,.exit{height:36px;width:36px}
+  #next{font-size:13px}
+  .touring .boat{width:22vw;max-width:105px}
+  .route button{width:40px;height:40px}
+}
+@media(max-width:360px){
+  #itinerary .cta{padding-inline:10px}
+  #itinerary .actions{gap:7px}
+  #next{font-size:12px}
+}
+/* The tour controls read as a set. */
+#next{border:1px solid #f9eee454;border-radius:30px;padding:0 16px}
+/* Controls stay readable when they cross the sun. */
+#previous,#next{background:#141123a8;backdrop-filter:blur(8px)}
