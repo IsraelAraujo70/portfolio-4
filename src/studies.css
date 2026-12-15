@@ -69,7 +69,7 @@
 
 .study__title {
   margin: 0;
-  font-synthesis:none;
+  font-synthesis: none;
   font-size: clamp(2.4rem, 5vw, 3.8rem);
   line-height: 1.15;
   font-weight: 600;
@@ -104,7 +104,9 @@
   font-family: var(--study-font-mono);
   font-size: 0.74rem;
   text-decoration: none;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
 .study__link:hover {
@@ -174,6 +176,9 @@
 
 .study__panel-title {
   margin: 0;
+  font-family: inherit;
+  text-transform: none;
+  letter-spacing: -0.01em;
   font-size: 0.92rem;
   font-weight: 600;
   color: var(--study-ink);
@@ -250,7 +255,10 @@
   min-height: 36px;
   border-radius: 6px;
   cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
 }
 
 .study__tab:hover {
@@ -294,7 +302,10 @@
   color: var(--study-ink-2);
   text-align: left;
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
 }
 
 .study__stage-btn:hover {
@@ -620,7 +631,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-
   .study__pipeline {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -670,4 +680,6 @@
     transition: none;
   }
 }
-#study-root{container:study / inline-size}
+#study-root {
+  container: study / inline-size;
+}

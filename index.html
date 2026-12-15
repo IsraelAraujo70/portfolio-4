@@ -16,6 +16,7 @@
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
+    <a class="skip" href="#work" data-pt="Pular para os projetos">Skip to projects</a>
 <header id="top">
   <div class="scene" aria-hidden="true">
     <canvas id="lake"></canvas><canvas id="surface"></canvas>
@@ -29,9 +30,9 @@
   </div>
   <nav class="wrap">
     <a class="logo" href="#top" aria-label="Israel Araújo, home" data-pt-aria-label="Israel Araújo, início"><img src="/mark.svg" alt="" width="48" height="48"></a>
-    <a href="#work" data-pt="Projetos">Work</a><a href="#about" data-pt="Sobre">About</a><a href="/israel-araujo.pdf" data-pt="Currículo ↗">Résumé ↗</a>
+    <a href="#work" data-pt="Projetos">Work</a><a href="#about" data-pt="Sobre">About</a><a target="_blank" rel="noopener" href="/israel-araujo.pdf" data-pt="Currículo ↗" data-pt-title="Currículo (em inglês)">Résumé ↗</a>
     <a class="outline" href="#contact" data-pt="Fale comigo <span>↗</span>">Get in touch <span>↗</span></a>
-    <button class="commands" aria-haspopup="dialog" aria-label="Ask Pingo · Open command menu" title="Commands (⌘ K or Ctrl K)" data-pt-aria-label="Pergunte ao Pingo · Abrir menu de comandos" data-pt-title="Comandos (⌘ K ou Ctrl K)"><span class="ask-label" data-pt="Pergunte ao Pingo">Ask Pingo</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 9H6a3 3 0 1 1 3-3v12a3 3 0 1 1-3-3h12a3 3 0 1 1-3 3V6a3 3 0 1 1 3 3Z"/></svg><span>K</span></button>
+    <button class="commands" aria-haspopup="dialog" aria-label="Ask Pingo · Open command menu" title="Commands (⌘ K or Ctrl K)" data-pt-aria-label="Pergunte ao Pingo · Abrir menu de comandos" data-pt-title="Comandos (⌘ K ou Ctrl K)"><span class="ask-label"><span class="ask-verb" data-pt="Pergunte ao ">Ask </span>Pingo</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 9H6a3 3 0 1 1 3-3v12a3 3 0 1 1-3-3h12a3 3 0 1 1-3 3V6a3 3 0 1 1 3 3Z"/></svg><span>K</span></button>
     <button class="lang" type="button" lang="pt-BR" data-pt-lang="en" aria-label="Ver em português" title="Ver em português" data-pt-aria-label="View in English" data-pt-title="View in English" data-pt="EN">PT</button>
   </nav>
   <div class="wrap stage">
@@ -92,8 +93,8 @@
           </button>
           <button data-study="auction">
             <span class="stamp"><img src="/stamps/auction.svg" width="120" height="100" alt=""></span><strong>InsiderXL</strong
-            ><span data-pt="Resposta mediana aos lances caiu de 21,6 s para 0,69 s num teste de carga em homologação."
-              >Cutting median bid replies from 21.6s to 0.69s in a staging load
+            ><span data-pt="Resposta mediana aos lances caiu de 21,6&nbsp;s para 0,69&nbsp;s num teste de carga em homologação."
+              >Cutting median bid replies from 21.6&nbsp;s to 0.69&nbsp;s in a staging load
               test.</span
             ><small>AWS · TypeScript</small>
           </button>
@@ -106,7 +107,7 @@
           <p data-pt="Sou o Israel Araújo, engenheiro de Minas Gerais. Moro em Ouro Fino. Os quatro lagos daqui inspiraram o pequeno mundo por onde você acabou de navegar.">I’m Israel Araújo, an engineer from Minas Gerais, Brazil. I live in Ouro Fino. The four lakes here inspired the little world you just sailed through.</p>
           <p data-pt="Comecei fazendo sites para pequenos negócios em Poços de Caldas. Hoje trabalho com sistemas financeiros na Moneria e desenvolvo software de leilão para a Metropolis Comics.">I got my start building websites for small businesses in Poços de Caldas. These days I work on financial systems at Moneria and build auction software for Metropolis Comics.</p>
           <p data-pt="Gosto de problemas que cabem numa frase. Como cadastrar um gibi no estoque quando você está segurando ele com as duas mãos? Foi assim que acabei construindo um navegador em Rust.">I like problems you can describe in one sentence. How do you enter a comic into inventory when you’re holding it with both hands? That’s how I ended up building a browser in Rust.</p>
-          <a href="/israel-araujo.pdf" data-pt="Ler meu currículo (em inglês) ↗">Read my résumé ↗</a>
+          <a target="_blank" rel="noopener" href="/israel-araujo.pdf" data-pt="Ler meu currículo (em inglês) ↗">Read my résumé ↗</a>
         </div>
         <div id="experience" class="history">
           <h3 data-pt="Experiência">Experience</h3>
@@ -176,7 +177,7 @@
       <form method="dialog"><button type="button" class="ask-here" data-pt="Pergunte ao Pingo ✳">Ask Pingo ✳</button><button class="share" type="button" data-pt="Copiar link">Copy link</button><button aria-label="Close project" data-pt-aria-label="Fechar projeto" autofocus>×</button></form>
       <div id="study-root"></div>
     </dialog>
-<dialog id="pingo" aria-labelledby="guide-name">
+<dialog id="pingo" aria-labelledby="guide-name" tabindex="-1">
   <div class="guide-heading">
     <img src="/pingo.svg" width="82" height="50" alt=""/>
     <div><h2 id="guide-name" data-pt="Oi, eu sou o <i>Pingo.</i>">Hey, I’m <i>Pingo.</i></h2><p data-pt="Seu guia pelos lagos de Ouro Fino.">Your guide to the lakes of Ouro Fino.</p></div>

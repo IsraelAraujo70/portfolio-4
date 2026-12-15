@@ -457,3 +457,14 @@ body[data-mode="iphone"] .play-challenges {
 .quest[data-started] .pitch {
   display: none;
 }
+.done-mark {
+  margin-right: 0.4em;
+  color: #8fe6c8;
+}
+/* HOME-25: on wrapping widths the stamps and the button stay together. */
+.passport > div.stamp-book {
+  margin-left: auto;
+}
+.stamp-book img {
+  opacity: 0.65;
+}

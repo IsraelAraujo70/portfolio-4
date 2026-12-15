@@ -89,8 +89,14 @@ dialog.onclose = () => {
       "",
       location.pathname + location.search + (from.startsWith("#") ? from : ""),
     );
-    if (document.activeElement === document.body && from === "#work")
+    if (document.activeElement === document.body && from === "#work") {
       document.querySelector("#work")!.scrollIntoView();
+      document
+        .querySelector<HTMLElement>(
+          '.projects button[data-study="' + dialog.dataset.study + '"]',
+        )
+        ?.focus({ preventScroll: true });
+    }
   }
 };
 for (const dialog of document.querySelectorAll("dialog"))
@@ -125,6 +131,7 @@ const tour = mountTour(
   lake,
   (target, caption) => pilot.inspect(target, caption),
   () => pilot.interrupt(),
+  () => pilot.farewell(),
 );
 const sound = mountSound(header.querySelector<HTMLButtonElement>(".sound")!);
 function jump(id: string) {
@@ -178,6 +185,13 @@ if (matchMedia("(pointer:coarse)").matches) {
     );
 }
 mountPassport();
+try {
+  const y = sessionStorage.getItem("scroll");
+  sessionStorage.removeItem("scroll");
+  if (y && !dialog.open) scrollTo(0, Number(y));
+} catch {
+  /* Nothing to restore. */
+}
 header.querySelector<HTMLButtonElement>(".lang")!.onclick = switchLanguage;
 showStudy();
 

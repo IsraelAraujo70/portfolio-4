@@ -196,3 +196,40 @@ test("Continue and Back start at the title even for two steps in the same projec
     await expect(article).toHaveJSProperty("scrollTop", 0);
   }
 });
+
+test("Stop cancels a slow answer but keeps the conversation open", async ({
+  page,
+}) => {
+  await page.route("**/api/pingo", async (route) => {
+    if (route.request().method() === "GET")
+      return route.fulfill({ json: { enabled: true } });
+    await new Promise((resolve) => setTimeout(resolve, 4000));
+    return route.fulfill({ json: plan }).catch(() => {});
+  });
+  await page.goto("/#hail");
+  const ask = page.locator("#project .ask-here");
+  if (await ask.isVisible()) await ask.click();
+  const field = page.getByRole("textbox", { name: "Ask Pingo a question" });
+  await field.fill("How does it work?");
+  await field.press("Enter");
+  await page.locator("#pilot .stop-run").click();
+  await expect(page.locator("#pilot")).toBeVisible();
+  await expect(page.locator("#pilot .narration")).toContainText("Stopped");
+  await expect(field).toBeFocused();
+});
+
+test("closing the guide hands keyboard focus back to the project", async ({
+  page,
+}) => {
+  await page.route("**/api/pingo", (route) =>
+    route.fulfill({ json: { enabled: true } }),
+  );
+  await page.goto("/#hail");
+  const ask = page.locator("#project .ask-here");
+  if (await ask.isVisible()) await ask.click();
+  await page.getByRole("textbox", { name: "Ask Pingo a question" }).focus();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#pilot")).toBeHidden();
+  await expect(page.getByRole("dialog", { name: "Hail" })).toBeVisible();
+  await expect(ask).toBeFocused();
+});

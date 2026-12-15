@@ -101,7 +101,7 @@ export function mountWorkspace({
   home.innerHTML = `
     <div class="desk-name"><img src="/mark.svg" width="30" height="30" alt=""> Israel Araújo</div>
     <div class="phone-status" aria-hidden="true"><span class="phone-clock"></span><i></i><svg width="54" height="16" viewBox="0 0 54 16" fill="currentColor"><path d="M0 13V9h2v4zm4 0V7h2v6zm4 0V5h2v8zm4 0V3h2v10zM17 6q8-8 16 0l-2 2q-6-6-12 0zm3 3q5-5 10 0l-2 2q-3-3-6 0zm3 3q2-2 4 0l-2 2z"/><rect x="36" y="4" width="16" height="9" rx="2" fill="none" stroke="currentColor"/><rect x="38" y="6" width="12" height="5" rx="1"/></svg></div>
-    <button class="profile-widget" data-app="about"><img src="/israel.jpg" alt="" width="72" height="72"><span><strong>Israel Araújo</strong><span>${t("AI &amp; Systems Engineer", "Engenheiro de IA e Sistemas")}</span><small>Ouro Fino, MG</small></span></button>
+    <button class="profile-widget" data-app="about"><img src="/israel.jpg" alt="" width="72" height="72"><span><strong>Israel Araújo</strong><span>${t("AI &amp; Systems Engineer", "Engenheiro de IA e Sistemas")}</span><small>Ouro Fino, BR</small></span></button>
     <div class="desk-projects" role="group" aria-label="${t("Interactive projects", "Projetos interativos")}">${projects.map(shortcut).join("")}<button class="play-challenges"></button></div>
     <div class="app-dock" role="group" aria-label="Dock">${(["work", "tour", "pingo", "resume", "contact"] as const).map(shortcut).join("")}</div>`;
   top.append(home);

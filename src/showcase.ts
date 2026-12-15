@@ -11,6 +11,7 @@ interface Beat {
   label: string;
   caption: string;
   steps: Step[];
+  hold?: number;
 }
 interface Showcase {
   scene: string;
@@ -83,7 +84,7 @@ const showcases: Record<StudyId, Showcase> = {
       <div class="order"><small>${t("Order #1042 · refund", "Pedido #1042 · reembolso")}</small><strong class="paid">$0</strong><span class="verdict"></span></div>
       ${job("b", t("Job B", "Tarefa B"))}
       <div class="orders">${"<i></i>".repeat(20)}</div>
-      <div class="tally"><strong>18 / 20</strong><span>${t("orders pay twice", "ordens pagam duas vezes")}</span></div>
+      <div class="tally"><strong>18 / 20</strong><span>${t("of the possible orders pay twice", "das ordens possíveis pagam duas vezes")}</span></div>
     </div>`,
     beats: [
       {
@@ -168,9 +169,9 @@ const showcases: Record<StudyId, Showcase> = {
   },
   hail: {
     scene: `<div class="hail">
-      <div class="book"><div class="cover"><b>SOLAR<br>DRIFT</b><span>#42</span></div><small>${t("Both hands on the book", "As duas mãos no gibi")}</small></div>
+      <div class="book"><div class="comic"><b>SOLAR<br>DRIFT</b><span>#42</span></div><small>${t("Both hands on the book", "As duas mãos no gibi")}</small></div>
       <div class="voice"><div class="wave">${"<i></i>".repeat(11)}</div><p class="said" lang="en"></p></div>
-      <div class="sheet"><small>${t("Inventory form", "Formulário do estoque")}</small>
+      <div class="inventory"><small>${t("Inventory form", "Formulário do estoque")}</small>
         <label>${t("Series", "Série")}<span data-f="series"></span></label>
         <label>${t("Issue", "Edição")}<span data-f="issue"></span></label>
         <label>${t("Grade", "Nota")}<span data-f="grade"></span></label>
@@ -188,7 +189,7 @@ const showcases: Record<StudyId, Showcase> = {
         ),
         steps: [
           [300, on(".book")],
-          [1100, on(".sheet", "waiting")],
+          [1100, on(".inventory", "waiting")],
           [1900, on(".keys")],
         ],
       },
@@ -196,7 +197,7 @@ const showcases: Record<StudyId, Showcase> = {
         label: t("Just say it", "É só falar"),
         caption: t(
           "Hail listens while you keep holding the book.",
-          "O Hail escuta enquanto você segura o livro.",
+          "O Hail escuta enquanto você segura o gibi.",
         ),
         steps: [
           [100, all(on(".book"), on(".wave"))],
@@ -242,7 +243,7 @@ const showcases: Record<StudyId, Showcase> = {
   agents: {
     scene: `<div class="cu">
       <div class="win you focus"><header><i></i><i></i><i></i>${t("Your notes", "Suas notas")}</header><p><span class="typed"></span><span class="caret"></span></p></div>
-      <div class="win agent"><header><i></i><i></i><i></i>${t("Agent · spreadsheet", "Agente · planilha")}</header><div class="cells">${"<span></span>".repeat(12)}</div><span class="ghost">${t("agent", "agente")}</span></div>
+      <div class="win agent"><header><i></i><i></i><i></i>${t("Agent · spreadsheet", "Agente · planilha")}</header><div class="cells">${"<span></span>".repeat(12)}</div><span class="ghost"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1v11l3-3 2 4 2-1-2-4h4z" fill="#1d1729" stroke="#fff" stroke-width="1"/></svg>${t("agent", "agente")}</span></div>
       <div class="bars">${bar("Terra", 69, 100, "69% → 100%")}${bar("Sonnet 5.5", 75, 100, "75% → 100%")}</div>
     </div>`,
     beats: [
@@ -263,7 +264,7 @@ const showcases: Record<StudyId, Showcase> = {
         ],
       },
       {
-        label: t("In the background", "Em segundo plano"),
+        label: t("Background", "Em segundo plano"),
         caption: t(
           "The agent works out of sight. Your focus never moves.",
           "O agente trabalha por trás. O seu foco não sai do lugar.",
@@ -314,7 +315,7 @@ const showcases: Record<StudyId, Showcase> = {
       <div class="lane one"><b>${t("One line for everything", "Uma fila para tudo")}</b><div class="track"></div></div>
       <div class="lane bids"><b>${t("Bids", "Lances")}</b><div class="track"></div></div>
       <div class="lane replies"><b>${t("Replies", "Respostas")}</b><div class="track"></div></div>
-      <div class="clock"><small>${t("Reply to your bid", "Resposta ao seu lance")}</small><strong>0.0 s</strong></div>
+      <div class="clock"><small>${t("Reply to your bid", "Resposta ao seu lance")}</small><strong>${t("0.0 s", "0,0 s")}</strong></div>
       <div class="bars">${bar(t("Bid reply", "Resposta ao lance"), 100, 3.2, t("21.6 s → 0.69 s", "21,6 s → 0,69 s"))}${bar(t("Join reply", "Entrada no leilão"), 84, 2.5, t("18.1 s → 0.55 s", "18,1 s → 0,55 s"))}${bar(t("Compute", "Computação"), 100, 46, "−54%")}</div>
     </div>`,
     beats: [
@@ -353,9 +354,10 @@ const showcases: Record<StudyId, Showcase> = {
           ...counting(".clock strong", 0.69, 300, 500, " s", 2),
           [900, on(".clock", "good")],
         ],
+        hold: 1300,
       },
       {
-        label: t("1,000 bidders", "1.000 participantes"),
+        label: t("1,000 bidders", "1.000 pessoas"),
         caption: t(
           "In a load test with 1,000 bidders, replies got 31× faster.",
           "Num teste com 1.000 participantes, as respostas ficaram 31× mais rápidas.",
@@ -367,8 +369,8 @@ const showcases: Record<StudyId, Showcase> = {
       [
         t("0.69 s", "0,69 s"),
         t(
-          "median reply to a bid, from 21.6 s",
-          "resposta mediana a um lance, antes 21,6 s",
+          "median reply to a bid, from 21.6\u00a0s",
+          "resposta mediana a um lance, antes 21,6\u00a0s",
         ),
       ],
       [
@@ -402,9 +404,9 @@ export function mountShowcase(
   section.className = "showcase";
   section.innerHTML = `
     <div class="show-stage" aria-hidden="true"></div>
+    <button type="button" class="replay" hidden>↻ ${t("Replay", "Ver de novo")}</button>
     <div class="beats" role="group" aria-label="${t("How it works, in three steps", "Como funciona, em três passos")}">
       ${show.beats.map((beat, i) => `<button type="button"><span>0${i + 1}</span>${beat.label}<i></i></button>`).join("")}
-      <button type="button" class="replay" hidden>↻ ${t("Replay", "Ver de novo")}</button>
     </div>
     <p class="beat-caption" aria-live="polite"></p>
     <dl class="numbers">${show.numbers.map(([value, label]) => `<div><dt>${value}</dt><dd>${label}</dd></div>`).join("")}</dl>`;
@@ -414,32 +416,52 @@ export function mountShowcase(
   const body = article.querySelector(".study__body")!;
   const deep = document.createElement("details");
   deep.className = "deep";
-  deep.innerHTML = `<summary><span>${t("Under the hood", "Por dentro")}</span><small>${t("For engineers · demos, measurements and design notes", "Para engenheiros · demos, medições e notas de projeto")}</small></summary>`;
-  deep.append(...Array.from(body.childNodes));
+  deep.innerHTML = `<summary><span>${t("Under the hood", "Por dentro")}</span><small>${t("For engineers · demos, measurements and design notes", "Para engenheiros · demos, medições e notas de projeto")}</small></summary><div class="deep-body"></div>`;
+  deep.querySelector(".deep-body")!.append(...Array.from(body.childNodes));
   body.append(deep);
 
   const stage = section.querySelector<HTMLElement>(".show-stage")!;
   const caption = section.querySelector<HTMLElement>(".beat-caption")!;
   const buttons = Array.from(
-    section.querySelectorAll<HTMLButtonElement>(".beats button:not(.replay)"),
+    section.querySelectorAll<HTMLButtonElement>(".beats button"),
   );
   const replay = section.querySelector<HTMLButtonElement>(".replay")!;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let timers: number[] = [];
+  let current = -1;
+
+  function render(i: number) {
+    stage.innerHTML = show.scene;
+    stage.dataset.beat = String(i);
+  }
+  // The stage keeps the height of its tallest step, so nothing below it
+  // moves while the animation plays.
+  function measure() {
+    stage.style.minHeight = "";
+    let tallest = 0;
+    show.beats.forEach((beat, i) => {
+      render(i);
+      for (const [, run] of beat.steps) run(stage);
+      tallest = Math.max(tallest, stage.offsetHeight);
+    });
+    stage.style.minHeight = tallest + "px";
+    if (current < 0) render(0);
+    else play(current);
+  }
 
   function play(i: number) {
     timers.forEach(clearTimeout);
     timers = [];
+    current = i;
     const beat = show.beats[i];
-    stage.innerHTML = show.scene;
-    stage.dataset.beat = String(i);
+    render(i);
     caption.textContent = beat.caption;
     replay.hidden = true;
     buttons.forEach((button, j) => {
       button.setAttribute("aria-pressed", String(j === i));
       button.classList.toggle("seen", j < i);
     });
-    const end = Math.max(...beat.steps.map(([at]) => at)) + 2200;
+    const end = Math.max(...beat.steps.map(([at]) => at)) + (beat.hold ?? 2200);
     section.style.setProperty("--beat", end + "ms");
     if (still) {
       for (const [, run] of beat.steps) run(stage);
@@ -467,10 +489,18 @@ export function mountShowcase(
     { threshold: 0.4 },
   );
   seen.observe(stage);
-  stage.innerHTML = show.scene;
-  stage.dataset.beat = "0";
+  let width = 0;
+  const resized = new ResizeObserver(([entry]) => {
+    const next = Math.round(entry.contentRect.width);
+    if (!next || next === width) return;
+    width = next;
+    measure();
+  });
+  resized.observe(section);
+  render(0);
   signal.addEventListener("abort", () => {
     timers.forEach(clearTimeout);
     seen.disconnect();
+    resized.disconnect();
   });
 }

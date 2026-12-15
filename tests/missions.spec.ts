@@ -184,7 +184,7 @@ test("every project is shown before its challenge, and the game waits to be aske
     await page.goto("/#" + id);
     // What it does, shown before anything to read or play.
     const showcase = page.locator("#project .showcase");
-    await expect(showcase.locator(".beats button")).toHaveCount(4);
+    await expect(showcase.locator(".beats button")).toHaveCount(3);
     await expect(showcase.locator(".numbers > div")).toHaveCount(3);
     await expect(showcase).toBeInViewport();
     await expect(page.locator("#project details.deep")).not.toHaveAttribute(

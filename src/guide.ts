@@ -52,10 +52,7 @@ export function mountGuide({
   void pilot.ready.then((value) => {
     online = value;
     if (value) {
-      input.placeholder = t(
-        "Ask for a demo or a diagram…",
-        "Peça uma demo ou um diagrama…",
-      );
+      input.placeholder = t("Ask for a demo…", "Peça uma demo…");
       input.setAttribute(
         "aria-label",
         t(
@@ -73,13 +70,13 @@ export function mountGuide({
   }
   const commands = [
     {
-      label: t("Take a tour with me", "Faça o tour comigo"),
+      label: t("Take a tour with me", "Fazer o tour comigo"),
       tag: t("4 stops", "4 paradas"),
       keys: "pingo passeio guia tour capivara boat barco capybara",
       run: tour,
     },
     {
-      label: t("Show me a double refund", "Me mostra um reembolso duplicado"),
+      label: t("Show me a double refund", "Ver um reembolso duplicado"),
       tag: "Anabasis",
       keys: "bug bugs race condition concurrency model checker money parallel concurrent logic tla rust erro falha reembolso duplicado concorrencia garantir estorno pagamento dinheiro",
       run: () => openStudy("anabasis"),
@@ -163,7 +160,7 @@ export function mountGuide({
       label: t("Open the résumé", "Abrir o currículo (em inglês)"),
       tag: "PDF",
       keys: "curriculo cv baixar resume",
-      run: () => location.assign("/israel-araujo.pdf"),
+      run: () => window.open("/israel-araujo.pdf", "_blank", "noopener"),
     },
   ];
   let choices = commands;
@@ -328,6 +325,7 @@ export function mountGuide({
     menu.showModal();
     refresh();
     if (matchMedia("(pointer:fine)").matches) input.focus();
+    else menu.focus();
   }
   menu.querySelector<HTMLButtonElement>(".exit")!.onclick = () => menu.close();
   menu.addEventListener("close", stop);

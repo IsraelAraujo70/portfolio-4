@@ -114,7 +114,7 @@ function renderBlock(
       });
       input.oninput = () => {
         output.textContent =
-          input.value +
+          decimal.format(input.valueAsNumber) +
           " × " +
           decimal.format(b.factor) +
           " = " +
@@ -168,7 +168,7 @@ export function renderCards(
     const offset =
       sheets[index].head.getBoundingClientRect().top -
       scroller.getBoundingClientRect().top;
-    if (!sheets[index].body.hidden) scroller.scrollTop += offset - 5;
+    if (!sheets[index].body.hidden) scroller.scrollTop += offset - 12;
     if (!reduced) {
       for (const [i, { sheet }] of sheets.entries()) {
         const shift = positions[i] - sheet.getBoundingClientRect().top;

@@ -43,10 +43,10 @@ const stops = [
   {
     name: "InsiderXL",
     title: t("A bid in", "Um lance em"),
-    end: t("under a second.", "menos de um segundo."),
+    end: t("under a second.", "menos de 1 s."),
     story: t(
-      "Live comic auctions over text message, built from scratch. Replies to a bid went from 21.6 s to 0.69 s.",
-      "Leilões de gibis ao vivo por mensagem de texto, construídos do zero. A resposta a um lance caiu de 21,6 s para 0,69 s.",
+      "Live comic auctions over text message, built from scratch. Replies to a bid went from 21.6\u00a0s to 0.69\u00a0s.",
+      "Leilões de gibis ao vivo por mensagem de texto, construídos do zero. A resposta a um lance caiu de 21,6\u00a0s para 0,69\u00a0s.",
     ),
     action: t("See the project", "Ver o projeto"),
     x: 0.83,
@@ -59,6 +59,7 @@ export function mountTour(
   lake: ReturnType<typeof mountLake>,
   openStep: (target: Destination, caption: string) => void,
   onEnd: () => void,
+  onFinish: () => void,
 ) {
   const intro = header.querySelector<HTMLElement>(".intro")!;
   const panel = header.querySelector<HTMLElement>("#itinerary")!;
@@ -168,7 +169,11 @@ export function mountTour(
     lake.sail({ x: 0.52, y: 0.41 });
     start.focus({ preventScroll: true });
   }
-  next.onclick = () => visit(index + 1);
+  next.onclick = () => {
+    if (index < stops.length - 1) return visit(index + 1);
+    end();
+    onFinish();
+  };
   prev.onclick = () => visit(index - 1);
 
   back.onclick = end;

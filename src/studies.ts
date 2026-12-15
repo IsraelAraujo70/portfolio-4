@@ -1,6 +1,6 @@
-import {mountDictation} from "./dictation";
+import { mountDictation } from "./dictation";
 import { t } from "./i18n";
-import {mountRefund} from "./refund";
+import { mountRefund } from "./refund";
 import "./studies.css";
 
 export type StudyId = "anabasis" | "hail" | "auction" | "agents";
@@ -21,8 +21,6 @@ interface NoteItem {
   readonly lead: string;
   readonly body: string;
 }
-
-
 
 export function isStudyId(value: string | undefined): value is StudyId {
   return (
@@ -193,7 +191,12 @@ function buildBarList(entries: readonly BarEntry[]): HTMLElement {
       );
     };
 
-    appendTrack(entry.firstTag, entry.firstNum, entry.firstPct, entry.firstTone);
+    appendTrack(
+      entry.firstTag,
+      entry.firstNum,
+      entry.firstPct,
+      entry.firstTone,
+    );
     if (
       entry.secondTag !== undefined &&
       entry.secondNum !== undefined &&
@@ -238,7 +241,7 @@ function renderAnabasis(root: HTMLElement): void {
       title: "Anabasis",
       lead: t(
         "Two workers can each follow the rules and still refund the same payment twice. I built Anabasis to trace bugs like this back to a line of TypeScript.",
-        "Dois processos podem seguir as regras à risca e ainda assim reembolsar o mesmo pagamento duas vezes. Criei o Anabasis para rastrear bugs assim até uma linha de TypeScript.",
+        "Duas tarefas podem seguir as regras à risca e ainda assim reembolsar o mesmo pagamento duas vezes. Criei o Anabasis para rastrear bugs assim até uma linha de TypeScript.",
       ),
       links: [
         {
@@ -250,13 +253,13 @@ function renderAnabasis(root: HTMLElement): void {
   );
 
   const body = el("div", "study__body");
-  const panel=el("div");
+  const panel = el("div");
   mountRefund(panel);
   body.append(
-    el("p","study__caption",[
+    el("p", "study__caption", [
       t(
         "Try a small model in your browser. It explores every sequence of two workers’ actions. Anabasis itself runs in Rust.",
-        "Teste um modelo pequeno no navegador. Ele explora todas as sequências de ações de dois processos. O Anabasis em si roda em Rust.",
+        "Teste um modelo pequeno no navegador. Ele explora todas as sequências de ações de duas tarefas. O Anabasis em si roda em Rust.",
       ),
     ]),
     panel,
@@ -270,10 +273,10 @@ function renderAnabasis(root: HTMLElement): void {
         tone: "cool",
       },
       {
-        value: t("25.7M states", "25,7M de estados"),
+        value: t("25.7M states", "25,7 mi de estados"),
         label: t(
           "Bit-exact state-space parity with TLC (5.4M distinct states)",
-          "Espaço de estados idêntico, bit a bit, ao do TLC (5,4M de estados distintos)",
+          "Espaço de estados idêntico, bit a bit, ao do TLC (5,4 mi de estados distintos)",
         ),
         tone: "warm",
       },
@@ -287,14 +290,20 @@ function renderAnabasis(root: HTMLElement): void {
     ]),
     buildNotes([
       {
-        lead: t("TypeScript-to-TLA+ slicing", "Recorte de TypeScript para TLA+"),
+        lead: t(
+          "TypeScript-to-TLA+ slicing",
+          "Recorte de TypeScript para TLA+",
+        ),
         body: t(
           "Extracts minimal NestJS + Prisma backend slices relevant to concurrency promises, compiles to TLA+, and maps counterexamples back to TypeScript file:line:col.",
           "Extrai os trechos mínimos do backend NestJS + Prisma que importam para as garantias de concorrência, compila para TLA+ e leva os contraexemplos de volta ao arquivo:linha:coluna do TypeScript.",
         ),
       },
       {
-        lead: t("Explicit soundness contract", "Contrato de correção explícito"),
+        lead: t(
+          "Explicit soundness contract",
+          "Contrato de correção explícito",
+        ),
         body: t(
           "Documents over-approximation bounds (H1–H3) with explicit not-covered disclosures in IR, check reports, and SARIF, paired with spec mutation testing (anabasis mutate).",
           "Documenta os limites da sobreaproximação (H1–H3) e avisa de forma explícita o que não é coberto, na IR, nos relatórios de verificação e no SARIF, junto com teste de mutação da especificação (anabasis mutate).",
@@ -471,7 +480,10 @@ function renderHail(root: HTMLElement, signal: AbortSignal): void {
   const article = el("article", "study");
   article.append(
     buildHeader({
-      eyebrow: t("Case Study 02 · Voice Control", "Estudo de caso 02 · Controle por voz"),
+      eyebrow: t(
+        "Case Study 02 · Voice Control",
+        "Estudo de caso 02 · Controle por voz",
+      ),
       title: "Hail",
       lead: t(
         "Entering a comic into inventory takes two hands just to handle the book. I built a Rust browser for macOS that fills out the form as you speak.",
@@ -490,7 +502,10 @@ function renderHail(root: HTMLElement, signal: AbortSignal): void {
   const panel = el("section", "study__panel");
   panel.setAttribute(
     "aria-label",
-    t("Interactive Hail pipeline explorer", "Explorador interativo do pipeline do Hail"),
+    t(
+      "Interactive Hail pipeline explorer",
+      "Explorador interativo do pipeline do Hail",
+    ),
   );
 
   let mode: HailMode = "cloud";
@@ -516,21 +531,24 @@ function renderHail(root: HTMLElement, signal: AbortSignal): void {
     t("Cloud STT + LLM", "STT + LLM na nuvem"),
   ]);
   cloudTab.type = "button";
-  cloudTab.dataset.focus="hail";
+  cloudTab.dataset.focus = "hail";
   cloudTab.setAttribute("role", "tab");
 
   const localTab = el("button", "study__tab study__tab--warm", [
     t("Local GGUF + CLI", "GGUF local + CLI"),
   ]);
   localTab.type = "button";
-  localTab.dataset.focus="local-voice";
+  localTab.dataset.focus = "local-voice";
   localTab.setAttribute("role", "tab");
 
   modeTabs.append(cloudTab, localTab);
 
   const pipelineRow = el("div", "study__pipeline");
   pipelineRow.setAttribute("role", "tablist");
-  pipelineRow.setAttribute("aria-label", t("Pipeline stages", "Etapas do pipeline"));
+  pipelineRow.setAttribute(
+    "aria-label",
+    t("Pipeline stages", "Etapas do pipeline"),
+  );
 
   const stageButtons: HTMLButtonElement[] = HAIL_STAGES.map((stage, idx) => {
     const btn = el("button", "study__stage-btn", [
@@ -654,7 +672,7 @@ function renderHail(root: HTMLElement, signal: AbortSignal): void {
   );
 
   const comicSheet = el("div");
-  mountDictation(comicSheet,signal);
+  mountDictation(comicSheet, signal);
   body.append(
     comicSheet,
     panel,
@@ -918,7 +936,7 @@ const AUCTION_EVAL_BARS: readonly BarEntry[] = [
     firstNum: t("62.2%", "62,2%"),
     firstPct: 62.2,
     firstTone: "warm",
-    secondTag: t("Bounded", "Com limites"),
+    secondTag: t("Bounded", "Limitado"),
     secondNum: "100%",
     secondPct: 100,
     secondTone: "cool",
@@ -954,7 +972,7 @@ function renderAuction(root: HTMLElement, signal: AbortSignal): void {
       title: "InsiderXL Auction Engine",
       lead: t(
         "In staging, bidders waited a median of 21.6 seconds for a text reply. Can you beat two seconds and keep every bid in order?",
-        "No ambiente de staging, quem dava lances esperava em média 21,6 segundos por uma resposta por mensagem de texto. Dá para ficar abaixo de dois segundos e manter todos os lances em ordem?",
+        "No ambiente de staging, quem dava lances esperava uma mediana de 21,6 segundos por uma resposta por mensagem de texto. Dá para ficar abaixo de dois segundos e manter todos os lances em ordem?",
       ),
       scopeTag: t(
         "Private client repository · Sole engineer (Metropolis Comics / ComicConnect)",
@@ -985,14 +1003,17 @@ function renderAuction(root: HTMLElement, signal: AbortSignal): void {
   const tabSpecs: readonly { id: AuctionTab; label: string }[] = [
     { id: "latency", label: t("Latency (30×+)", "Latência (30×+)") },
     { id: "compute", label: t("Compute & Timers", "Computação e timers") },
-    { id: "assistant", label: t("AI Assistant (Jev)", "Assistente de IA (Jev)") },
+    {
+      id: "assistant",
+      label: t("AI Assistant (Jev)", "Assistente de IA (Jev)"),
+    },
   ];
 
   const tabButtons: HTMLButtonElement[] = tabSpecs.map((spec) => {
     const btn = el("button", "study__tab", [spec.label]);
     btn.type = "button";
     btn.setAttribute("role", "tab");
-    btn.dataset.focus=spec.id;
+    btn.dataset.focus = spec.id;
     btn.addEventListener(
       "click",
       () => {
@@ -1056,7 +1077,9 @@ function renderAuction(root: HTMLElement, signal: AbortSignal): void {
         ]),
       ]),
       el("div", "study__flow-card", [
-        el("span", "study__flow-kicker", [t("02 · Classify", "02 · Classificar")]),
+        el("span", "study__flow-kicker", [
+          t("02 · Classify", "02 · Classificar"),
+        ]),
         el("span", "study__flow-title", [
           t("Single /decisions call", "Uma única chamada a /decisions"),
         ]),
@@ -1069,7 +1092,9 @@ function renderAuction(root: HTMLElement, signal: AbortSignal): void {
       ]),
       el("div", "study__flow-card", [
         el("span", "study__flow-kicker", [t("03 · Enforce", "03 · Aplicar")]),
-        el("span", "study__flow-title", [t("decideAction table", "Tabela decideAction")]),
+        el("span", "study__flow-title", [
+          t("decideAction table", "Tabela decideAction"),
+        ]),
         el("p", "study__flow-desc", [
           t(
             "Deterministic policy table with active-sale AI pause and human inbox takeover.",
@@ -1288,7 +1313,10 @@ const AGENTS_ABLATION_BARS: readonly BarEntry[] = [
       "Ablation: v8 without renderer a11y (final-noa11y)",
       "Ablação: v8 sem acessibilidade no renderizador (final-noa11y)",
     ),
-    delta: t("Speedup collapses to 1.03×", "O ganho de velocidade cai para 1,03×"),
+    delta: t(
+      "Speedup collapses to 1.03×",
+      "O ganho de velocidade cai para 1,03×",
+    ),
     deltaTone: "warm",
     firstTag: t("No A11y", "Sem a11y"),
     firstNum: t("1.03×", "1,03×"),
@@ -1320,7 +1348,10 @@ function renderAgents(root: HTMLElement, signal: AbortSignal): void {
   const article = el("article", "study");
   article.append(
     buildHeader({
-      eyebrow: t("Case Study 03 · Computer Use", "Estudo de caso 03 · Computer Use"),
+      eyebrow: t(
+        "Case Study 03 · Computer Use",
+        "Estudo de caso 03 · Computer Use",
+      ),
       title: "Computer Use",
       lead: t(
         "I added a macOS backend so an agent can work in another window while I type. On Linux, I measured how much the accessibility tree helps agents finish tasks.",
@@ -1375,7 +1406,7 @@ function renderAgents(root: HTMLElement, signal: AbortSignal): void {
     const btn = el("button", "study__tab", [spec.label]);
     btn.type = "button";
     btn.setAttribute("role", "tab");
-    btn.dataset.focus=spec.id;
+    btn.dataset.focus = spec.id;
     btn.addEventListener(
       "click",
       () => {
@@ -1454,7 +1485,10 @@ function renderAgents(root: HTMLElement, signal: AbortSignal): void {
   panel.append(
     el("div", "study__panel-head", [
       el("h3", "study__panel-title", [
-        t("Pre-Registered Benchmark & Ablation", "Benchmark pré-registrado e ablação"),
+        t(
+          "Pre-Registered Benchmark & Ablation",
+          "Benchmark pré-registrado e ablação",
+        ),
       ]),
       el("span", "study__badge study__badge--cool", [
         t("22 Tasks · Ground Truth", "22 tarefas · Estado real"),
@@ -1466,7 +1500,9 @@ function renderAgents(root: HTMLElement, signal: AbortSignal): void {
 
   const macosFlow = el("div", "study__flow", [
     el("div", "study__flow-card", [
-      el("span", "study__flow-kicker", [t("Zero Focus Steal", "Sem roubar o foco")]),
+      el("span", "study__flow-kicker", [
+        t("Zero Focus Steal", "Sem roubar o foco"),
+      ]),
       el("span", "study__flow-title", ["CGEventPostToPid"]),
       el("p", "study__flow-desc", [
         t(
@@ -1476,7 +1512,9 @@ function renderAgents(root: HTMLElement, signal: AbortSignal): void {
       ]),
     ]),
     el("div", "study__flow-card", [
-      el("span", "study__flow-kicker", [t("Cross-OS Parity", "Mesmo comportamento nos dois sistemas")]),
+      el("span", "study__flow-kicker", [
+        t("Cross-OS Parity", "Mesmo comportamento nos dois sistemas"),
+      ]),
       el("span", "study__flow-title", ["macOS AX ↔ AT-SPI"]),
       el("p", "study__flow-desc", [
         t(
@@ -1486,7 +1524,9 @@ function renderAgents(root: HTMLElement, signal: AbortSignal): void {
       ]),
     ]),
     el("div", "study__flow-card", [
-      el("span", "study__flow-kicker", [t("Remote & Guarded", "Remoto e protegido")]),
+      el("span", "study__flow-kicker", [
+        t("Remote & Guarded", "Remoto e protegido"),
+      ]),
       el("span", "study__flow-title", ["SSH Unix Socket MCP"]),
       el("p", "study__flow-desc", [
         t(
@@ -1531,12 +1571,20 @@ function renderAgents(root: HTMLElement, signal: AbortSignal): void {
   root.append(article);
 }
 
-export function mountStudies(root:HTMLElement, study:StudyId, signal:AbortSignal){
-  root.replaceChildren()
+export function mountStudies(
+  root: HTMLElement,
+  study: StudyId,
+  signal: AbortSignal,
+) {
+  root.replaceChildren();
   switch (study) {
-    case "anabasis": return renderAnabasis(root);
-    case "hail": return renderHail(root,signal);
-    case "auction": return renderAuction(root,signal);
-    case "agents": return renderAgents(root,signal);
+    case "anabasis":
+      return renderAnabasis(root);
+    case "hail":
+      return renderHail(root, signal);
+    case "auction":
+      return renderAuction(root, signal);
+    case "agents":
+      return renderAgents(root, signal);
   }
 }

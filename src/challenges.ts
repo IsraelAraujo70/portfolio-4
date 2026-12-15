@@ -76,7 +76,7 @@ function updateStamps() {
           : t("Play challenges", "Jogar os desafios")) +
         " · " +
         earned.size +
-        "/4"
+        " / 4"
       : t("Save lake postcard ↓", "Baixar o cartão-postal ↓");
     button.onclick = next
       ? () => {
@@ -182,7 +182,7 @@ export function mountChallenge(
       /* Keep this session's progress in memory. */
     }
     updateStamps();
-    title.textContent = "✓ " + lesson.title;
+    title.innerHTML = '<span class="done-mark">✓</span>' + lesson.title;
     reward.hidden = false;
     const index = sites.indexOf(id);
     const target = [...sites.slice(index + 1), ...sites.slice(0, index)].find(
@@ -198,6 +198,8 @@ export function mountChallenge(
       ? t("Next project: ", "Próximo projeto: ") + lessons[target].name + " →"
       : t("Get your postcard →", "Pegar o cartão-postal →");
     next.onclick = () => advance(target ?? "work");
+    // One way forward: the reward's button stands in for the page's own when they agree.
+    onward.hidden = target === following;
     reward.scrollIntoView({ block: "nearest", behavior: "instant" });
   }
   activity.addEventListener("solved", finish, { signal });

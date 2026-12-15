@@ -43,7 +43,7 @@ const copy = pt
       hint: "Me dá uma pista",
       playing: "Boa sorte! Se travar, me pede uma pista.",
       contact: "Falar com o Israel",
-      resume: "Ver o currículo",
+      resume: "Ver o currículo (em inglês)",
       starters: {
         lake: ["Quem é o Israel?", "Por onde eu começo?", "Como falo com ele?"],
         anabasis: [
@@ -327,26 +327,31 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     if (delta > 0 && !tour.next) {
       panel.close();
       tour.end();
-      plan = undefined;
-      index = 0;
-      asked.hidden = true;
-      cards.hidden = true;
-      message(copy.farewell, [
-        {
-          label: copy.contact + " ↗",
-          run: () => {
-            dismiss();
-            jump("contact");
-          },
-        },
-        {
-          label: copy.resume + " ↗",
-          run: () => location.assign("/israel-araujo.pdf"),
-        },
-      ]);
+      farewell();
       return;
     }
     tour.travel(delta);
+  }
+
+  // The end of the tour, from the lake or from inside the last project.
+  function farewell() {
+    plan = undefined;
+    index = 0;
+    asked.hidden = true;
+    cards.hidden = true;
+    message(copy.farewell, [
+      {
+        label: copy.contact + " ↗",
+        run: () => {
+          dismiss();
+          jump("contact");
+        },
+      },
+      {
+        label: copy.resume + " ↗",
+        run: () => window.open("/israel-araujo.pdf", "_blank", "noopener"),
+      },
+    ]);
   }
 
   function follow(target: Destination) {
@@ -362,7 +367,13 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
   function dismiss() {
     cancel();
     unmark();
+    const focused = bar.contains(document.activeElement);
     bar.hidden = true;
+    if (focused)
+      (panel.open
+        ? panel.querySelector<HTMLElement>(".ask-here")
+        : document.querySelector<HTMLElement>("#top nav .commands")
+      )?.focus({ preventScroll: true });
     cards.replaceChildren();
     cards.hidden = true;
     asked.hidden = true;
@@ -460,6 +471,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
   // have one, so the caller can fall back to the command menu.
   function compose() {
     if (!enabled || !panel.open) return false;
+    muted = false;
     if (bar.hidden) message(copy.greeting(panel.getAttribute("aria-label")!));
     collapse(false);
     field.focus();
@@ -495,7 +507,10 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
   }
   // A challenge just started: stay beside it with a hint ready.
   article.addEventListener("challenge", () => {
-    if (enabled && !bar.hidden) message(copy.playing);
+    if (!enabled || bar.hidden) return;
+    message(copy.playing);
+    if (!wide.matches || document.body.dataset.mode === "iphone")
+      collapse(true);
   });
   article.addEventListener("focusin", (event) => {
     if (
@@ -513,20 +528,39 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     else if (tour.active) travel(1);
     else dismiss();
   };
+  const send = form.querySelector("button")!;
+  field.addEventListener("input", () => (send.disabled = !field.value.trim()));
+  send.disabled = true;
   form.onsubmit = (event) => {
     event.preventDefault();
     const text = field.value.trim();
     if (!text) return;
     field.value = "";
+    send.disabled = true;
     void ask(text);
   };
   minimize.onclick = () => collapse(!bar.classList.contains("compact"));
-  stop.onclick = dismiss;
+  stop.onclick = () => {
+    cancel();
+    message(
+      t(
+        "Stopped. Ask me something else?",
+        "Parei. Quer perguntar outra coisa?",
+      ),
+    );
+    field.focus();
+  };
   bar.querySelector<HTMLButtonElement>(".exit")!.onclick = () => {
     muted = true;
     dismiss();
   };
   panel.querySelector<HTMLButtonElement>(".ask-here")!.onclick = compose;
+  panel.addEventListener("cancel", (event) => {
+    if (bar.hidden || !bar.contains(document.activeElement)) return;
+    event.preventDefault();
+    muted = true;
+    dismiss();
+  });
   panel.addEventListener("close", () => {
     if (panel.open) return;
     if (bar.parentElement === panel) dismiss();
@@ -546,10 +580,14 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     .then((status) => {
       enabled = status?.enabled === true;
       document.body.classList.toggle("online", enabled);
+      document.body.classList.toggle("offline", !enabled);
       greet();
       return enabled;
     })
-    .catch(() => false);
+    .catch(() => {
+      document.body.classList.add("offline");
+      return false;
+    });
   return {
     ask,
     ready,
@@ -561,8 +599,10 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
     inspect,
     compose,
     greet,
+    farewell,
     chat: () => {
       if (!enabled) return false;
+      muted = false;
       if (panel.open) return compose();
       if (bar.hidden)
         message(

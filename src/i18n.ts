@@ -23,6 +23,7 @@ document.documentElement.classList.remove("translating");
 export function switchLanguage() {
   const next: Lang = pt ? "en" : "pt";
   try {
+    sessionStorage.setItem("scroll", String(scrollY));
     localStorage.setItem("lang", next);
   } catch {
     /* The URL still carries the choice for this visit. */

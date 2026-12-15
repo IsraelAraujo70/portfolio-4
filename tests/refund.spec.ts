@@ -58,7 +58,7 @@ test("switching to atomic claim proves zero failures across all orders", async (
   await expect(explorer).toContainText("0 of 4 orders fail");
   await expect(explorer).toContainText("4 safe · 8 reachable states");
   await expect(money).toHaveText("$100");
-  await expect(explorer).toContainText("Order $100 · refunded true");
+  await expect(explorer.locator(".rf__sub")).toHaveText("Order $100 · refunded");
   await expect(explorer).not.toContainText("Double refund");
 
   const orders = explorer

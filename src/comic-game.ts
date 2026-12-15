@@ -57,7 +57,10 @@ export function mountComicGame(host: HTMLElement) {
         const cell = document.createElement("div");
         cell.textContent = fieldLabel[key];
         const value = document.createElement("strong");
-        value.textContent = values[key] ?? "—";
+        value.textContent =
+          (key === "grade"
+            ? values[key] && t(values[key], values[key].replace(".", ","))
+            : values[key]) ?? "—";
         cell.append(value);
         cell.dataset.correct = String(values[key] === entry[key]);
         return cell;
@@ -84,7 +87,11 @@ export function mountComicGame(host: HTMLElement) {
     find(".packing strong").textContent = entry.series + " #" + entry.issue;
     find(".packing p").textContent = t(
       "Grade " + entry.grade + " · " + entry.copies + " copies",
-      "Nota " + entry.grade + " · " + entry.copies + " cópias",
+      "Nota " +
+        entry.grade.replace(".", ",") +
+        " · " +
+        entry.copies +
+        " cópias",
     );
     find(".cover b").textContent = entry.series;
     find(".cover span").textContent = "#" + entry.issue;
