@@ -234,9 +234,25 @@ export function mountWorkspace({
         ?.scrollIntoView({ block: "start", behavior: "instant" });
     return true;
   }
+  // Phones get the iPhone home screen and larger screens the desktop. The lake is everywhere.
+  const phone = matchMedia(
+    "(max-width: 700px), (pointer: coarse) and (max-height: 500px)",
+  );
+  const device = (): Mode => (phone.matches ? "iphone" : "desktop");
+  function offer() {
+    for (const button of document.querySelectorAll<HTMLButtonElement>(
+      "[data-view]",
+    ))
+      button.hidden =
+        button.dataset.view !== "lake" && button.dataset.view !== device();
+  }
+  phone.addEventListener("change", () =>
+    mode === "lake" ? offer() : switchTo(device()),
+  );
   function switchTo(value: Mode) {
     const wasModal = project.matches(":modal");
-    mode = value;
+    mode = value === "lake" ? value : device();
+    offer();
     document.body.dataset.mode = mode;
     const url = new URL(location.href);
     if (mode === "lake") url.searchParams.delete("view");
