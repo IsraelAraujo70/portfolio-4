@@ -120,7 +120,7 @@ export function mountPassport() {
       "Every project ends with a two-minute challenge based on the real problem. Solve all four for a postcard of Ouro Fino.",
       "Cada projeto termina com um desafio de dois minutos baseado no problema real. Resolva os quatro e ganhe um cartão-postal de Ouro Fino.",
     ) +
-    '</p><div class="stamp-book"></div><button class="play-challenges"></button>';
+    '</p><div class="passport-actions"><div class="stamp-book"></div><button class="play-challenges"></button></div>';
   document.querySelector(".projects")!.after(progress);
   updateStamps();
 }

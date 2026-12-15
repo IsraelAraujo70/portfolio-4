@@ -47,4 +47,4 @@
 }
 /* The palette tip wraps evenly; the greeting stays on one line on small phones. */
 #pingo .tip{text-wrap:balance}
-@media(max-width:360px){#guide-name{font-size:25px}.guide-heading img{width:44px}}
+@media(max-width:360px){#guide-name{font-size:22px}.guide-heading{gap:9px}.guide-heading img{width:44px}}

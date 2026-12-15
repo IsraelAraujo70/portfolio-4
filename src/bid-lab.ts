@@ -783,7 +783,7 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       t("One single-file line for bids and every rival's outgoing text alert.", "Uma única fila para os lances e para cada alerta de SMS enviado aos rivais.");
     const sharedClamped = Math.max(0, Math.min(1, sharedP));
     const sharedYouLeft = 10 + sharedClamped * 78;
-    sharedCard.you.style.left = `max(20px, ${sharedYouLeft.toFixed(1)}%)`;
+    sharedCard.you.style.left = `clamp(20px, ${sharedYouLeft.toFixed(1)}%, calc(100% - 20px))`;
     sharedCard.you.dataset.tone = "mint";
     sharedCard.fill.style.width = `${(sharedClamped * 100).toFixed(1)}%`;
     renderPackets(
@@ -878,7 +878,7 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       customCard.clock.textContent = t("Test bid", "Teste um lance");
       customCard.clock.dataset.tone = "";
       customCard.you.style.left = "max(20px, 10%)";
-      customCard.you.dataset.tone = isExpress ? "mint" : "warm";
+      customCard.you.dataset.tone = "mint";
       customCard.fill.style.width = "0%";
       customCard.trackNote.textContent = "";
       customCard.endNode.textContent = route.lane2 === "end" ? t("Held", "Retida") : t("Reply", "Resposta");
@@ -901,7 +901,7 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
     const done = activeRun.routeDone;
     const heldPos = activeRoute.lane2 === "end" ? Math.min(0.52, routeClamped) : routeClamped;
     const youLeft = 10 + heldPos * 78;
-    customCard.you.style.left = `max(20px, ${youLeft.toFixed(1)}%)`;
+    customCard.you.style.left = `clamp(20px, ${youLeft.toFixed(1)}%, calc(100% - 20px))`;
     customCard.fill.style.width = `${(heldPos * 100).toFixed(1)}%`;
 
     const congested = activeRoute.lane1 === "shared" || activeRoute.lane2 === "shared";
@@ -921,7 +921,7 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       customCard.clock.textContent =
         m.routeMs !== null ? formatSec(m.routeMs * routeClamped) : t("Held", "Retida");
       customCard.clock.dataset.tone = isExpress ? "mint" : "warm";
-      customCard.you.dataset.tone = isExpress ? "mint" : "warm";
+      customCard.you.dataset.tone = "mint";
       customCard.trackNote.textContent = "";
       customCard.endNode.textContent = activeRoute.lane2 === "end" ? t("Held", "Retida") : t("Reply", "Resposta");
       customCard.endNode.dataset.arrived = "";
@@ -939,7 +939,7 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       customCard.clock.textContent =
         m.routeMs !== null ? formatSec(m.routeMs) : t("Conflict", "Conflito");
       customCard.clock.dataset.tone = "warm";
-      customCard.you.dataset.tone = "warm";
+      customCard.you.dataset.tone = "mint";
       customCard.trackNote.textContent = t("⚠ Bid order race", "⚠ Corrida na ordem dos lances");
       customCard.endNode.textContent = t("Out of order", "Fora de ordem");
       customCard.endNode.dataset.arrived = "warm";
@@ -951,7 +951,7 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       customCard.tag.textContent = t("No live reply", "Sem resposta ao vivo");
       customCard.clock.textContent = t("Held", "Retida");
       customCard.clock.dataset.tone = "warm";
-      customCard.you.dataset.tone = "warm";
+      customCard.you.dataset.tone = "mint";
       customCard.trackNote.textContent = t("Paused at reply gate", "Parada na porta de resposta");
       customCard.endNode.textContent = t("Locked", "Bloqueada");
       customCard.endNode.dataset.arrived = "warm";
@@ -989,7 +989,7 @@ export function mountBidLab(host: HTMLElement, signal: AbortSignal): void {
       customCard.tag.textContent = t("Jammed", "Travada");
       customCard.clock.textContent = formatSec(m.routeMs);
       customCard.clock.dataset.tone = "warm";
-      customCard.you.dataset.tone = "warm";
+      customCard.you.dataset.tone = "mint";
       customCard.trackNote.textContent = t(
         `${m.alerts} alerts blocked lane`,
         `${m.alerts} alertas bloquearam a faixa`,

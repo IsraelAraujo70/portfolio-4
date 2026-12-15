@@ -41,7 +41,7 @@ const copy = pt
       farewell:
         "Esses são os quatro lagos. Quer continuar a conversa? Pode perguntar aqui ou falar direto com o Israel.",
       hint: "Me dá uma pista",
-      playing: "Boa sorte! Se travar, me pede uma pista.",
+      playing: "Boa sorte! Se travar, me peça uma pista.",
       contact: "Falar com o Israel",
       resume: "Ver o currículo (em inglês)",
       starters: {
@@ -275,6 +275,7 @@ export function mountPilot({ lake, tour, openStudy, jump }: PilotOptions) {
         return chip;
       }),
     );
+    chips.classList.toggle("more", chips.scrollWidth > chips.clientWidth);
   }
 
   function message(text: string, shortcuts: Shortcut[] = []) {

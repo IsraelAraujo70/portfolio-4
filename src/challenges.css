@@ -274,7 +274,7 @@
   line-height: 0.96;
   text-transform: uppercase;
   font-style: italic;
-  font-size: 12px;
+  font-size: 10.5px;
   padding: 4px;
   text-shadow: 1px 1px #362133;
 }
@@ -461,8 +461,12 @@ body[data-mode="iphone"] .play-challenges {
   margin-right: 0.4em;
   color: #8fe6c8;
 }
-/* HOME-25: on wrapping widths the stamps and the button stay together. */
-.passport > div.stamp-book {
+/* On wrapping widths the stamps and the button stay together. */
+.passport-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
   margin-left: auto;
 }
 .stamp-book img {

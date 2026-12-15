@@ -52,3 +52,5 @@
 #itinerary h2{font-size:clamp(52px,min(5.8vw,9.4vh),100px)}
 #previous:disabled{opacity:.45}
 #next{border:1px solid #f9eee454;border-radius:30px;padding:0 16px}
+/* Controls stay readable when they cross the sun. */
+#previous,#next{background:#141123a8;backdrop-filter:blur(8px)}

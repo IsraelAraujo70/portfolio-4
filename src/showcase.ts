@@ -171,13 +171,11 @@ const showcases: Record<StudyId, Showcase> = {
     scene: `<div class="hail">
       <div class="book"><div class="comic"><b>SOLAR<br>DRIFT</b><span>#42</span></div><small>${t("Both hands on the book", "As duas mãos no gibi")}</small></div>
       <div class="voice"><div class="wave">${"<i></i>".repeat(11)}</div><p class="said" lang="en"></p></div>
-      <div class="inventory"><small>${t("Inventory form", "Formulário do estoque")}</small>
+      <div class="inventory"><div class="inventory-head"><small>${t("Inventory form", "Formulário do estoque")}</small><span class="saved">${t("Saved ✓", "Salvo ✓")}</span><span class="keys">✕ ${t("Can’t type", "Não dá pra digitar")}</span></div>
         <label>${t("Series", "Série")}<span data-f="series"></span></label>
         <label>${t("Issue", "Edição")}<span data-f="issue"></span></label>
         <label>${t("Grade", "Nota")}<span data-f="grade"></span></label>
         <label>${t("Copies", "Cópias")}<span data-f="copies"></span></label>
-        <span class="saved">${t("Saved ✓", "Salvo ✓")}</span>
-        <span class="keys">✕ ${t("Can’t type", "Não dá pra digitar")}</span>
       </div>
     </div>`,
     beats: [
@@ -228,7 +226,10 @@ const showcases: Record<StudyId, Showcase> = {
             all(say("[data-f=series]", "Solar Drift"), on("[data-f=series]")),
           ],
           [900, all(say("[data-f=issue]", "42"), on("[data-f=issue]"))],
-          [1400, all(say("[data-f=grade]", "8.5"), on("[data-f=grade]"))],
+          [
+            1400,
+            all(say("[data-f=grade]", t("8.5", "8,5")), on("[data-f=grade]")),
+          ],
           [1900, all(say("[data-f=copies]", "3"), on("[data-f=copies]"))],
           [2500, on(".saved")],
         ],
@@ -404,11 +405,10 @@ export function mountShowcase(
   section.className = "showcase";
   section.innerHTML = `
     <div class="show-stage" aria-hidden="true"></div>
-    <button type="button" class="replay" hidden>↻ ${t("Replay", "Ver de novo")}</button>
     <div class="beats" role="group" aria-label="${t("How it works, in three steps", "Como funciona, em três passos")}">
       ${show.beats.map((beat, i) => `<button type="button"><span>0${i + 1}</span>${beat.label}<i></i></button>`).join("")}
     </div>
-    <p class="beat-caption" aria-live="polite"></p>
+    <div class="caption-row"><p class="beat-caption" aria-live="polite"></p><button type="button" class="replay" hidden>↻ ${t("Replay", "Ver de novo")}</button></div>
     <dl class="numbers">${show.numbers.map(([value, label]) => `<div><dt>${value}</dt><dd>${label}</dd></div>`).join("")}</dl>`;
   article.querySelector(".study__header")!.after(section);
 

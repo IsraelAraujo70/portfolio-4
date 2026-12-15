@@ -27,10 +27,12 @@ test("desktop windows move, minimize, restore and maximize", async ({
   const win = page.getByRole("dialog", { name: "About" });
   const grip = win.locator(".window-head");
   const rect = await grip.boundingBox();
-  if (!rect) throw Error("No title bar");
-  await page.mouse.move(rect.x + 120, rect.y + 12);
+  const title = await win.locator(".window-head b").boundingBox();
+  if (!rect || !title) throw Error("No title bar");
+  // Grab the title: the window lights have finger-sized hit areas around them.
+  await page.mouse.move(title.x + title.width / 2, title.y + title.height / 2);
   await page.mouse.down();
-  await page.mouse.move(rect.x + 120, rect.y + 62, { steps: 4 });
+  await page.mouse.move(title.x + title.width / 2, title.y + 50, { steps: 4 });
   await page.mouse.up();
   await expect
     .poll(async () => (await grip.boundingBox())?.y)

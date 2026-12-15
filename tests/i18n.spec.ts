@@ -40,6 +40,8 @@ test("a Portuguese page has no English left, on the lake and inside every projec
     "Projetos selecionados",
   );
   expect(await strayEnglish(page, "body")).toEqual([]);
+  // The longer Portuguese nav still leaves the language switch fully on screen.
+  await expect(page.locator("#top nav .lang")).toBeInViewport({ ratio: 1 });
   for (const id of ["anabasis", "hail", "agents", "auction"]) {
     await page.goto("/?lang=pt#" + id);
     const dialog = page.locator("#project[open]");
@@ -69,6 +71,7 @@ test.describe("with a Portuguese browser", () => {
     await expect(
       page.getByRole("heading", { name: "Selected work" }),
     ).toBeVisible();
+    await expect(page.locator("#top nav .lang")).toBeInViewport({ ratio: 1 });
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await page.getByRole("button", { name: "Ver em português" }).click();

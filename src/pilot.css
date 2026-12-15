@@ -46,15 +46,15 @@ body > #pilot{position:fixed;bottom:22px;right:24px;width:min(95vw,420px);z-inde
 #pilot[aria-busy=true] img{animation:sailing 1s ease-in-out alternate infinite}
 @keyframes sailing{from{transform:translateY(1px) rotate(-3deg)}to{transform:translateY(-3px) rotate(5deg)}}
 @media(min-width:1050px){
- #project[open]:has(#pilot:not([hidden],.compact)){
+ body:not([data-mode=iphone]) #project[open]:has(#pilot:not([hidden],.compact)){
    width:min(94%,1130px);display:grid;
    grid-template-columns:minmax(0,1fr) min(35%,392px);
    grid-template-rows:auto minmax(0,1fr);
  }
- #project #pilot:not(.compact){max-height:none;align-self:stretch;margin:0 22px 22px 0}
- #project>form{grid-column:1/-1}
+ body:not([data-mode=iphone]) #project #pilot:not(.compact){max-height:none;align-self:stretch;margin:0 22px 22px 0}
+ body:not([data-mode=iphone]) #project>form{grid-column:1/-1}
  #project #study-root{min-width:0}
- #project:has(#pilot:not([hidden],.compact)) #study-root{
+ body:not([data-mode=iphone]) #project:has(#pilot:not([hidden],.compact)) #study-root{
    margin-right:12px;
    padding-right:24px;
  }
@@ -90,7 +90,8 @@ body:not(.online) #project .ask-here,#project:has(#pilot:not([hidden])) .ask-her
 /* A soft edge tells the visitor there is more to scroll. */
 #pilot .pilot-body{padding-bottom:10px;mask-image:linear-gradient(#000 calc(100% - 14px),#0000)}
 @media(max-width:700px){
- .suggest{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:9px -12px 0;padding-inline:12px;mask-image:linear-gradient(90deg,#000 calc(100% - 32px),#0000)}
+ .suggest{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:9px -12px 0;padding-inline:12px}
+ .suggest.more{mask-image:linear-gradient(90deg,#000 calc(100% - 32px),#0000)}
  .suggest button{flex:none;font-size:12px;padding:7px 11px}
  .pilot-ask{margin-top:8px}
  .pilot-ask input{font-size:16px}
@@ -142,5 +143,10 @@ body:not(.online) #project .ask-here,#project:has(#pilot:not([hidden])) .ask-her
  .pilot-tools button,.pilot-ask button,#project .view-picker button,#itinerary .exit,#previous,#pingo .exit,#pingo #mic,#pingo .send,#top nav .lang,.sound{min-width:40px;min-height:40px}
  .suggest button,.ideas button,.sheet-content ol button,.sheet-content summary{min-height:40px}
  .sheet-content summary{display:flex;align-items:center}
- #top nav>a{padding-block:11px}
+}
+/* On a phone the guide floats above the view picker and the clock. */
+@media(max-width:700px){body>#pilot{bottom:112px;max-height:calc(100dvh - 130px)}}
+/* Card controls are reachable by finger too (cards.css loads later, so be specific). */
+@media(pointer:coarse){
+ #pilot .sheet-content ol button,#pilot .sheet-content summary,#pilot .pilot-actions button,#pilot .card-go,#top .controls input{min-height:40px}
 }
