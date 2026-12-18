@@ -245,6 +245,10 @@ function renderAnabasis(root: HTMLElement): void {
           label: t("View Anabasis on GitHub ↗", "Ver o Anabasis no GitHub ↗"),
           href: "https://github.com/IsraelAraujo70/anabasis",
         },
+        {
+          label: t("Release v2.2.1 ↗", "Versão v2.2.1 ↗"),
+          href: "https://github.com/IsraelAraujo70/anabasis/releases/tag/v2.2.1",
+        },
       ],
     }),
   );
@@ -299,11 +303,11 @@ function renderAnabasis(root: HTMLElement): void {
       {
         lead: t(
           "Concurrency fuzzing, PR proofs & MCP",
-          "Fuzzer de concorrência, provas de PR e MCP",
+          "Fuzzing de concorrência, provas de PR e MCP",
         ),
         body: t(
           "Fuzzes live APIs from TLA+ models with auto-shrinking (anabasis explore), scores formal vs concrete mutant kills (mutant-suite), signs SHA-256 Proof-Carrying PR Bundles (pr-proof) with dual-track offline replays, and exposes 12 redacted tools over stdio MCP.",
-          "Faz fuzzing em APIs reais a partir de modelos TLA+ com auto-shrinking (anabasis explore), mede mutation score formal vs. concreto (mutant-suite), assina Proof-Carrying PR Bundles SHA-256 (pr-proof) com replays offline e expõe 12 tools via MCP.",
+          "Faz fuzzing em APIs reais a partir de modelos TLA+ com auto-shrinking (anabasis explore), mede mutation score formal vs. concreto (mutant-suite), assina Proof-Carrying PR Bundles SHA-256 (pr-proof) com replays offline e expõe 12 ferramentas via MCP.",
         ),
       },
       {

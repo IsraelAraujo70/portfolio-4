@@ -93,7 +93,7 @@ small,dd{color:var(--muted)}
 #about p{font-size:clamp(16px,1.2vw,19px);margin:20px 0}
 #about h2{margin-top:32px;font-size:clamp(54px,5vw,78px)}
 .portrait{background:#f9e8d3;width:151px;position:relative;padding:8px 8px 5px;color:#37262a;transform:rotate(-5deg);box-shadow:0 4px 20px #03031174;text-align:center;transition:transform .4s}
-.portrait img{display:block;width:100%;height:auto;filter:saturate(.72)}
+.portrait img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center;filter:saturate(.82)}
 .portrait span{font:500 19px/1.7 Caveat,cursive}
 .portrait::before{content:"";position:absolute;top:-7px;left:27%;width:47%;height:18px;background:#f8d5a5aa;transform:rotate(-6deg);z-index:1}
 .portrait:hover{transform:rotate(0) scale(1.08)}

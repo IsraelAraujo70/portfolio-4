@@ -78,7 +78,7 @@ export function mountGuide({
     {
       label: t("Show me a double refund", "Ver um reembolso duplicado"),
       tag: "Anabasis",
-      keys: "bug bugs race condition concurrency model checker money parallel concurrent logic tla rust erro falha reembolso duplicado concorrencia garantir estorno pagamento dinheiro",
+      keys: "bug bugs race condition concurrency model checker fuzzing fuzzer chaos proxy mcp everystate verification verificacao money parallel concurrent logic tla rust erro falha reembolso duplicado concorrencia garantir estorno pagamento dinheiro",
       run: () => openStudy("anabasis"),
     },
     {
