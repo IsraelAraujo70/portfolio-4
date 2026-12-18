@@ -237,8 +237,8 @@ function renderAnabasis(root: HTMLElement): void {
       ),
       title: "Anabasis",
       lead: t(
-        "Two workers can each follow the rules and still refund the same payment twice. I built Anabasis to trace bugs like this back to a line of TypeScript.",
-        "Duas tarefas podem seguir as regras à risca e ainda assim reembolsar o mesmo pagamento duas vezes. Criei o Anabasis para rastrear bugs assim até uma linha de TypeScript.",
+        "Two workers can each follow the rules and still refund the same payment twice. I built Anabasis to catch concurrency and state bugs against real backends with TLA+ trace conformance and fuzzing.",
+        "Duas tarefas podem seguir as regras à risca e ainda assim reembolsar o mesmo pagamento duas vezes. Criei o Anabasis para pegar bugs de concorrência e estado em backends reais com conformidade TLA+ e fuzzing.",
       ),
       links: [
         {
@@ -278,26 +278,32 @@ function renderAnabasis(root: HTMLElement): void {
         tone: "warm",
       },
       {
-        value: "v1.2.0 · 813 commits",
+        value: "v2.2.1 · 836 commits",
         label: t(
-          "Safe Rust (#![forbid(unsafe_code)]), public OSS repository",
-          "Rust seguro (#![forbid(unsafe_code)]), repositório público de código aberto",
+          "Safe Rust (#![forbid(unsafe_code)]), npm + GitHub Action + MCP",
+          "Rust seguro (#![forbid(unsafe_code)]), npm + GitHub Action + MCP",
         ),
       },
     ]),
     buildNotes([
       {
-        lead: t("TypeScript-to-TLA+ slicing", "Recorte de TypeScript para TLA+"),
+        lead: t(
+          "Language-agnostic verification & TLA+ conformance",
+          "Verificação agnóstica de linguagem e conformidade TLA+",
+        ),
         body: t(
-          "Extracts minimal NestJS + Prisma backend slices relevant to concurrency promises, compiles to TLA+, and maps counterexamples back to TypeScript file:line:col.",
-          "Extrai os trechos mínimos do backend NestJS + Prisma que importam para as garantias de concorrência, compila para TLA+ e leva os contraexemplos de volta ao arquivo:linha:coluna do TypeScript.",
+          "Drives real HTTP (sequential and concurrent), chaos proxy, virtual clock, SQL, Redis, and AWS scenarios from YAML specs against any backend, verifying observed states in-process against TLA+ specs via anabasis-everystate (zero JVM).",
+          "Executa cenários reais de HTTP (sequencial e concorrente), proxy de caos, relógio virtual, SQL, Redis e AWS via YAML em qualquer backend, verificando os estados observados em processo contra specs TLA+ com anabasis-everystate (zero JVM).",
         ),
       },
       {
-        lead: t("Explicit soundness contract", "Contrato de correção explícito"),
+        lead: t(
+          "Concurrency fuzzing, PR proofs & MCP",
+          "Fuzzer de concorrência, provas de PR e MCP",
+        ),
         body: t(
-          "Documents over-approximation bounds (H1–H3) with explicit not-covered disclosures in IR, check reports, and SARIF, paired with spec mutation testing (anabasis mutate).",
-          "Documenta os limites da sobreaproximação (H1–H3) e avisa de forma explícita o que não é coberto, na IR, nos relatórios de verificação e no SARIF, junto com teste de mutação da especificação (anabasis mutate).",
+          "Fuzzes live APIs from TLA+ models with auto-shrinking (anabasis explore), scores formal vs concrete mutant kills (mutant-suite), signs SHA-256 Proof-Carrying PR Bundles (pr-proof) with dual-track offline replays, and exposes 12 redacted tools over stdio MCP.",
+          "Faz fuzzing em APIs reais a partir de modelos TLA+ com auto-shrinking (anabasis explore), mede mutation score formal vs. concreto (mutant-suite), assina Proof-Carrying PR Bundles SHA-256 (pr-proof) com replays offline e expõe 12 tools via MCP.",
         ),
       },
       {
