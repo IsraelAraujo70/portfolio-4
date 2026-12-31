@@ -25,6 +25,17 @@ test("one click charges twice until it is fixed", async ({ page }) => {
   await expect(shop.locator(".bill li").nth(1)).toContainText("refused");
 });
 
+test("fixing the shop leaves its buttons where they were", async ({ page }) => {
+  await page.goto("/?lang=en");
+  const buy = page.locator("#anabasis .buy");
+  const top = () =>
+    buy.evaluate((el) => el.getBoundingClientRect().top + scrollY);
+  const before = await top();
+  await fix(page, "anabasis");
+  await expect(page.locator("#anabasis .stamp")).toHaveText("PAID ONCE");
+  expect(Math.abs((await top()) - before)).toBeLessThan(6);
+});
+
 test("the form refuses busy hands, then DiveIn fills it and asks before saving", async ({
   page,
 }) => {
