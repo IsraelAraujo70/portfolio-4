@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#ff8dbd" />
+    <title data-pt="Israel Araújo, engenheiro de IA e sistemas">Israel Araújo, AI and systems engineer</title>
+    <meta name="description" content="Israel Araújo builds agents that use computers, and the systems that catch their mistakes. Five projects, measured, with the cost drawn to scale." />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="preload" href="./anybody.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#bid" data-pt="Ir para os projetos">Skip to the projects</a>
+
+    <header class="top">
+      <a href="#top" class="me">Israel Araújo</a>
+      <span class="meter" aria-hidden="true"></span>
+      <nav aria-label="Main" data-pt-aria-label="Principal">
+        <button type="button" data-pingo-open data-pt="Pingo">Pingo</button>
+        <a href="#bid" class="wide" data-pt="Projetos">Projects</a>
+        <a href="#work" class="wide" data-pt="Trabalho">Work</a>
+        <a href="/israel-araujo.pdf" target="_blank" rel="noopener" data-pt="Currículo">Résumé</a>
+        <a href="#contact" class="wide" data-pt="Contato">Contact</a>
+        <button type="button" class="lang" lang="pt-BR" data-pt-lang="en" aria-label="Ver em português" data-pt-aria-label="View in English" data-pt="EN">PT</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="top" data-ground="pink">
+        <h1 aria-label="Israel Araújo"><span class="name" aria-hidden="true"></span></h1>
+        <div class="who">
+          <p class="role" data-pt="Engenheiro de IA e sistemas na Moneria, uma fintech.">AI and systems engineer at Moneria, a fintech.</p>
+          <p class="does" data-pt="Faço agentes que usam o computador e os sistemas que pegam os erros deles.">I build agents that use computers, and the systems that catch their mistakes.</p>
+          <p class="rule" data-pt="Nesta página, rosa é o que a coisa custava. Está em escala. Role e veja quanto sobra.">On this page, pink is what a thing used to cost. It is drawn to scale. Scroll and see how much is left.</p>
+        </div>
+        <div class="perch" aria-hidden="true"></div>
+        <form class="ask">
+          <input data-pingo-input maxlength="600" autocomplete="off" enterkeyhint="send" aria-label="Ask Pingo, the capybara, about Israel’s work" data-pt-aria-label="Pergunte ao Pingo, a capivara, sobre o trabalho do Israel" placeholder="Ask Pingo" data-pt-placeholder="Pergunte ao Pingo" />
+          <button type="submit" data-pt="Perguntar">Ask</button>
+        </form>
+        <p class="hints"></p>
+      </section>
+
+      <section class="scene" id="bid" data-ground="green" style="--len: 1.9">
+        <div class="stage"><div class="box">
+          <div class="slot n1" data-slot="n1"></div>
+          <article class="copy">
+            <h2>InsiderXL</h2>
+            <p class="lead" data-pt="A resposta a um lance caiu de 21,60 para 0,69 segundo.">The reply to a bid went from 21.60 seconds to 0.69.</p>
+            <p data-pt="Leilão ao vivo por mensagem de texto. Construí sozinho para a Metropolis Comics. Lances e respostas dividiam uma fila; eu separei em duas.">Live auctions by text message. I built it alone for Metropolis Comics. Bids and replies shared one queue, so I made it two.</p>
+            <p class="scope" data-pt="Mediana num teste de carga em homologação com 1.000 convidados. O código é do cliente, então é privado.">Median in a staging load test with 1,000 invited people. The code belongs to the client, so it is private.</p>
+            <p class="links"><button type="button" data-ask="auction" data-pt="Perguntar ao Pingo">Ask Pingo</button></p>
+          </article>
+          <div class="cover"><p class="before" data-pt="Você dá um lance por mensagem. A resposta fica atrás da de todo mundo.">You bid by text message. The reply sits behind everyone else’s.</p><div class="slot n0" data-slot="n0"></div></div>
+        </div></div>
+      </section>
+
+      <section class="scene" id="anabasis" data-ground="plum" style="--len: 1.9">
+        <div class="stage"><div class="box">
+          <article class="copy">
+            <h2>Anabasis</h2>
+            <div>
+              <p class="lead" data-pt="Ele acha a ordem de eventos que cobra duas vezes, antes do seu cliente.">It finds the order of events that charges twice, before your customer does.</p>
+              <p data-pt="Confere o desenho de um backend em todas as ordens possíveis. Depois manda requisições reais ao serviço rodando e compara.">It checks a backend’s design in every order of events. Then it sends real requests to the running service and compares.</p>
+            </div>
+            <div>
+              <p data-pt="Na Moneria, modelos assim pegaram uma corrida que reembolsava em dobro. Trocar o Java TLC pelo everystate levou a CI deles de 6m30s para 1m03s, em 27 configurações.">At Moneria, models like these caught a real double-refund race. Moving them from Java TLC to everystate took CI from 6m30s to 1m03s, across 27 configs.</p>
+              <p class="scope" data-pt="Os US$ 40 são um exemplo. O motor de TLA+ é uma cópia do <a href='https://github.com/mattzcarey/everystate' target='_blank' rel='noopener'>everystate</a>, de Matt Carey. Versão 6.2.0, MIT, no npm.">The $40 is an example. The TLA+ engine is a copy of <a href="https://github.com/mattzcarey/everystate" target="_blank" rel="noopener">everystate</a>, by Matt Carey. Version 6.2.0, MIT, on npm.</p>
+              <p class="links"><a href="https://anabasis.israeldeveloper.com.br/" target="_blank" rel="noopener" data-pt="Site do Anabasis">Anabasis site</a><a href="https://github.com/IsraelAraujo70/anabasis" target="_blank" rel="noopener">GitHub</a></p>
+            </div>
+          </article>
+          <div class="cover"><p class="before one" data-pt="Você clica em comprar uma vez.">You click Buy once.</p><p class="before two" data-pt="Duas requisições acham o pedido em aberto. As duas cobram.">Two requests find the order unpaid. Both charge it.</p><div class="slot r1" data-slot="r1"></div><div class="slot r2" data-slot="r2"></div></div>
+        </div></div>
+      </section>
+
+      <section class="scene" id="divein" data-ground="sky" style="--len: 2.1">
+        <div class="stage"><div class="box">
+          <div class="slot say" data-slot="say"></div>
+          <div class="fields" aria-hidden="true">
+            <div><span data-pt="Título">Title</span><i data-slot="f0"></i></div>
+            <div><span data-pt="Edição">Issue</span><i data-slot="f1"></i></div>
+            <div><span data-pt="Nota">Grade</span><i data-slot="f2"></i></div>
+            <div><span data-pt="Preço">Price</span><i data-slot="f3"></i></div>
+          </div>
+          <article class="copy">
+            <h2>DiveIn</h2>
+            <p class="lead" data-pt="Você fala, e cada palavra cai no campo certo.">You talk, and each word lands in the right field.</p>
+            <p data-pt="Um app de Mac que ouve, move um cursor só dele, clica e digita. Antes de algo destrutivo, ele para e pergunta.">A Mac app that listens, moves its own cursor, clicks and types. Before anything destructive, it stops and asks.</p>
+            <p class="scope" data-pt="Aqui não tem número porque eu ainda não medi. Swift nativo, versão 0.1.2, macOS 15 ou mais novo, Apple Silicon.">There is no number here because I have not measured it yet. Native Swift, version 0.1.2, macOS 15 or later, Apple Silicon.</p>
+            <p class="links"><a href="https://github.com/IsraelAraujo70/divein-releases/releases/latest" target="_blank" rel="noopener" data-pt="Baixar para Mac">Download for Mac</a></p>
+          </article>
+        </div></div>
+      </section>
+
+      <section class="scene" id="agents" data-ground="cobalt" style="--len: 1.9">
+        <div class="stage"><div class="box">
+          <div class="slot n1" data-slot="n1"></div>
+          <div class="slot yours" data-slot="yours"></div>
+          <div class="slot its" data-slot="its"></div>
+          <article class="copy">
+            <h2>computer-use</h2>
+            <div>
+              <p class="lead" data-pt="O agente trabalha na janela dele. O seu teclado continua seu.">The agent works in its own window. Your keyboard stays yours.</p>
+              <p data-pt="Meu fork ganhou um modo para Mac que clica e digita em segundo plano, sem roubar o foco. Experimente: digite por cima da linha grande.">My fork gained a Mac mode that clicks and types in the background without taking focus. Try it: type over the big line.</p>
+            </div>
+            <div>
+              <p data-pt="No Linux, o GPT-6.1 Terra foi de 69% para 100% das tarefas difíceis. O Claude Sonnet 5.5, de 75% para 100%.">On Linux, GPT-6.1 Terra went from 69% to 100% of the hard tasks. Claude Sonnet 5.5 went from 75% to 100%.</p>
+              <p class="scope" data-pt="12 tarefas difíceis, 36 execuções com o Terra e 24 com o Sonnet. O modo Mac ainda não tem benchmark. O servidor Linux original é da <a href='https://github.com/agent-sh/computer-use-linux' target='_blank' rel='noopener'>agent-sh</a>.">12 hard tasks, 36 runs with Terra and 24 with Sonnet. The Mac mode has no benchmark yet. The original Linux server is by <a href="https://github.com/agent-sh/computer-use-linux" target="_blank" rel="noopener">agent-sh</a>.</p>
+              <p class="links"><a href="https://github.com/IsraelAraujo70/computer-use-linux" target="_blank" rel="noopener">GitHub</a></p>
+            </div>
+          </article>
+          <p class="shove" data-pt="Um agente que usa o seu computador também toma o seu teclado.">An agent that uses your computer also takes your keyboard.</p>
+          <div class="cover"><p class="before" data-pt="31% das tarefas difíceis falhavam">31% of hard tasks failed</p></div>
+          <input class="typing" maxlength="24" autocomplete="off" spellcheck="false" aria-label="Type here while the agent works" data-pt-aria-label="Digite aqui enquanto o agente trabalha" />
+        </div></div>
+      </section>
+
+      <section class="scene" id="monitor" data-ground="brown" style="--len: 1.9">
+        <div class="stage"><div class="box">
+          <div class="slot n1" data-slot="n1"></div>
+          <article class="copy">
+            <h2>OpenSM768</h2>
+            <div>
+              <p class="lead" data-pt="O meu segundo monitor parou de acordar a ventoinha.">My second monitor stopped waking the fan.</p>
+              <p data-pt="O app do fabricante comprimia cada quadro na CPU. Escrevi outro, que entrega o trabalho ao codificador de JPEG do próprio Mac.">The vendor’s app compressed every frame on the CPU. I wrote another one that hands the job to the Mac’s own JPEG encoder.</p>
+            </div>
+            <div>
+              <p class="scope" data-pt="De 114% de um núcleo para 8 a 11%, tela cheia em movimento, 1080p60, num M2. Versão inicial, testada em um adaptador e um Mac.">From 114% of a core to 8 to 11%, full screen in motion, 1080p60, on an M2. Early version, tested on one adapter and one Mac.</p>
+              <p class="links"><a href="https://github.com/IsraelAraujo70/open-sm768" target="_blank" rel="noopener">GitHub</a></p>
+            </div>
+          </article>
+          <div class="cover"><p class="before" data-pt="Mover uma imagem para o monitor USB gastava mais de um núcleo inteiro. Não cabe na tela.">Moving a picture to a USB monitor took more than a whole CPU core. It does not fit on the screen.</p><div class="slot n0" data-slot="n0"></div></div>
+        </div></div>
+      </section>
+
+      <section class="scene" id="moneria" data-ground="petrol" style="--len: 1.9">
+        <div class="stage"><div class="box">
+          <article class="copy">
+            <h2>Moneria</h2>
+            <div>
+              <p class="lead" data-pt="Os testes esperavam 105 segundos por uma máquina. Agora esperam 1,9.">Tests waited 105 seconds for a machine. Now they wait 1.9.</p>
+            </div>
+            <div>
+              <p data-pt="É o meu trabalho de hoje: software financeiro. Levei a CI para máquinas Spot da AWS e fiz um sandbox com gVisor para um agente que programa.">This is my job today: financial software. I moved CI to AWS Spot machines and built a gVisor sandbox for an engineering agent.</p>
+              <p class="scope" data-pt="Espera na fila da CI. O custo projetado caiu de 68 a 84%.">CI queue wait. Projected cost fell by 68 to 84%.</p>
+            </div>
+          </article>
+          <div class="slot n1" data-slot="n1"></div>
+          <div class="cover"><p class="before" data-pt="Segundos que cada teste esperava na fila da Moneria">Seconds each test stood in line at Moneria</p><div class="slot n0" data-slot="n0"></div></div>
+        </div></div>
+      </section>
+
+      <section class="flow" id="work" data-ground="petrol">
+        <h2 class="big" data-pt="Desde 2023, em escala">Since 2023, to scale</h2>
+        <ol class="years" aria-hidden="true"></ol>
+        <ol class="jobs">
+          <li data-from="2026.75" data-name="MONERIA"><h3 aria-label="Moneria"></h3><div><p><b data-pt="Engenheiro de software">Software engineer</b> <span data-pt="out 2026 até hoje">Oct 2026 to now</span></p><p class="grows" data-pt="A menor palavra é o emprego mais novo. Cresce todo dia.">The smallest word is the newest job. It grows every day.</p></div></li>
+          <li data-from="2026.25" data-name="METROPOLIS"><h3 aria-label="Metropolis Comics"></h3><div><p><b data-pt="Metropolis Comics, engenheiro full-stack e de IA, contrato">Metropolis Comics, full-stack and AI engineer, contract</b> <span data-pt="abr 2026 até hoje">Apr 2026 to now</span></p><p data-pt="O InsiderXL inteiro: leilões, faturas e um assistente que passa a conversa para uma pessoa.">All of InsiderXL: auctions, invoices, and an assistant that can hand over to a person.</p></div></li>
+          <li data-from="2025.75" data-to="2026.42" data-name="GARANTIABR"><h3 aria-label="GarantiaBR"></h3><div><p><b data-pt="Desenvolvedor Python, depois líder técnico">Python developer, then technical lead</b> <span data-pt="out 2025 a mai 2026">Oct 2025 to May 2026</span></p><p data-pt="IA que lê documentos e chama uma pessoa quando não consegue. Mais de dez fornecedores integrados.">AI that reads documents and calls a person when it can’t. More than ten providers connected.</p></div></li>
+          <li data-from="2025" data-to="2025.83" data-name="ADASISTEMAS"><h3 aria-label="AdaSistemas"></h3><div><p><b data-pt="Desenvolvedor full-stack">Full-stack developer</b> <span data-pt="jan a out 2025">Jan to Oct 2025</span></p><p data-pt="Integrações bancárias em PHP, e os primeiros testes de ponta a ponta.">Banking integrations in PHP, and the first end-to-end tests.</p></div></li>
+          <li data-from="2023.42" data-to="2025.5" data-name="FREELANCE"><h3 aria-label="Freelance"></h3><div><p><b data-pt="Desenvolvedor frontend">Frontend developer</b> <span data-pt="jun 2023 a jun 2025">Jun 2023 to Jun 2025</span></p><p data-pt="Sites em React para pequenos negócios, começando por Poços de Caldas.">React sites for small businesses, starting in Poços de Caldas, Brazil.</p></div></li>
+        </ol>
+      </section>
+
+      <section class="flow" id="more" data-ground="petrol">
+        <h2 class="big" data-pt="Também fiz">Also made</h2>
+        <ul class="others">
+          <li><a href="https://loupe.israeldeveloper.com.br" target="_blank" rel="noopener" aria-label="Loupe" data-name="LOUPE"></a><p data-pt="Reviews do GitHub e Linear num app nativo, em Rust.">GitHub reviews and Linear in one native app, in Rust.</p></li>
+          <li><a href="https://reason.israeldeveloper.com.br" target="_blank" rel="noopener" aria-label="Reason" data-name="REASON"></a><p data-pt="Documentos em que dá para desfazer a edição da IA como a de uma pessoa.">Shared documents where an AI edit can be undone like a person’s.</p></li>
+          <li><a href="https://github.com/longbridge/gpui-kit/pull/4121" target="_blank" rel="noopener" aria-label="gpui-kit pull request" data-name="GPUI-KIT"></a><p data-pt="PR aceito: leitores de tela agora leem diffs de código.">Merged PR: screen readers can now read code diffs.</p></li>
+          <li><a href="https://github.com/anomalyco/opencode/pull/11971" target="_blank" rel="noopener" aria-label="OpenCode pull request" data-name="OPENCODE"></a><p data-pt="PR aceito: opção de Wayland nativo no Linux.">Merged PR: a native Wayland option on Linux.</p></li>
+        </ul>
+      </section>
+
+      <section class="scene last" id="contact" data-ground="petrol" style="--len: 1.3">
+        <div class="stage"><div class="box">
+          <p class="none" data-pt="Rosa que sobrou: 0%.">Pink left over: 0%.</p>
+          <div class="sun">
+            <h2 data-pt="Escreva para o Israel">Write to Israel</h2>
+            <a class="mail" href="mailto:israelaraujodeoliveira@gmail.com" aria-label="israelaraujodeoliveira@gmail.com"><span class="slot" data-slot="mail"></span></a>
+            <p class="links"><a href="mailto:israelaraujodeoliveira@gmail.com">israelaraujodeoliveira@gmail.com</a><a href="https://www.linkedin.com/in/araisr/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/IsraelAraujo70" target="_blank" rel="noopener">GitHub</a><a href="https://x.com/calop1337" target="_blank" rel="noopener">X</a><a href="/israel-araujo.pdf" target="_blank" rel="noopener" data-pt="Currículo em PDF (inglês)">Résumé, PDF</a></p>
+          </div>
+        </div></div>
+      </section>
+    </main>
+
+    <aside class="dock" aria-label="Pingo" hidden>
+      <p class="asked"></p>
+      <div class="body" aria-hidden="true"></div>
+      <p class="sr" role="status"></p>
+      <form class="ask">
+        <input data-pingo-input maxlength="600" autocomplete="off" enterkeyhint="send" aria-label="Ask Pingo another question" data-pt-aria-label="Faça outra pergunta ao Pingo" placeholder="Ask Pingo" data-pt-placeholder="Pergunte ao Pingo" />
+        <button type="submit" data-pt="Perguntar">Ask</button>
+      </form>
+      <p class="hints"></p>
+      <button type="button" class="bye" data-pt="Valeu, Pingo">Thanks, Pingo</button>
+    </aside>
+  </body>
+</html>
