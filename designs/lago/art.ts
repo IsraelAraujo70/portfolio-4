@@ -175,31 +175,34 @@ function pointers(t: number, p: number, q: number) {
     ink.restore();
   }
 }
-function bids(t: number, pt: boolean) {
-  // Two streams of messages separate, shortening the path to a reply.
-  const gap = 0.25 + 0.29 * sin(t * 1.65) + 0.32;
-  for (let j = 0; j < 2; j++) {
-    const sign = j ? -1 : 1;
-    for (let k = 0; k < 19; k++) {
-      const v = ((k + t * (j ? 5 : 1.4)) % 19) / 19;
-      const x = (v - 0.5) * 8,
-        y = sign * (0.55 + gap * (1 - v) * 0.463);
-      rect(x, y, 0.26, 0.145, j ? 4 : 21, 0.72);
-      path(
-        [x + 0.04, y + 0.13, x + 0.13, y + 0.13, x + 0.04, y + 0.22],
-        j ? 4 : 21,
-      );
-    }
-  }
-  caption(pt ? "21,6" : "21.6", -1.66, 0.03, 1.14, 6);
+function bubble(x: number, y: number, c: number, d: number, sign: number) {
+  rect(x - 0.34, y - 0.21, 0.68, 0.42, c, d);
   path(
     [
-      -0.43, -0.098, 0.061, -0.098, 0.061, -0.29, 0.46, 0, 0.061, 0.29, 0.061,
-      0.098, -0.43, 0.098,
+      x - 0.2 * sign,
+      y + 0.2,
+      x + 0.06 * sign,
+      y + 0.2,
+      x - 0.24 * sign,
+      y + 0.4,
     ],
-    5,
+    c,
+    d,
   );
-  caption(pt ? "0,69" : "0.69", 1.66, 0.03, 1.14, 21);
+}
+// One line of replies crawls. The bid in the other lane has it to itself.
+function bids(t: number) {
+  for (let k = 0; k < 9; k++) {
+    const x = (((k + t * 0.35) % 9) - 4.5) * 0.86;
+    bubble(x, -0.55, k % 3 ? 4 : 5, 0.62, 1);
+    for (let j = 0; j < 2; j++)
+      rect(x - 0.22, -0.65 + j * 0.13, j ? 0.27 : 0.44, 0.05, 2, 0.9);
+  }
+  const x = ((t * 3.1) % 9) - 4.5;
+  for (let j = 0; j < 4; j++)
+    rect(x - 1.75 - 0.25 * (j % 2), 0.4 + j * 0.1, 1.2, 0.045, 12, 0.7);
+  bubble(x, 0.55, 21, 0.95, -1);
+  caption("$", x, 0.57, 0.38, 9);
 }
 function display(t: number, p: number) {
   rect(-1.8, -1, 3.6, 1.82, 7);
@@ -271,13 +274,12 @@ export function drawProject(
   mx: number,
   my: number,
   pixel: Pixel,
-  pt: boolean,
 ) {
   if (plane.width !== cols || plane.height !== rows) {
     plane.width = cols;
     plane.height = rows;
   }
-  const unit = min(cols / 8.2, (rows * ratio) / 2.42);
+  const unit = min(cols / 6.3, (rows * ratio) / 2.42);
   ink.resetTransform();
   ink.clearRect(0, 0, cols, rows);
   ink.translate(cols * 0.5, rows * 0.5);
@@ -287,7 +289,7 @@ export function drawProject(
   if (s === 1) coins(t, p);
   if (s === 2) voice(t, p);
   if (s === 3) pointers(t, p, q);
-  if (s === 4) bids(t, pt);
+  if (s === 4) bids(t);
   if (s === 5) display(t, p);
   const data = ink.getImageData(0, 0, cols, rows).data;
   for (let i = 0; i < data.length; i += 4) {

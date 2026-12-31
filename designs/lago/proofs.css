@@ -400,8 +400,26 @@
   display: grid;
   gap: 0.4em;
 }
+.load p {
+  display: grid;
+  gap: 0.1em;
+  color: var(--dim);
+  transition: color 0.2s;
+}
 .load strong {
-  font-size: clamp(44px, 11cqw, 106px);
+  font-size: clamp(26px, 6cqw, 54px);
+  letter-spacing: -0.05em;
+  transform-origin: left;
+}
+.load p.on {
+  color: var(--ink);
+}
+.load p.on strong {
+  color: var(--rust);
+}
+.load p.on span {
+  color: var(--ink);
+  font-weight: 680;
 }
 .load span {
   color: var(--dim);
@@ -474,7 +492,7 @@
     font-size: 14px;
   }
   .load strong {
-    font-size: 11cqw;
+    font-size: 8cqw;
   }
   .proof .run,
   .proof .skip-wait,

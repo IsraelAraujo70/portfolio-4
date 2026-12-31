@@ -23,7 +23,7 @@ import {
 import { createCursor } from "./cursor";
 import { cell, createArt, createField, type Box } from "./field";
 import { arrow, pointer } from "./marks";
-import { mount, type Proof } from "./proofs";
+import { conclude, mount, type Proof } from "./proofs";
 
 const get = <T extends HTMLElement = HTMLElement>(s: string) =>
   document.querySelector<T>(s)!;
@@ -46,9 +46,7 @@ const legends: Partial<Record<Destination, string>> = {
 const project = (p: (typeof projects)[number]) => {
   const legend = legends[p.id] ?? t("Interactive model", "Modelo interativo");
   return `<section id="${p.id}" class="project">
-  <div class="art"><canvas aria-hidden="true"></canvas></div>
-  <h2>${p.title}</h2>
-  <p class="what">${p.what}</p>
+  <div class="top"><div><h2>${p.title}</h2><p class="what">${p.what}</p></div><div class="art"><canvas aria-hidden="true"></canvas></div></div>
   <div class="demo"><div class="legend">${legend}</div><div class="proof" role="group" aria-label="${legend}"></div></div>
   <p class="result">${p.result}</p>
   <p class="scope">${p.note}</p>
@@ -145,7 +143,7 @@ const cursor = createCursor(tag, field.snout, field.trace, reduced);
 const proofs = new Map<string, Proof>();
 projects.forEach((p, i) => {
   const box = get("#" + p.id);
-  createArt(box.querySelector("canvas")!, i + 1, lang === "pt", reduced);
+  createArt(box.querySelector("canvas")!, i + 1, reduced);
   proofs.set(
     p.id,
     mount(box.querySelector<HTMLElement>(".proof")!, p.id, cursor),
@@ -213,6 +211,12 @@ function onScreen(el: Element) {
   const floor = innerHeight - (phone.matches ? host.offsetHeight : 0);
   return r.top + Math.min(r.height * 0.75, 260) < floor && r.bottom > 120;
 }
+// The strip on a phone has room for a short invitation only.
+const prompt = () =>
+  phone.matches && document.body.classList.contains("docked")
+    ? t("Ask Pingo", "Pergunte ao Pingo")
+    : ask;
+let request: AbortController | undefined;
 let active = "",
   held = "",
   shown = -1;
@@ -244,6 +248,7 @@ function scroll() {
     host.style.visibility = landed ? "visible" : "hidden";
     last.style.opacity = String(leave ? clamp(1 - q * 3) : 0);
     document.body.classList.toggle("docked", docking);
+    if (!request) input.placeholder = prompt();
     // On a phone the pond becomes a strip that the projects slide under.
     canvas.style.clipPath =
       phone.matches && docking
@@ -337,6 +342,7 @@ function enterSection(id: string) {
   if (id !== "work") cursor.home();
   if (held) return;
   below.textContent = "";
+  document.body.classList.remove("speaking");
   onward.hidden = true;
   if (lines[id]) say(lines[id]);
   const i = questions.findIndex(
@@ -399,14 +405,13 @@ function arrive(id: string, signal: AbortSignal) {
     look();
   });
 }
-let request: AbortController | undefined;
 function cancel() {
   request?.abort();
   request = undefined;
   held = "";
   onward.hidden = true;
   document.body.classList.remove("waiting");
-  input.placeholder = ask;
+  input.placeholder = prompt();
 }
 async function perform(plan: Answer, signal: AbortSignal) {
   const target = plan.steps.at(-1)?.target;
@@ -435,7 +440,13 @@ async function perform(plan: Answer, signal: AbortSignal) {
   await arrive(id, signal);
   if (signal.aborted) return;
   held = "";
+  document.body.classList.add("speaking");
   say(text, true);
+  // Do not suggest the question he has just answered.
+  if (questions[example].target === target) {
+    example = (example + 1) % questions.length;
+    suggest();
+  }
   if (target === "fix") {
     const mode = get<HTMLInputElement>("#refund .mode input");
     if (!mode.checked) mode.click();
@@ -471,6 +482,10 @@ async function submit(sample?: (typeof questions)[number]) {
   document.body.classList.remove("waiting");
   input.placeholder = t("Ask another question", "Faça outra pergunta");
   await perform(plan, signal);
+  const id = plan.steps[0]?.target,
+    proof = id && proofs.get(id);
+  if (proof && !signal.aborted && !reduced.matches)
+    setTimeout(() => !signal.aborted && conclude(proof, id), 1500);
 }
 const tour: [Destination, string][] = [
   [

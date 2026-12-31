@@ -421,13 +421,12 @@ function auction(s: Scene) {
 }
 
 function monitor(s: Scene) {
-  s.root.innerHTML = `<div class="screen"><div class="track"><button type="button" class="window" aria-label="${t("Move window with arrows or drag", "Mova a janela com as setas ou arraste")}"><span>${t("Drag", "Arraste")}</span></button></div><div class="load"><span>InstantView</span><strong>114%</strong><span>${t("of one CPU core", "de um núcleo da CPU")}</span></div></div>
+  s.root.innerHTML = `<div class="screen"><div class="track"><button type="button" class="window" aria-label="${t("Move window with arrows or drag", "Mova a janela com as setas ou arraste")}"><span>${t("Drag", "Arraste")}</span></button></div><div class="load"><p><span>InstantView</span><strong>114%</strong></p><p><span>OpenSM768</span><strong>${t("8–11%", "8 a 11%")}</strong></p><span>${t("of one CPU core", "de um núcleo da CPU")}</span></div></div>
   <div class="row">${option(t("Hardware JPEG", "JPEG por hardware"))}${key(again)}</div>${status}`;
   const windowButton = s.find(".window");
   const track = s.find(".track");
   const mode = s.find<HTMLInputElement>(".mode input");
-  const load = s.find(".load strong");
-  const driver = s.find(".load span");
+  const drivers = s.root.querySelectorAll(".load p");
   let x = 0.02,
     y = 0.36,
     drag = false;
@@ -436,14 +435,13 @@ function monitor(s: Scene) {
     y = Math.min(1, Math.max(0, top));
     windowButton.style.left = x * 58 + "%";
     windowButton.style.top = y * 35 + "%";
-    const name = mode.checked ? "OpenSM768" : "InstantView";
-    const value = mode.checked ? 8 + Math.round(x * 3) + "%" : "114%";
-    if (driver.textContent !== name) driver.textContent = name;
-    if (load.textContent !== value) load.textContent = value;
+    drivers.forEach((row, i) =>
+      row.classList.toggle("on", mode.checked === (i === 1)),
+    );
   };
   const hint = t(
-    "Drag or use the arrow keys. Hardware uses 8–11%.",
-    "Arraste ou use as setas. Com hardware, 8 a 11%.",
+    "Drag or use the arrow keys. Switch the driver.",
+    "Arraste ou use as setas. Troque o driver.",
   );
   function play(auto = false) {
     mode.checked = false;
@@ -522,3 +520,10 @@ export function mount(root: HTMLElement, id: Destination, cursor: Cursor) {
   return s;
 }
 export type Proof = Scene;
+// When someone asks how fast a bid is, Pingo skips to the answer himself.
+export function conclude(s: Scene, id: Destination) {
+  const button = id === "latency" && s.find<HTMLButtonElement>(".skip-wait");
+  if (!button || button.disabled) return;
+  s.point(button, 0.5, 0.7);
+  setTimeout(() => button.isConnected && button.click(), 700);
+}

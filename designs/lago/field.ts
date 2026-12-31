@@ -146,7 +146,6 @@ function copy(
 export function createArt(
   canvas: HTMLCanvasElement,
   kind: number,
-  pt: boolean,
   reduced: MediaQueryList,
 ) {
   const ctx = canvas.getContext("2d", { alpha: false })!;
@@ -175,7 +174,7 @@ export function createArt(
   };
   function paint() {
     marks.fill(0);
-    drawProject(kind, cols, rows, ratio, clock, mx, my, pixel, pt);
+    drawProject(kind, cols, rows, ratio, clock, mx, my, pixel);
     out.fill(atlas.tiles[0]);
     for (let i = 0; i < marks.length; i++)
       if (marks[i])
@@ -193,9 +192,9 @@ export function createArt(
   }
   function resize() {
     const box = canvas.parentElement!;
-    const { size, dpr } = cell();
+    const { size, dpr, phone } = cell();
     // A finer grain than the lake: these scenes are smaller on screen.
-    const s = size * 0.8;
+    const s = size * (phone ? 0.8 : 0.6);
     atlas = makeAtlas(round(s * dpr), round(s * 1.37 * dpr));
     const nextCols = floor((box.clientWidth * dpr) / atlas.cw),
       nextRows = floor((box.clientHeight * dpr) / atlas.ch);
@@ -335,11 +334,16 @@ export function createField(
     });
     const box = slot(),
       px = w / cols,
-      small = min(box.width / 5.9, box.height / (phone ? 3.75 : 4.25)) / px;
+      small =
+        (phone ? box.height / 3.35 : min(box.width / 5.9, box.height / 4.25)) /
+        px;
     pond = landscape({
       water: round((box.top / px + small * 2.95) / ratio),
       unit: small,
-      base: box.left / px + small * 2.95,
+      // On a phone his body stays off the edge, so the face can be bigger.
+      base: phone
+        ? (box.left + box.width) / px - small * 2.75
+        : box.left / px + small * 2.95,
       k: small / unit,
       end: (box.left + box.width) / px,
     });
@@ -403,7 +407,11 @@ export function createField(
     tones.fill(-1);
     for (let y = water - round((unit * 2.85) / ratio); y < water + 2; y++) {
       const v = ((water - y) * ratio) / unit;
-      for (let x = round(base - 2.88 * unit); x < base + 2.75 * unit; x++) {
+      for (
+        let x = max(0, round(base - 2.88 * unit));
+        x < min(cols, base + 2.75 * unit);
+        x++
+      ) {
         const i = y * cols + x;
         const u = (x - base) / unit;
         const lift =
