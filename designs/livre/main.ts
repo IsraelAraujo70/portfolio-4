@@ -1,3 +1,5 @@
+import pingoPhoto from "./pingo.webp";
+import yuzuPhoto from "./yuzu.webp";
 import {
   askPingo,
   prepared,
@@ -56,8 +58,8 @@ get("#app").innerHTML = `
       <p>${t('AI & systems engineer at <a href="#experience">Moneria</a>, a fintech. My agents can click in one app while you type in another.', 'Engenheiro de IA e sistemas na fintech <a href="#experience">Moneria</a>. Meus agentes clicam num app enquanto você digita em outro.')}</p>
     </div>
     <button class="animal" type="button" aria-label="${ask}. ${alt}" data-pingo-open>
-      <img class="capy" src="./pingo.webp" width="1340" height="952" alt="${alt}">
-      <img class="fruit" src="./yuzu.webp" alt="">
+      <img class="capy" src="${pingoPhoto}" width="1340" height="952" alt="${alt}">
+      <img class="fruit" src="${yuzuPhoto}" alt="">
     </button>
     <section class="question" aria-label="Pingo">
       <div class="answer" role="status" aria-live="polite"></div>
