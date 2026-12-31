@@ -478,7 +478,7 @@ function cancel() {
   input.placeholder = invitation();
 }
 async function perform(plan: Answer, signal: AbortSignal) {
-  const target = plan.steps.at(-1)?.target;
+  const target = plan.steps[0]?.target;
   const id =
     target === "fix"
       ? "refund"
@@ -550,10 +550,24 @@ async function submit(sample?: (typeof questions)[number]) {
   document.body.classList.remove("waiting");
   input.placeholder = t("Ask another question", "Faça outra pergunta");
   await perform(plan, signal);
+  follow(plan.steps, 1, signal);
   const id = plan.steps[0]?.target,
     proof = id && proofs.get(id);
   if (proof && !signal.aborted && !reduced.matches)
     setTimeout(() => !signal.aborted && conclude(proof, id), 1500);
+}
+// An answer can have more than one stop. He waits to be told to go on.
+function follow(steps: Answer["steps"], i: number, signal: AbortSignal) {
+  if (signal.aborted) return;
+  const step = steps[i];
+  onward.hidden = !step;
+  if (!step) return;
+  onward.innerHTML = t("And then?", "E depois?") + " " + arrow();
+  onward.onclick = async () => {
+    onward.hidden = true;
+    await perform({ live: true, steps: [step], reply: step.caption }, signal);
+    follow(steps, i + 1, signal);
+  };
 }
 const tour: [Destination, string][] = [
   [

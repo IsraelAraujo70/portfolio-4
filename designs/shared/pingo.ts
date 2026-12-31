@@ -43,5 +43,5 @@ export async function askPingo(text: string, lang: Lang, focus: Destination | nu
   // "Who" matches almost any question about Israel, so it gets the last word.
   const known = prepared.find((p) => p.id !== "who" && p.match.test(text)) ?? prepared.find((p) => p.match.test(text));
   if (known) return answerFrom(known, lang);
-  return { live: false, steps: [], cards: [], reply: lang === "pt" ? "Sem a IA ligada eu só sei falar dos projetos do Israel. Tenta me perguntar de um deles." : "With the AI switched off I only know Israel’s projects. Try asking me about one of them." };
+  return { live: false, steps: [], cards: [], reply: lang === "pt" ? "Agora eu só consigo falar dos projetos do Israel. Tenta me perguntar de um deles." : "Right now I can only talk about Israel’s projects. Try asking me about one of them." };
 }

@@ -209,7 +209,7 @@ test("card, block and row limits apply even to well-formed HTML", () => {
   assert.equal(first.items.length, 6);
 });
 
-test("OpenRouter request pins DeepSeek, validates the reply and omits model HTML from the browser response", async (t) => {
+test("OpenRouter request pins the free GLM, validates the reply and omits model HTML from the browser response", async (t) => {
   const controller = new AbortController();
   let response: unknown = {
     reply: reply.reply,
@@ -221,7 +221,7 @@ test("OpenRouter request pins DeepSeek, validates the reply and omits model HTML
     assert.equal(init.redirect, "error");
     assert.equal(init.signal, controller.signal);
     const body = JSON.parse(String(init.body));
-    assert.equal(body.model, "deepseek/deepseek-v4.1-flash-1214");
+    assert.equal(body.model, "~z-ai/glm-latest:free");
     assert.equal(body.response_format.type, "json_schema");
     assert.deepEqual(JSON.parse(body.messages[1].content), question);
     return Response.json({
