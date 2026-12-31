@@ -1,3 +1,5 @@
+import pingoPhoto from "./pingo.webp";
+import yuzuPhoto from "./yuzu.webp";
 import { mount } from "./proofs";
 import {
   askPingo,
@@ -57,8 +59,8 @@ get("#app").innerHTML = `
       <p>${t('AI & systems engineer at <a href="#experience">Moneria</a>, a fintech. My agents can click in one app while you type in another.', 'Engenheiro de IA e sistemas na fintech <a href="#experience">Moneria</a>. Meus agentes clicam num app enquanto você digita em outro.')}</p>
     </div>
     <button class="animal" type="button" aria-label="${ask}. ${alt}" data-pingo-open>
-      <img class="capy" src="./pingo.webp" width="1475" height="1070" alt="${alt}">
-      <img class="fruit" src="./yuzu.webp" alt="">
+      <img class="capy" src="${pingoPhoto}" width="1475" height="1070" alt="${alt}">
+      <img class="fruit" src="${yuzuPhoto}" alt="">
     </button>
     <div class="answer" role="status" aria-live="polite"></div>
     <section class="question" aria-label="Pingo">
@@ -77,6 +79,7 @@ get("#app").innerHTML = `
 const stage = get("#stage");
 const input = get<HTMLInputElement>("#ask");
 const answer = get(".answer");
+const question = get(".question");
 const mobile = window.matchMedia("(max-width: 820px)");
 const still = window.matchMedia("(prefers-reduced-motion: reduce)");
 const guide = createGuide();
@@ -203,12 +206,12 @@ let dispose: (() => void) | undefined;
 const lines: Record<Destination, string> = {
   work: "",
   refund: t(
-    "I’ll press Buy once. Watch the total. Then try checking and marking together.",
-    "Vou comprar uma vez. Veja o total. Depois, tente conferir e marcar de uma vez.",
+    "One click to refund $40. Watch the total, then try it in one step.",
+    "Um clique para devolver US$ 40. Veja o total e teste em um passo só.",
   ),
   fix: t(
-    "This time, only one request can claim the order.",
-    "Agora só um pedido consegue reservar a cobrança.",
+    "Only the first request can refund the payment.",
+    "Agora só o primeiro pedido consegue devolver o dinheiro.",
   ),
   divein: t(
     "I’ll fill out the form. You decide whether to save it.",
@@ -223,8 +226,8 @@ const lines: Record<Destination, string> = {
     "Um lance, dois caminhos. A espera é em tempo real. Pode pular.",
   ),
   monitor: t(
-    "I’ll move the window twice. Try dragging it yourself.",
-    "Vou mover a janela duas vezes. Tente arrastar também.",
+    "Drag the window. Compare InstantView with Israel’s driver.",
+    "Arraste a janela. Compare o InstantView com o driver do Israel.",
   ),
   experience: t(
     "Israel started with small business sites in Poços de Caldas.",
@@ -239,6 +242,36 @@ const lines: Record<Destination, string> = {
     "Dois apps e dois PRs aceitos.",
   ),
 };
+// Keep the keyboard order in sync with the layout. Tapping Pingo still
+// takes the visitor directly to the question, wherever it sits.
+function positionQuestion() {
+  const parent =
+    mobile.matches && current !== "work" ? get("main") : get(".host");
+  if (parent !== question.parentElement) parent.append(question);
+}
+mobile.addEventListener("change", positionQuestion);
+
+// The shared example describes a charge. This model follows the refund
+// that actually happened at Moneria, including in the offline answer.
+const questions = prepared.map((item) =>
+  item.id === "bug"
+    ? ({
+        ...item,
+        ask: [
+          "How can a refund happen twice?",
+          "Como um reembolso sai em dobro?",
+        ],
+        reply: [
+          "Both requests checked before either recorded the refund. Anabasis found that order of events in a model at Moneria.",
+          "Os dois pedidos conferiram o pagamento antes de qualquer um registrar a devolução. O Anabasis encontrou essa sequência num modelo na Moneria.",
+        ],
+      } satisfies typeof item)
+    : item,
+);
+let example = 0;
+function suggest() {
+  get(".example").textContent = questions[example].ask[lang === "pt" ? 1 : 0];
+}
 function show(id: Destination, fromPingo = false, initial = false) {
   dispose?.();
   dispose = undefined;
@@ -246,6 +279,17 @@ function show(id: Destination, fromPingo = false, initial = false) {
   document.body.classList.toggle("inner", id !== "work");
   get("footer div").innerHTML = id === "contact" ? "" : socials;
   current = id;
+  positionQuestion();
+  const subject =
+    id === "fix"
+      ? "refund"
+      : id === "work"
+        ? "latency"
+        : id === "open-source"
+          ? "agents"
+          : id;
+  example = questions.findIndex((item) => item.target === subject);
+  suggest();
   document.body.dataset.page = id;
   stage.classList.toggle("detail", id !== "work");
   get<HTMLAnchorElement>(".lang").hash = "#" + id;
@@ -311,9 +355,14 @@ function localAnswer(text: string, fallback: Answer): Answer {
     return focus(
       "fix",
       t(
-        "In the small model, checking and marking the payment become one step. All four event orders charge once.",
-        "No modelo pequeno, conferir e marcar o pagamento vira um passo só. Nas quatro ordens de eventos a cobrança acontece uma vez.",
+        "Checking and marking the refund in one step prevents a second refund in this model.",
+        "Neste modelo, conferir e marcar o reembolso num passo só impede a segunda devolução.",
       ),
+    );
+  if (fallback.steps[0]?.target === "refund")
+    return answerFrom(
+      questions.find((item) => item.target === "refund")!,
+      lang,
     );
   return fallback;
 }
@@ -402,19 +451,14 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-let example = 4;
-const suggest = () => {
-  get(".example").textContent = prepared[example].ask[lang === "pt" ? 1 : 0];
-};
-suggest();
 get(".shuffle").onclick = () => {
-  example = (example + 1) % prepared.length;
+  example = (example + 1) % questions.length;
   suggest();
 };
 get(".example").onclick = () =>
   void request(
-    prepared[example].ask[lang === "pt" ? 1 : 0],
-    answerFrom(prepared[example], lang),
+    questions[example].ask[lang === "pt" ? 1 : 0],
+    answerFrom(questions[example], lang),
   );
 get<HTMLFormElement>("form").onsubmit = (e) => {
   e.preventDefault();
@@ -476,6 +520,4 @@ async function request(question: string, known?: Answer, station = -1) {
     show(current, true);
     guide.pointAt(null);
   }
-  example = (example + 1) % prepared.length;
-  suggest();
 }

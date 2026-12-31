@@ -272,17 +272,13 @@ form:focus-within {
 form:focus-within button {
   color: var(--orange);
 }
-form:has(input:focus:placeholder-shown):before {
-  content: "";
-  height: 1.15em;
-  border-left: 3px solid var(--orange);
-  margin-right: 0.32em;
-}
 form input:focus:placeholder-shown {
-  caret-color: transparent;
+  background: linear-gradient(var(--orange), var(--orange)) 0 center / 3px
+    0.98em no-repeat;
 }
 form input:focus::placeholder {
   color: var(--dim);
+  text-indent: 0.28em;
 }
 input {
   outline: 0;
@@ -412,6 +408,9 @@ form button:hover {
 .back svg,
 .pager svg {
   width: 1.34em;
+}
+footer > span {
+  padding-block: 8px;
 }
 footer {
   padding-bottom: clamp(20px, 3.4vh, 46px);
@@ -763,7 +762,7 @@ small {
 .inner main {
   grid-template-columns: 30% 61%;
   align-items: start;
-  padding-block: clamp(32px, 6vh, 80px) 3vh;
+  padding-block: clamp(32px, 4vh, 80px) 2vh;
 }
 .inner .host {
   align-self: start;
@@ -824,7 +823,7 @@ small {
   align-items: center;
   gap: 0.27em;
   font-size: clamp(44px, 4.7vw, 85px);
-  margin: clamp(19px, 3.2vh, 46px) 0 16px;
+  margin: clamp(18px, 2vh, 46px) 0 16px;
 }
 .big-mark {
   width: 0.85em;
@@ -851,8 +850,11 @@ small {
 .detail .links {
   margin-top: 0.6em;
 }
-.jobs li {
-  padding: 0.78em 0;
+@media (min-width: 821px) {
+  .jobs li {
+    padding: 0.42em 0;
+    row-gap: 1px;
+  }
 }
 
 @media (min-width: 821px) and (max-width: 1080px) {
@@ -904,12 +906,12 @@ small {
     grid-template-columns: 1.18em minmax(0, 1fr) 0.75em;
   }
   .inner main {
-    padding-top: 18px;
+    padding-top: 12px;
   }
   .inner .host {
     display: grid;
-    grid-template-columns: 34% 1fr;
-    gap: 0 8%;
+    grid-template-columns: 27% 1fr;
+    gap: 0 7%;
     position: static;
     align-items: center;
   }
@@ -917,22 +919,20 @@ small {
     display: none;
   }
   .inner .animal {
-    width: 72%;
-    margin: 0 0 0 9%;
+    width: 70%;
+    margin: 0 0 0 12%;
   }
   .inner #tag {
-    font-size: 10px;
-    padding: 3px 4px;
+    opacity: 0;
   }
   .inner .answer {
     font-size: clamp(14px, 3.85vw, 18px);
-    min-height: 7.65em;
+    min-height: 4em;
     align-content: center;
     line-height: 1.26;
   }
   .inner .question {
-    grid-column: 1/-1;
-    margin-top: 4px;
+    margin-block: 24px 12px;
   }
   .inner form input {
     font-size: clamp(17px, 4.8vw, 22px);
@@ -944,7 +944,7 @@ small {
     padding-block: 8px;
   }
   .inner #stage {
-    margin-top: 17px;
+    margin-top: 10px;
   }
   .inner .pager,
   .detail > .back {
@@ -953,7 +953,7 @@ small {
   }
   .inner .detail h2 {
     font-size: clamp(34px, 10vw, 54px);
-    margin: 22px 0 12px;
+    margin: 12px 0;
   }
   .inner .detail .what {
     font-size: 17px;
@@ -961,5 +961,6 @@ small {
   .inner .detail .scope,
   .inner .detail .result {
     font-size: 15px;
+    margin-top: 0.7em;
   }
 }

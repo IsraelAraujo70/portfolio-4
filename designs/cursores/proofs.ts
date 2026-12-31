@@ -12,8 +12,9 @@ const key = (label: string, cls = "run") =>
 const option = (label: string, on = false) =>
   `<label class="mode"><input type="checkbox" ${on ? "checked" : ""}><span>${label}</span></label>`;
 const status = '<p class="state" role="status"></p>';
-const amount = (n: number) =>
-  n.toFixed(2).replace(".", lang === "pt" ? "," : ".");
+// The tabular set also widens punctuation. Keep only the digits monospaced.
+const seconds = (ms: number) =>
+  (ms / 1000).toFixed(2).replace(".", `<span>${t(".", ",")}</span>`);
 
 // One clock per mounted proof. Pointer flight and the model stop together when
 // hidden. A manual action replaces its pending automatic counterpart.
@@ -34,7 +35,7 @@ class Scene {
     this.root = root;
     this.actor.className = "actor";
     this.actor.setAttribute("aria-hidden", "true");
-    this.actor.innerHTML = `<svg viewBox="0 0 40 42"><path d="${pointer}"/></svg><span>Pingo</span>`;
+    this.actor.innerHTML = `<svg viewBox="0 0 40 42"><path d="${pointer}"/></svg>`;
     document.body.append(this.actor);
     this.observer = new IntersectionObserver(([entry]) => {
       this.visible = entry.isIntersecting;
@@ -83,7 +84,6 @@ class Scene {
     this.tick = undefined;
     cancelAnimationFrame(this.frame);
     this.actor.removeAttribute("style");
-    document.body.classList.remove("operating");
     this.root.querySelector(".pressed")?.classList.remove("pressed");
   }
   point(el: HTMLElement, progress = 1, fx = 0.82, fy = 0.8) {
@@ -96,16 +96,10 @@ class Scene {
       start.top +
       (end.top + end.height * fy - start.top) * f -
       50 * Math.sin(f * Math.PI);
-    this.actor.style.transform = `translate(${Math.min(innerWidth - 30, x) + scrollX}px,${y + scrollY}px)`;
+    const right =
+      this.root.getBoundingClientRect().right - this.actor.offsetWidth;
+    this.actor.style.transform = `translate(${Math.min(right, x) + scrollX}px,${y + scrollY}px)`;
     this.actor.style.opacity = "1";
-    this.actor.classList.toggle("flip", x > innerWidth - 86);
-    this.actor.classList.toggle(
-      "compact",
-      el.tagName === "INPUT" ||
-        el.classList.contains("rail") ||
-        el.classList.contains("run"),
-    );
-    document.body.classList.add("operating");
   }
   play(target: HTMLElement, auto: boolean, run: Tick) {
     this.rest();
@@ -137,11 +131,11 @@ class Scene {
 }
 
 function shop(s: Scene, fixed: boolean) {
-  const buy = t("Buy $40", "Comprar US$ 40");
+  const refund = t("Refund $40", "Devolver US$ 40");
   const check = t("Check", "Conferir");
-  const paid = t("Already paid", "Já pago");
+  const refunded = t("Already refunded", "Já devolvido");
   s.root.innerHTML = `<div class="checkout">
-    ${key(buy)}
+    ${key(refund)}
     <svg class="fork" viewBox="0 0 90 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 55 C55 55 35 6 90 6 M0 55 C55 55 35 104 90 104" fill="none" stroke="currentColor" stroke-width="2"/></svg>
     <div class="ledger"><span></span><span></span></div><strong class="total"></strong>
     </div><div class="row">${option(t("Look and mark in one step", "Conferir e marcar num passo só"), fixed)}${status}</div>`;
@@ -152,48 +146,48 @@ function shop(s: Scene, fixed: boolean) {
   function run(auto = false) {
     one.textContent = two.textContent = check;
     total.textContent = "$0";
-    s.report(t("One order", "Um pedido"));
+    s.report(t("One payment", "Um pagamento"));
     two.classList.remove("double");
     const atomic = mode.checked;
     // The two requests can read before either writes. With the atomic
-    // claim, reserving the order happens inside that first read.
+    // claim, marking the refund happens inside that first read.
     let claimed = false,
-      charges = 0;
+      refunds = 0;
     const claim = () => {
       if (claimed) return false;
       if (atomic) claimed = true;
       return true;
     };
-    const debit = (row: HTMLElement, authorized: boolean) => {
+    const credit = (row: HTMLElement, authorized: boolean) => {
       if (!authorized) {
-        row.textContent = paid;
+        row.textContent = refunded;
         return;
       }
       claimed = true;
-      charges++;
-      row.textContent = "−$40";
-      row.classList.toggle("double", charges > 1);
-      total.textContent = "$" + charges * 40;
+      refunds++;
+      row.textContent = t("$40 refunded", "US$ 40 devolvidos");
+      row.classList.toggle("double", refunds > 1);
+      total.textContent = "$" + refunds * 40;
     };
     let authorized: boolean[] = [];
     let applied = 0;
     s.play(btn, auto, (ms) => {
       if (!authorized.length) {
         authorized = [claim(), claim()];
-        one.textContent = t("Unpaid", "Em aberto");
-        two.textContent = authorized[1] ? one.textContent : paid;
+        one.textContent = t("Not refunded", "Sem reembolso");
+        two.textContent = authorized[1] ? one.textContent : refunded;
         s.report(t("Two requests", "Dois pedidos"));
       }
       if (ms >= 420 && applied === 0) {
-        debit(one, authorized[0]);
+        credit(one, authorized[0]);
         applied++;
       }
       if (ms < 860) return false;
-      debit(two, authorized[1]);
+      credit(two, authorized[1]);
       s.report(
-        charges === 1
-          ? t("One charge", "Uma cobrança")
-          : t("Two charges", "Duas cobranças"),
+        refunds === 1
+          ? t("One refund", "Um reembolso")
+          : t("Two refunds", "Dois reembolsos"),
       );
       return true;
     });
@@ -389,11 +383,13 @@ function agents(s: Scene) {
 }
 
 function auction(s: Scene) {
+  const slow = 21600,
+    fast = 690;
   const labels = [
     t("Shared queue", "Fila única"),
     t("Two queues", "Duas filas"),
   ];
-  s.root.innerHTML = `<div class="races">${labels.map((label, i) => `<div class="lane"><span>${label}</span><div class="rail">${Array.from({ length: 23 }, () => "<i></i>").join("")}<b></b></div><strong>${amount([21.6, 0.69][i])} s</strong></div>`).join("")}</div>
+  s.root.innerHTML = `<div class="races">${labels.map((label, i) => `<div class="lane"><span>${label}</span><div class="rail">${Array.from({ length: 23 }, () => "<i></i>").join("")}<b></b></div><strong>${seconds([slow, fast][i])} s</strong></div>`).join("")}</div>
     <div class="row">${key(t("Bid", "Dar lance"))}${status}${key(t("Skip wait", "Pular espera"), "skip-wait")}</div>`;
   const [shared, split] = s.root.querySelectorAll<HTMLElement>(".lane");
   const skip = s.find<HTMLButtonElement>(".skip-wait");
@@ -408,19 +404,19 @@ function auction(s: Scene) {
     split.style.setProperty("--progress", "0%");
     s.report(t("Bid ready", "Lance pronto"));
     s.play(bid, auto, (ms) => {
-      const elapsed = ms + (skipFirst ? 21600 : 0);
-      const finished = elapsed >= 22290;
-      const second = elapsed >= 21600;
-      if (auto && !second) s.point(rail, 1, Math.min(1, elapsed / 21600), 0.7);
+      const elapsed = ms + (skipFirst ? slow : 0);
+      const finished = elapsed >= slow + fast;
+      const second = elapsed >= slow;
+      if (auto && !second) s.point(rail, 1, Math.min(1, elapsed / slow), 0.7);
       if (auto && second && !finished)
-        s.point(express, 1, (elapsed - 21600) / 690, 0.75);
+        s.point(express, 1, (elapsed - slow) / slow, 0.75);
       shared.style.setProperty(
         "--progress",
-        Math.min(100, (100 * elapsed) / 21600) + "%",
+        Math.min(100, (100 * elapsed) / slow) + "%",
       );
       split.style.setProperty(
         "--progress",
-        Math.max(0, Math.min(100, (100 * (elapsed - 21600)) / 690)) + "%",
+        Math.max(0, (100 * Math.min(fast, elapsed - slow)) / slow) + "%",
       );
       shared.classList.toggle("done", second);
       split.classList.toggle("done", finished);
@@ -428,7 +424,7 @@ function auction(s: Scene) {
       if (finished) s.report(t("Both answered", "Respondidos"));
       else if (second) s.report(t("Bid sent", "Lance enviado"));
       else {
-        const remaining = Math.ceil((21600 - elapsed) / 1000);
+        const remaining = Math.ceil((slow - elapsed) / 1000);
         s.report(
           t(
             remaining + " s left",
@@ -445,12 +441,13 @@ function auction(s: Scene) {
 }
 
 function monitor(s: Scene) {
-  s.root.innerHTML = `<div class="screen"><div class="track"><button type="button" class="window" aria-label="${t("Move window with arrows or drag", "Mova a janela com as setas ou arraste")}"><span></span></button></div><div class="load"><strong>114%</strong><span>${t("of one CPU core", "de um núcleo da CPU")}</span></div></div>
+  s.root.innerHTML = `<div class="screen"><div class="track"><button type="button" class="window" aria-label="${t("Move window with arrows or drag", "Mova a janela com as setas ou arraste")}"><span>${t("Drag", "Arraste")}</span></button></div><div class="load"><span>InstantView</span><strong>114%</strong><span>${t("of one CPU core", "de um núcleo da CPU")}</span></div></div>
   <div class="row">${option(t("Hardware JPEG", "JPEG por hardware"))}${key(again)}</div>${status}`;
   const windowButton = s.find(".window");
   const track = s.find(".track");
   const mode = s.find<HTMLInputElement>(".mode input");
   const load = s.find(".load strong");
+  const driver = s.find(".load span");
   let x = 0.02,
     y = 0.36,
     drag = false;
@@ -459,7 +456,10 @@ function monitor(s: Scene) {
     y = Math.min(1, Math.max(0, top));
     windowButton.style.left = x * 58 + "%";
     windowButton.style.top = y * 35 + "%";
-    load.textContent = mode.checked ? 8 + Math.round(x * 3) + "%" : "114%";
+    const name = mode.checked ? "OpenSM768" : "InstantView";
+    const value = mode.checked ? 8 + Math.round(x * 3) + "%" : "114%";
+    if (driver.textContent !== name) driver.textContent = name;
+    if (load.textContent !== value) load.textContent = value;
   };
   const hint = t(
     "Drag or use the arrow keys. Hardware uses 8–11%.",
@@ -468,13 +468,19 @@ function monitor(s: Scene) {
   function play(auto = false) {
     mode.checked = false;
     s.report(hint);
+    move(0.02, 0.36);
+    if (reduced.matches) {
+      s.root.dataset.phase = "manual";
+      return;
+    }
     s.play(windowButton, auto, (ms) => {
-      const second = ms >= 1330;
+      const firstPass = 3000;
+      const second = ms >= firstPass;
       mode.checked = second;
-      const p = Math.min(1, second ? (ms - 1330) / 1300 : ms / 1330);
+      const p = Math.min(1, second ? (ms - firstPass) / 1500 : ms / firstPass);
       move(second ? 1 - p * 0.74 : p, 0.5 + 0.44 * Math.sin(p * Math.PI * 2));
       s.point(windowButton, 1, 0.58, 0.43);
-      return ms >= 2630;
+      return ms >= firstPass + 1500;
     });
   }
   function manual() {
@@ -524,7 +530,6 @@ function monitor(s: Scene) {
     }
   };
   s.find(".run").onclick = () => play();
-  move(x, y);
   play(true);
 }
 export function mount(root: HTMLElement, id: Destination) {
