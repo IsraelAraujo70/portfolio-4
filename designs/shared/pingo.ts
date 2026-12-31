@@ -19,7 +19,7 @@ export const prepared: Prepared[] = [
     reply: ["In a staging test with 1,000 invited people, the median reply to a bid fell from 21.6 seconds to 0.69.", "Num teste em homologação com 1.000 convidados, a resposta mediana a um lance caiu de 21,6 segundos para 0,69."] },
   { id: "monitor", ask: ["Why write a display driver?", "Por que fazer um driver de tela?"], match: /sm768|driver|monitor|display|tela|cpu|fan|ventoinha/i, target: "monitor",
     reply: ["Because the vendor’s app used 114% of a CPU core to move a picture. Israel’s uses 8 to 11%.", "Porque o app do fabricante gastava 114% de um núcleo para mover uma imagem. O do Israel gasta de 8 a 11%."] },
-  { id: "contact", ask: ["How do I reach him?", "Como falo com ele?"], match: /contact|email|e-mail|hire|contrat|reach|contato|linkedin/i, target: "contact",
+  { id: "contact", ask: ["How do I reach him?", "Como falo com ele?"], match: /contact|email|e-mail|hire|contrat|reach|contato|fal(o|ar) com|linkedin/i, target: "contact",
     reply: ["Write to israelaraujodeoliveira@gmail.com.", "Escreva para israelaraujodeoliveira@gmail.com."] },
 ];
 const pick = (lang: Lang) => (lang === "pt" ? 1 : 0);
