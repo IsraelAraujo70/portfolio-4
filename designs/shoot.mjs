@@ -1,7 +1,7 @@
-// node designs/shoot.mjs <url> <outdir> — what the judges see: scroll strip on desktop and phone, plus Pingo.
+// node designs/shoot.mjs <url> <outdir> [hash,hash] — what the judges see: scroll strip on desktop and phone, plus Pingo.
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-const [url, out] = process.argv.slice(2);
+const [url, out, stops = ""] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const errors = [];
@@ -20,6 +20,12 @@ for (const [name, options] of [["desktop", { viewport: { width: 1440, height: 90
     await page.waitForTimeout(1600);
     await page.screenshot({ path: `${out}/${name}-${String(i).padStart(2, "0")}.png`, timeout: 60000 });
   }
+  for (const stop of stops.split(",").filter(Boolean)) {
+    await page.evaluate((hash) => { location.hash = hash; }, stop);
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${out}/${name}-stop-${stop}.png`, timeout: 60000 });
+  }
+  if (stops) { await page.goto(url, { waitUntil: "load" }); await page.waitForTimeout(3000); }
   // Contract: [data-pingo-open] opens Pingo, [data-pingo-input] takes the question.
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForTimeout(1200);
