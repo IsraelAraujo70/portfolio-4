@@ -20,6 +20,8 @@ function connect({ middlewares }: ViteDevServer | PreviewServer) {
 }
 
 export default defineConfig({
+  // The production server only allows fonts from its own origin, not data: URLs.
+  build: { assetsInlineLimit: 0 },
   plugins: [
     {
       name: "pingo",

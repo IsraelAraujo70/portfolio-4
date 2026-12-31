@@ -8,7 +8,14 @@ const pingo = createPingoHandler(
   askPingo,
   process.env.TRUST_PROXY === "1",
 );
-const assets = sirv("dist", { etag: true });
+const assets = sirv("dist", {
+  etag: true,
+  // sirv does not know .ico, and nosniff makes browsers refuse an unnamed type.
+  setHeaders: (response, path) => {
+    if (path.endsWith(".ico"))
+      response.setHeader("Content-Type", "image/x-icon");
+  },
+});
 const port = Number(process.env.PORT || 3000);
 const server = createServer((request, response) => {
   response.setHeader("X-Content-Type-Options", "nosniff");

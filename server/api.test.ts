@@ -3,21 +3,18 @@ import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { createPingoHandler } from "./api.ts";
-import { readCards } from "./cards.ts";
-import { askPingo } from "./pingo.ts";
+import { askPingo, models } from "./pingo.ts";
 import type { Question } from "./protocol.ts";
 
 const question: Question = {
-  mode: "ask",
-  text: "How does Hail work?",
+  text: "How does DiveIn work?",
   lang: "en",
-  focus: "hail",
+  focus: "divein",
   recent: [],
 };
 const reply: Awaited<ReturnType<typeof askPingo>> = {
-  reply: "Hail fills comic inventory by voice.",
-  steps: [{ target: "hail", caption: "See a sample." }],
-  cards: [],
+  reply: "DiveIn fills forms by voice.",
+  steps: [{ target: "divein", caption: "See a sample." }],
 };
 const basic: typeof askPingo = async () => reply;
 async function listen(
@@ -168,109 +165,60 @@ test(
   },
 );
 
-test("only approved HTML blocks are projected to data, with no executable markup or external targets", () => {
-  const markup = `<section><h3>Demo</h3>
-    <img src="/unused"><script>ignored()</script>
-    <p style="color:red" class="unknown">Good <a href="https://example.org">link</a>text</p>
-    <button data-go="fix" onclick="ignored()">Try</button>
-    <button data-go="https://example.org">Off-site</button>
-    <figure data-plot="bid" data-value="9"></figure><figure data-plot="unknown"></figure>
-    <input type="range" aria-label="Amount" value="100" data-factor="2">
-    <input type="range" aria-label="Invalid" value="0" data-factor="-1">
-    </section>`;
-  assert.deepEqual(readCards(markup), [
-    {
-      title: "Demo",
-      blocks: [
-        { kind: "p", text: "Good text" },
-        { kind: "button", label: "Try", target: "fix" },
-        { kind: "figure", plot: "bid" },
-        { kind: "range", label: "Amount", value: 100, factor: 2 },
-      ],
-    },
-  ]);
-  assert.deepEqual(readCards("no cards"), []);
-  assert.deepEqual(readCards(markup.repeat(8)), []);
-});
-
-test("card, block and row limits apply even to well-formed HTML", () => {
-  const list = "<ol>" + "<li>step</li>".repeat(7) + "</ol>";
-  const cards = readCards(
-    (
-      "<section><h3>Card</h3>" +
-      list +
-      "<p>x</p>".repeat(6) +
-      "</section>"
-    ).repeat(5),
-  );
-  assert.equal(cards.length, 3);
-  assert.equal(cards[0].blocks.length, 5);
-  const first = cards[0].blocks[0];
-  assert.ok(first.kind === "ol");
-  assert.equal(first.items.length, 6);
-});
-
-test("OpenRouter request pins DeepSeek, validates the reply and omits model HTML from the browser response", async (t) => {
-  const controller = new AbortController();
-  let response: unknown = {
-    reply: reply.reply,
-    steps: reply.steps,
-    html: "<section><h3>Voice</h3><ol><li>Listen</li><li>Fill</li></ol></section>",
-  };
+// Answers each model in turn, and records who was asked.
+function provider(t: TestContext, answer: (model: string) => Response) {
+  const asked: string[] = [];
   t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
     assert.equal(url, "https://openrouter.ai/api/v1/chat/completions");
     assert.equal(init.redirect, "error");
-    assert.equal(init.signal, controller.signal);
     const body = JSON.parse(String(init.body));
-    assert.equal(body.model, "deepseek/deepseek-v4.1-flash-1214");
     assert.equal(body.response_format.type, "json_schema");
     assert.deepEqual(JSON.parse(body.messages[1].content), question);
-    return Response.json({
-      choices: [{ message: { content: JSON.stringify(response) } }],
-    });
+    asked.push(body.model);
+    return answer(body.model);
   });
-  const generate = () => askPingo(question, "testing", controller.signal);
-  const plan = await generate();
-  assert.ok(!("html" in plan));
-  assert.deepEqual(plan.cards, [
-    { title: "Voice", blocks: [{ kind: "ol", items: ["Listen", "Fill"] }] },
-  ]);
-  response = {
-    reply: "unsupported",
-    steps: [{ target: "unlisted", caption: "Go" }],
-    html: "",
-  };
+  return asked;
+}
+const says = (content: unknown) =>
+  Response.json({
+    choices: [{ message: { content: JSON.stringify(content) } }],
+  });
+const generate = () =>
+  askPingo(question, "testing", new AbortController().signal);
+
+test("the free model answers alone when it can, and its reply is validated", async (t) => {
+  let content: unknown = reply;
+  const asked = provider(t, () => says(content));
+  assert.deepEqual(await generate(), reply);
+  assert.deepEqual(asked, [models.free]);
+  content = { reply: "unsupported", steps: [{ target: "x", caption: "Go" }] };
   await assert.rejects(generate);
-  response = { reply: "extra field", steps: [], html: "", url: "unlisted" };
+  content = { reply: "extra field", steps: [], url: "unlisted" };
   await assert.rejects(generate);
 });
 
-test("a chart from another project is dropped, and a card left empty goes with it", async (t) => {
-  const html =
-    '<section><h3>Before and after</h3><figure data-plot="bid"></figure></section>' +
-    '<section><h3>Checker</h3><figure data-plot="checker"></figure><p>CI runtime.</p></section>';
-  let steps = [{ target: "fix", caption: "Run the atomic claim." }];
-  t.mock.method(globalThis, "fetch", async () =>
-    Response.json({
-      choices: [
-        {
-          message: {
-            content: JSON.stringify({ reply: "Fixed.", steps, html }),
-          },
-        },
-      ],
-    }),
+test("the paid model is asked only when the free one is full", async (t) => {
+  const asked = provider(t, (model) =>
+    model === models.free ? new Response(null, { status: 429 }) : says(reply),
   );
-  const ask = () => askPingo(question, "testing", new AbortController().signal);
-  assert.deepEqual(
-    (await ask()).cards.map((card) => card.title),
-    ["Checker"],
+  assert.deepEqual(await generate(), reply);
+  assert.deepEqual(asked, [models.free, models.paid]);
+});
+
+test("without credit the free model gets a second chance, then it gives up", async (t) => {
+  const asked = provider(
+    t,
+    (model) =>
+      new Response(null, { status: model === models.free ? 429 : 402 }),
   );
-  steps = [{ target: "latency", caption: "See the bids." }];
-  assert.deepEqual((await ask()).cards, [
-    { title: "Before and after", blocks: [{ kind: "figure", plot: "bid" }] },
-    { title: "Checker", blocks: [{ kind: "p", text: "CI runtime." }] },
-  ]);
+  await assert.rejects(generate, /429/);
+  assert.deepEqual(asked, [models.free, models.paid, models.free]);
+});
+
+test("a failure that is not about room is never sent to the paid model", async (t) => {
+  const asked = provider(t, () => new Response(null, { status: 500 }));
+  await assert.rejects(generate, /500/);
+  assert.deepEqual(asked, [models.free]);
 });
 
 test("the page language reaches the model, whatever language the question is in", async (t) => {

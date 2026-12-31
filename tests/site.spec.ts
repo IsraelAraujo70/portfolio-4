@@ -1,102 +1,179 @@
-import { expect, test } from "@playwright/test";
-test("local identity and interactive landscape", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Israel Araújo",
-  );
-  await expect(page.locator("time")).toHaveText(/^\d\d:\d\d$/);
-  await expect(page.locator("header")).toContainText("Ouro Fino");
+import { expect, test, type Page } from "@playwright/test";
+
+const projects = ["refund", "divein", "agents", "latency", "monitor"];
+const scene = (page: Page) => page.locator("body").getAttribute("data-scene");
+async function visit(page: Page, path: string) {
+  await page.goto(path);
   await page.evaluate(() => document.fonts.ready);
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
-  const lake = page.locator("#lake");
-  const initial = await lake.screenshot();
-  await page.getByRole("slider").press("Home");
-  await expect
-    .poll(async () => initial.equals(await lake.screenshot()))
-    .toBe(false);
-});
-test("project navigation works with keyboard and restores focus", async ({
-  page,
+}
+const ask = async (page: Page, text: string) => {
+  await page.fill("#ask", text);
+  await page.press("#ask", "Enter");
+};
+
+for (const lang of ["en", "pt"])
+  test(`fits the screen with no errors or outside requests in ${lang}`, async ({
+    page,
+    baseURL,
+  }) => {
+    const problems: string[] = [];
+    page.on("pageerror", (e) => problems.push(e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error") problems.push(m.text());
+    });
+    page.on("request", (r) => {
+      if (!r.url().startsWith(baseURL!)) problems.push(r.url());
+    });
+    await visit(page, "/?lang=" + lang);
+    await expect(page.locator("html")).toHaveAttribute(
+      "lang",
+      lang === "pt" ? "pt-BR" : "en",
+    );
+    await expect(page.locator("h1")).toHaveText("Israel Araújo");
+    for (const id of ["work", ...projects, "open-source", "experience"]) {
+      await page.evaluate((to) => {
+        document.getElementById(to)!.scrollIntoView();
+      }, id);
+      await expect.poll(() => scene(page)).toBe(id);
+    }
+    const spare = await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    );
+    expect(spare).toBeLessThanOrEqual(0);
+    expect(problems).toEqual([]);
+  });
+
+test("the icon, the résumé and the sharing image are served", async ({
+  request,
 }) => {
-  await page.goto("/");
-  await page.getByText("Explore my work").click();
-  await expect(page).toHaveURL(/#work$/);
-  for (const name of ["Anabasis", "Hail", "Computer Use", "InsiderXL"]) {
-    const button = page.getByRole("button", { name: new RegExp(name) });
-    await button.press("Enter");
-    const dialog = page.getByRole("dialog", { name });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.locator("article")).not.toBeEmpty();
-    expect(
-      await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
-    ).toBe(true);
-    await page.keyboard.press("Escape");
-    await expect(button).toBeFocused();
+  for (const [path, type] of [
+    ["/favicon.ico", /icon/],
+    ["/og.png", /png/],
+    ["/israel-araujo.pdf", /pdf/],
+  ] as const) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toMatch(type);
   }
 });
-test("direct project links open on a fresh visit", async ({ page }) => {
-  await page.goto("/#hail");
-  await expect(page.getByRole("dialog", { name: "Hail" })).toBeVisible();
-  await page.getByRole("button", { name: "Close project" }).click();
-  await expect(page).toHaveURL(/#work$/);
-  await expect(page.locator("#work")).toBeInViewport();
-});
-test("the refund example distinguishes a race from an atomic claim", async ({
+
+test("one click refunds twice until looking and marking are one step", async ({
   page,
 }) => {
-  await page.goto("/#anabasis");
-  await page.locator("details.deep summary").click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "Explore all orders" }).click();
-  await expect(
-    dialog.locator(".deep").getByText("$200", { exact: true }),
-  ).toBeVisible();
-  await expect(dialog).toContainText("Double refund");
-  await dialog.getByRole("button", { name: /Apply atomic fix/ }).click();
-  await expect(
-    dialog.getByRole("paragraph").filter({ hasText: /^\$100$/ }),
-  ).toBeVisible();
-  await expect(dialog).toContainText("0 of 4 orders fail");
-  await expect(dialog).not.toContainText("Double refund");
+  await visit(page, "/?lang=en#refund");
+  const total = page.locator("#refund .total");
+  await page.locator("#refund .run").click();
+  await expect(total).toHaveText("$80");
+  await page.locator("#refund .mode").click();
+  await expect(total).toHaveText("$40");
 });
-for (const [study, tab, evidence] of [
-  ["hail", "Local GGUF", "GGUF"],
-  ["agents", "Sonnet 5.5", "75% → 100%"],
-  ["auction", "Compute & Timers", "-54% compute"],
-]) {
-  test(`${study} switches to ${tab}`, async ({ page }) => {
-    await page.goto("/#" + study);
-    await page.locator("details.deep summary").click();
-    const dialog = page.getByRole("dialog");
-    const option = dialog.getByRole("tab", { name: new RegExp(tab) });
-    await option.click();
-    await expect(option).toHaveAttribute("aria-selected", "true");
-    await expect(dialog).toContainText(evidence);
-    expect(
-      await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
-    ).toBe(true);
-  });
-}
-test("a project shows what it does in three steps, before any technical text", async ({
-  page,
-}) => {
-  await page.goto("/#anabasis");
-  const showcase = page.locator(".showcase");
-  const scene = showcase.locator(".show-stage");
-  await showcase.getByRole("button", { name: /The bug/ }).click();
-  await expect(scene).toContainText("$200");
-  await expect(scene).toContainText("Paid twice");
-  await showcase.getByRole("button", { name: /The search/ }).click();
-  await expect(scene).toContainText("18 / 20");
-  await showcase.getByRole("button", { name: /The fix/ }).click();
-  await expect(scene).toContainText("$100");
-  await expect(scene).toContainText("Paid once");
-  await expect(showcase.locator(".beat-caption")).toHaveText(
-    "Claim the order before paying. The second job stops.",
+
+test("the form waits for the visitor to save it", async ({ page }) => {
+  await visit(page, "/?lang=en#divein");
+  await expect(page.locator("#divein [name=stock-2]")).toHaveValue("$40");
+  await page.locator("#divein .save").click();
+  await expect(page.locator("#divein .state")).toHaveText(
+    "Saved in this model",
   );
-  await expect(page.locator("details.deep .rf__money")).toBeHidden();
+});
+
+test("Pingo types without taking the visitor's focus, unless they share one cursor", async ({
+  page,
+}) => {
+  await visit(page, "/?lang=en#agents");
+  const mine = page.locator("#agents .yours");
+  await mine.pressSequentially("hello/there");
+  await expect(mine).toHaveValue("hello/there");
+  await expect(mine).toBeFocused();
+  await page.locator("#agents .mode").click();
+  await mine.pressSequentially("x");
+  await expect(page.locator("#agents .theirs")).toBeFocused();
+});
+
+test("the window moves by keyboard and each driver keeps its number", async ({
+  page,
+}) => {
+  await visit(page, "/?lang=en#monitor");
+  const on = page.locator("#monitor .load .on");
+  await expect(on).toContainText("114%");
+  const pane = page.locator("#monitor .window");
+  const before = (await pane.boundingBox())!.x;
+  await pane.focus();
+  await page.keyboard.press("ArrowRight");
+  expect((await pane.boundingBox())!.x).toBeGreaterThan(before);
+  await page.locator("#monitor .mode").click();
+  await expect(on).toContainText("8–11%");
+});
+
+test("Pingo answers without the AI and goes to the proof", async ({ page }) => {
+  await visit(page, "/?lang=pt");
+  await ask(page, "Quão rápido é um lance?");
+  await expect.poll(() => scene(page)).toBe("latency");
+  await expect(page.locator(".said .answer")).toContainText("0,69");
+  await ask(page, "Como falo com ele?");
+  await expect.poll(() => scene(page)).toBe("contact");
+  await expect(page.locator("#contact .answer")).toContainText("@gmail.com");
+});
+
+test("with the AI on, he asks in the page language and waits before the second stop", async ({
+  page,
+}) => {
+  let sent: { lang?: string; text?: string } = {};
+  await page.route("**/api/pingo", async (route) => {
+    if (route.request().method() === "GET")
+      return route.fulfill({ json: { enabled: true } });
+    sent = route.request().postDataJSON();
+    return route.fulfill({
+      json: {
+        reply: "Comece pelo Anabasis.",
+        steps: [
+          { target: "refund", caption: "" },
+          { target: "monitor", caption: "Depois, o driver." },
+        ],
+      },
+    });
+  });
+  await visit(page, "/?lang=pt");
+  await ask(page, "What should I see?");
+  await expect.poll(() => scene(page)).toBe("refund");
+  expect(sent).toMatchObject({ lang: "pt", text: "What should I see?" });
+  await page.locator(".onward").click();
+  await expect.poll(() => scene(page)).toBe("monitor");
+  await expect(page.locator(".said .answer")).toHaveText("Depois, o driver.");
+});
+
+test("when the server is busy, the visitor still gets an answer", async ({
+  page,
+}) => {
+  await page.route("**/api/pingo", (route) =>
+    route.request().method() === "GET"
+      ? route.fulfill({ json: { enabled: true } })
+      : route.fulfill({ status: 502, json: { error: "unavailable" } }),
+  );
+  await visit(page, "/?lang=en");
+  await ask(page, "What is DiveIn?");
+  await expect.poll(() => scene(page)).toBe("divein");
+  await expect(page.locator(".said .answer")).toContainText("Mac app");
+});
+
+test("old Hail links open DiveIn", async ({ page }) => {
+  await visit(page, "/#hail");
+  await expect.poll(() => scene(page)).toBe("divein");
+});
+
+test.describe("in motion", () => {
+  test.use({ reducedMotion: "no-preference" } as object);
+  test("nobody is left halfway, and his cursor finishes the auction when asked", async ({
+    page,
+  }) => {
+    await visit(page, "/?lang=en");
+    await page.evaluate(() => scrollTo(0, innerHeight * 0.4));
+    await expect
+      .poll(() => page.evaluate(() => scrollY / innerHeight), { timeout: 9000 })
+      .toBeGreaterThan(0.99);
+    await ask(page, "How fast is a bid?");
+    await expect(page.locator("#latency .lane.done")).toHaveCount(2, {
+      timeout: 15000,
+    });
+  });
 });
