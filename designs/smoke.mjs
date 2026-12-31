@@ -3,7 +3,7 @@ import { chromium } from "@playwright/test";
 const base = process.argv[2];
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let bad = 0;
-for (const name of ["cursores", "pingo3d", "ascii", "tempo", "livre"])
+for (const name of ["lago", "cursores", "pingo3d", "ascii", "tempo", "livre"])
   for (const size of [{ width: 1440, height: 900 }, { width: 360, height: 760 }]) {
     const page = await browser.newPage({ viewport: size });
     const errors = [];

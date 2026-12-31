@@ -9,7 +9,7 @@ export default defineConfig({
     assetsInlineLimit: 0,
     outDir: "dist-designs",
     rolldownOptions: {
-      input: ["index", "cursores/index", "livre/index", "ascii/index", "tempo/index", "pingo3d/index"].map((p) => `${root}designs/${p}.html`),
+      input: ["index", "lago/index", "cursores/index", "livre/index", "ascii/index", "tempo/index", "pingo3d/index"].map((p) => `${root}designs/${p}.html`),
     },
   },
 });

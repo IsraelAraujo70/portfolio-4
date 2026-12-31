@@ -1,0 +1,620 @@
+import {
+  askPingo,
+  prepared,
+  answerFrom,
+  type Answer,
+  type Destination,
+} from "../shared/pingo";
+import {
+  contact,
+  cv,
+  email,
+  experience,
+  external,
+  jobs,
+  lang,
+  more,
+  others,
+  projects,
+  resume,
+  socials,
+  t,
+} from "./content";
+import { createCursor } from "./cursor";
+import { cell, createArt, createField, type Box } from "./field";
+import { arrow, pointer } from "./marks";
+import { mount, type Proof } from "./proofs";
+
+const get = <T extends HTMLElement = HTMLElement>(s: string) =>
+  document.querySelector<T>(s)!;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const phone = matchMedia("(max-width: 820px)");
+const role = t("AI & systems engineer", "Engenheiro de IA e sistemas");
+const work = t("Projects", "Projetos");
+const ask = t("Ask Pingo about my work", "Pergunte ao Pingo sobre mim");
+document.documentElement.lang = t("en", "pt-BR");
+document.title = "Israel Araújo · " + role;
+
+const legends: Partial<Record<Destination, string>> = {
+  divein: t("Model · sample dictation", "Modelo · ditado de exemplo"),
+  latency: t("Model · measured times", "Modelo · tempos medidos"),
+  monitor: t(
+    "Simulation based on measured CPU use",
+    "Simulação com o uso medido de CPU",
+  ),
+};
+const project = (p: (typeof projects)[number]) => {
+  const legend = legends[p.id] ?? t("Interactive model", "Modelo interativo");
+  return `<section id="${p.id}" class="project">
+  <div class="art"><canvas aria-hidden="true"></canvas></div>
+  <h2>${p.title}</h2>
+  <p class="what">${p.what}</p>
+  <div class="demo"><div class="legend">${legend}</div><div class="proof" role="group" aria-label="${legend}"></div></div>
+  <p class="result">${p.result}</p>
+  <p class="scope">${p.note}</p>
+  <div class="links">${p.links}</div>
+</section>`;
+};
+get("#app").innerHTML = `
+<a class="skip" href="#work">${t("Skip to projects", "Pular para projetos")}</a>
+<header>
+  <a class="logo" href="#home" aria-label="${t("Back to top", "Voltar ao início")}"><i class="fruit" aria-hidden="true"></i></a>
+  <nav aria-label="${t("Navigation", "Navegação")}"><a href="#work">${work}</a><a href="#experience">${experience}</a><a href="#contact">${contact}</a>${external(cv, "/israel-araujo.pdf")}</nav>
+  <div class="lang"><a href="?lang=en" lang="en">EN</a> / <a href="?lang=pt" lang="pt-BR">PT</a></div>
+</header>
+<h1>Israel Araújo</h1>
+<form>
+  <label for="ask" aria-label="Pingo" data-pingo-open>✳</label>
+  <input id="ask" data-pingo-input type="text" maxlength="600" autocomplete="off" enterkeyhint="send" placeholder="${ask}" aria-label="${ask}">
+  <button aria-label="${t("Ask", "Perguntar")}">↵</button>
+  <div class="suggest">${prepared
+    .slice(0, 3)
+    .map(
+      (p) => `<button type="button">${p.ask[lang === "pt" ? 1 : 0]}</button>`,
+    )
+    .join("")}</div>
+</form>
+<p class="reader" role="status"></p>
+<main>
+  <section id="home" aria-label="Israel Araújo"><p>${role} <i></i> ${t("Now at", "Hoje na")} <a href="#experience">Moneria</a> (fintech)</p></section>
+  <div class="desk">
+    <div class="host">
+      <div class="name"></div>
+      <p class="intro">${t('AI & systems engineer at <a href="#experience">Moneria</a>, a fintech. My agents click in one app while you type in another.', 'Engenheiro de IA e sistemas na fintech <a href="#experience">Moneria</a>. Meus agentes clicam num app enquanto você digita em outro.')}</p>
+      <div class="pond"></div>
+      <div class="said"><p class="answer" aria-hidden="true"></p><button type="button" class="onward" hidden></button></div>
+      <div class="field"></div>
+      <div class="tries"><button type="button" class="example"></button><button type="button" class="shuffle" aria-label="${t("Another question", "Outra pergunta")}">↻</button></div>
+    </div>
+    <div class="stage">
+      <section id="work">
+        <div class="head"><h2>${work}</h2><button type="button" class="tour">${t("Let Pingo show you", "Deixa o Pingo mostrar")} ${arrow()}</button></div>
+        <div class="list">${projects.map((p) => `<a href="#${p.id}"><span><b>${p.title}</b><small>${p.tag}</small></span>${arrow(90)}</a>`).join("")}</div>
+      </section>
+      ${projects.map(project).join("")}
+      <section id="experience" class="plain"><h2>${experience}</h2><ul>${jobs.map(([name, what, date, detail]) => `<li><h3>${name}</h3><time>${date}</time><p>${what}</p><p>${detail}</p></li>`).join("")}</ul><div class="links">${resume}</div></section>
+      <section id="open-source" class="plain"><h2>${more}</h2><ul>${others.map(([name, url, what]) => `<li><h3>${external(name, url)}</h3><p>${what}</p></li>`).join("")}</ul></section>
+    </div>
+  </div>
+  <section id="contact" aria-label="${contact}"><p class="reach"><a class="email" href="mailto:${email}">${email}</a>${socials}${resume}</p><p class="answer" aria-hidden="true"></p></section>
+</main>
+<footer><a href="#work" class="next"></a><div>Ouro Fino, BR <time></time></div></footer>
+<div id="tag" aria-hidden="true"><svg viewBox="0 0 40 42"><path d="${pointer}"/></svg><span>Pingo</span></div>`;
+
+const clock = new Intl.DateTimeFormat("pt-BR", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "America/Sao_Paulo",
+});
+const tick = () => (get("footer time").textContent = clock.format(new Date()));
+tick();
+setInterval(tick, 20000);
+
+const name = get("h1"),
+  form = get<HTMLFormElement>("form"),
+  input = get<HTMLInputElement>("#ask"),
+  host = get(".host"),
+  stage = get(".stage"),
+  home = get("#home"),
+  last = get("#contact"),
+  canvas = get("#field"),
+  footer = get("footer"),
+  tag = get("#tag"),
+  next = get<HTMLAnchorElement>(".next"),
+  onward = get<HTMLButtonElement>(".onward");
+const [beside, below] = document.querySelectorAll<HTMLElement>(".answer");
+const sections = [...stage.querySelectorAll<HTMLElement>("section")];
+for (const s of [home, last, ...sections]) s.tabIndex = -1;
+
+// Where things sit once docked, whatever the scroll position is now.
+function docked(el: Element): Box {
+  const a = host.getBoundingClientRect(),
+    b = el.getBoundingClientRect();
+  const top = phone.matches ? innerHeight - a.height : 0;
+  return {
+    left: b.left,
+    top: b.top - a.top + top,
+    width: b.width,
+    height: b.height,
+  };
+}
+const field = createField(get<HTMLCanvasElement>("#field"), reduced, () =>
+  docked(get(".pond")),
+);
+const cursor = createCursor(tag, field.snout, field.trace, reduced);
+const proofs = new Map<string, Proof>();
+projects.forEach((p, i) => {
+  const box = get("#" + p.id);
+  createArt(box.querySelector("canvas")!, i + 1, lang === "pt", reduced);
+  proofs.set(
+    p.id,
+    mount(box.querySelector<HTMLElement>(".proof")!, p.id, cursor),
+  );
+});
+
+// ---- one scroll, two compositions ----------------------------------------
+const clamp = (v: number) => Math.max(0, Math.min(1, v));
+const mix = (a: number, b: number, f: number) => a + (b - a) * f;
+type Place = Box & { font: number };
+let nameAt: [Place, Place], formAt: [Place, Place];
+let view = 1,
+  end = 1;
+function measure() {
+  view = home.offsetHeight;
+  end = last.offsetTop;
+  const w = document.documentElement.clientWidth;
+  const css = getComputedStyle(document.documentElement);
+  const size = (v: string) => {
+    form.style.fontSize = `var(${v})`;
+    return parseFloat(getComputedStyle(form).fontSize);
+  };
+  const big = parseFloat(getComputedStyle(name).fontSize);
+  const slot = docked(get(".name")),
+    line = docked(get(".field"));
+  nameAt = [
+    {
+      left: (w - name.offsetWidth) / 2,
+      top: parseFloat(getComputedStyle(home).paddingTop),
+      width: 0,
+      height: 0,
+      font: big,
+    },
+    {
+      left: phone.matches ? (w - name.offsetWidth) / 2 : slot.left,
+      top: phone.matches ? view * 0.09 : slot.top,
+      width: 0,
+      height: 0,
+      font: phone.matches ? big : slot.height,
+    },
+  ];
+  const wide = Math.min(
+    w * (phone.matches ? 0.9 : 1),
+    Math.max(345, Math.min(w * 0.31, 585)),
+  );
+  const width = phone.matches ? w * 0.9 : wide;
+  const bottom = parseFloat(
+    css.getPropertyValue(phone.matches ? "--p" : "--d"),
+  );
+  formAt = [
+    {
+      left: (w - width) / 2,
+      top: view - (bottom / 100) * view - form.offsetHeight,
+      width,
+      height: 0,
+      font: size("--ask-big"),
+    },
+    { ...line, font: size("--ask-small") },
+  ];
+}
+let active = "",
+  held = "",
+  shown = -1;
+function scroll() {
+  const enter = clamp(scrollY / view),
+    leave = clamp((scrollY - (end - view)) / view);
+  const place = enter + leave;
+  const dock = enter * (1 - leave);
+  const q = reduced.matches ? Math.round(dock) : dock * dock * (3 - 2 * dock);
+  if (q !== shown) {
+    shown = q;
+    const [a, b] = nameAt,
+      f = mix(a.font, b.font, q) / a.font;
+    name.style.transform = `translate(${mix(a.left, b.left, q)}px,${mix(a.top, b.top, q)}px) scale(${f})`;
+    name.style.opacity = phone.matches ? String(clamp(1 - q * 3)) : "";
+    const [c, d] = formAt;
+    form.style.transform = `translate(${mix(c.left, d.left, q)}px,${mix(c.top, d.top, q)}px)`;
+    form.style.width = mix(c.width, d.width, q) + "px";
+    form.style.fontSize = mix(c.font, d.font, q) + "px";
+    get("#home p").style.opacity = String(clamp(1 - q * 5));
+    footer.style.opacity = String(clamp(1 - q * 5));
+    footer.style.visibility = q > 0.2 ? "hidden" : "visible";
+    const settled = clamp((q - 0.8) * 5.5);
+    host.style.opacity = stage.style.opacity = String(settled);
+    last.style.opacity = String(leave ? clamp(1 - q * 3) : 0);
+    document.body.classList.toggle("docked", q > 0.92);
+    // On a phone the pond becomes a strip that the projects slide under.
+    canvas.style.clipPath =
+      phone.matches && q > 0.92
+        ? `inset(calc(100% - ${host.offsetHeight}px) 0 0)`
+        : "";
+    tag.style.opacity = String(clamp((q - 0.93) * 15));
+  }
+  const index = reduced.matches ? Math.round(place) : Math.floor(place + 0.5);
+  field.move(index, reduced.matches ? 0 : place - index);
+  const line = innerHeight * 0.46;
+  let id = place < 0.55 ? "home" : place > 1.55 ? "contact" : "work";
+  if (id === "work")
+    for (const s of sections)
+      if (s.getBoundingClientRect().top <= line) id = s.id;
+  if (id !== active) enterSection(id);
+  // Proofs wait until the page has settled beside Pingo.
+  for (const [key, proof] of proofs)
+    proof.activate(key === active && dock > 0.93 && !held);
+}
+const lines: Record<string, string> = {
+  work: t(
+    "Pick one. Or let me drive, I have my own cursor.",
+    "Escolhe um. Ou deixa comigo, eu tenho meu próprio cursor.",
+  ),
+  refund: t(
+    "One click to refund $40. Watch the total, then try it in one step.",
+    "Um clique para devolver US$\u00a040. Veja o total e teste em um passo só.",
+  ),
+  divein: t(
+    "I’ll fill out the form. You decide whether to save it.",
+    "Eu preencho a ficha. Você decide se quer salvar.",
+  ),
+  agents: t(
+    "Type on the left. I’ll write on the right. Then try sharing a cursor.",
+    "Digite à esquerda. Eu escrevo à direita. Depois, teste com um cursor só.",
+  ),
+  latency: t(
+    "One bid, two routes. The wait is real. You can skip it.",
+    "Um lance, dois caminhos. A espera é em tempo real. Pode pular.",
+  ),
+  monitor: t(
+    "Drag the window. Compare InstantView with Israel’s driver.",
+    "Arraste a janela. Compare o InstantView com o driver do Israel.",
+  ),
+  experience: t(
+    "Israel started with small business sites in Poços de Caldas.",
+    "O Israel começou fazendo sites para pequenos negócios em Poços de Caldas.",
+  ),
+  "open-source": t(
+    "Two apps and two merged pull requests.",
+    "Dois apps e dois PRs aceitos.",
+  ),
+};
+const questions = prepared.map((item) =>
+  item.id === "bug"
+    ? ({
+        ...item,
+        ask: [
+          "How can a refund happen twice?",
+          "Como um reembolso sai em dobro?",
+        ],
+        reply: [
+          "Both requests checked before either recorded the refund. Anabasis found that order of events in a model at Moneria.",
+          "Os dois pedidos conferiram o pagamento antes de qualquer um registrar a devolução. O Anabasis encontrou essa sequência num modelo na Moneria.",
+        ],
+      } satisfies typeof item)
+    : item,
+);
+let example = 0;
+const suggest = () =>
+  (get(".example").textContent = questions[example].ask[lang === "pt" ? 1 : 0]);
+suggest();
+
+function enterSection(id: string) {
+  active = id;
+  document.body.dataset.scene = id;
+  for (const a of document.querySelectorAll<HTMLAnchorElement>(".lang a"))
+    a.hash = id;
+  const group = proofs.has(id) || id === "open-source" ? "work" : id;
+  for (const a of document.querySelectorAll("nav a"))
+    if (a.getAttribute("href") === "#" + group)
+      a.setAttribute("aria-current", "location");
+    else a.removeAttribute("aria-current");
+  next.href = id === "contact" ? "#home" : "#work";
+  next.innerHTML =
+    id === "contact"
+      ? `<span>↑</span>${t("Back to top", "Voltar ao início")}`
+      : `<span>↓</span>${t("Explore work", "Ver projetos")}`;
+  if (id !== "work") cursor.home();
+  if (held) return;
+  below.textContent = "";
+  onward.hidden = true;
+  if (lines[id]) say(lines[id]);
+  const i = questions.findIndex(
+    (q) => q.target === (id === "work" ? "latency" : id),
+  );
+  if (i >= 0) {
+    example = i;
+    suggest();
+  }
+}
+
+// ---- Pingo talks ----------------------------------------------------------
+let typing = 0;
+const letters = "~:.+$@x=io•#/";
+function say(text: string, stream = false) {
+  cancelAnimationFrame(typing);
+  field.focus();
+  const out = active === "contact" ? below : beside;
+  if (reduced.matches || !stream) {
+    out.textContent = text;
+    return;
+  }
+  const start = performance.now();
+  const reveal = (now: number) => {
+    const n = Math.floor((now - start) * 0.13);
+    if (n > text.length) {
+      out.textContent = text;
+      field.focus();
+      return;
+    }
+    const fizz = document.createElement("span");
+    for (let j = n; j < Math.min(n + 7, text.length); j++)
+      fizz.textContent +=
+        letters[(j + Math.floor(now * 0.025)) % letters.length];
+    out.replaceChildren(text.slice(0, n), fizz);
+    field.focus(fizz.getBoundingClientRect());
+    typing = requestAnimationFrame(reveal);
+  };
+  typing = requestAnimationFrame(reveal);
+}
+function go(id: string) {
+  get("#" + id).scrollIntoView({
+    behavior: reduced.matches ? "instant" : "smooth",
+    block: "start",
+  });
+}
+// Resolves when the smooth scroll reaches the section, or gives up quietly.
+function arrive(id: string, signal: AbortSignal) {
+  return new Promise<void>((done) => {
+    const limit = performance.now() + 3500;
+    let still = 0,
+      before = -1;
+    const look = () => {
+      still = scrollY === before ? still + 1 : 0;
+      before = scrollY;
+      if (signal.aborted || performance.now() > limit) return done();
+      if (still > 6 && (active === id || still > 40)) return done();
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+}
+let request: AbortController | undefined;
+function cancel() {
+  request?.abort();
+  request = undefined;
+  held = "";
+  onward.hidden = true;
+  document.body.classList.remove("waiting");
+  input.placeholder = ask;
+}
+async function perform(plan: Answer, signal: AbortSignal) {
+  const target = plan.steps.at(-1)?.target;
+  const id =
+    target === "fix"
+      ? "refund"
+      : (target ?? (active === "home" ? "work" : active));
+  const text = plan.reply;
+  get(".reader").textContent = text;
+  // From the list, his cursor picks the project before the page moves.
+  const link = get(`.list a[href="#${id}"]`);
+  held = id;
+  if (active === "work" && link && !reduced.matches) {
+    point(link);
+    await new Promise((r) => setTimeout(r, 620));
+    if (signal.aborted) return;
+    link.classList.add("picked");
+    await new Promise((r) => setTimeout(r, 240));
+    link.classList.remove("picked");
+    if (signal.aborted) return;
+  }
+  cursor.home();
+  beside.textContent = below.textContent = "";
+  go(id);
+  history.replaceState(null, "", "#" + id);
+  await arrive(id, signal);
+  if (signal.aborted) return;
+  held = "";
+  say(text, true);
+  if (target === "fix") {
+    const mode = get<HTMLInputElement>("#refund .mode input");
+    if (!mode.checked) mode.click();
+  }
+  scroll();
+}
+async function submit(sample?: (typeof questions)[number]) {
+  const question = sample?.ask[lang === "pt" ? 1 : 0] ?? input.value.trim();
+  if (!question) return input.focus();
+  cancel();
+  const signal = (request = new AbortController()).signal;
+  input.value = "";
+  input.blur();
+  form.classList.remove("open");
+  input.placeholder = t("Pingo is thinking…", "Pingo está pensando…");
+  document.body.classList.add("waiting");
+  let plan: Answer;
+  try {
+    const focus = lines[active] ? (active as Destination) : null;
+    plan = sample
+      ? answerFrom(sample, lang)
+      : await askPingo(question, lang, focus, signal);
+  } catch (error) {
+    if (signal.aborted) return;
+    throw error;
+  }
+  if (signal.aborted) return;
+  if (!plan.live && plan.steps[0]?.target === "refund")
+    plan = answerFrom(
+      questions.find((q) => q.target === "refund")!,
+      lang,
+    );
+  document.body.classList.remove("waiting");
+  input.placeholder = t("Ask another question", "Faça outra pergunta");
+  await perform(plan, signal);
+}
+const tour: [Destination, string][] = [
+  [
+    "agents",
+    t(
+      "See the orange cursor? It’s mine. Israel built a way for an agent to use one on a real Mac.",
+      "Viu o cursor laranja? É meu. O Israel criou um jeito de um agente usar um desses num Mac de verdade.",
+    ),
+  ],
+  [
+    "divein",
+    t(
+      "Now put the mouse down. Israel wanted to catalogue comics while holding them open. He put the cursor under voice control.",
+      "Agora larga o mouse. O Israel queria cadastrar gibis com as duas mãos ocupadas. Pôs o cursor no comando de voz.",
+    ),
+  ],
+  [
+    "latency",
+    t(
+      "Speaking of comics, see what happens when your bid has to wait for everyone else’s reply.",
+      "Por falar em gibis, olha o que acontece quando seu lance tem que esperar pelas respostas dos outros.",
+    ),
+  ],
+  [
+    "refund",
+    t(
+      "Two clicks can cause trouble. So can one, if two requests try to refund the same payment.",
+      "Dois cliques podem dar problema. Um só também, se dois pedidos tentarem devolver o mesmo pagamento.",
+    ),
+  ],
+  [
+    "monitor",
+    t(
+      "One last thing. A full CPU core just to update a screen? Israel took that personally.",
+      "Pra fechar, um núcleo inteiro da CPU só pra atualizar uma tela? O Israel levou pro lado pessoal.",
+    ),
+  ],
+];
+async function visit(i: number) {
+  cancel();
+  const signal = (request = new AbortController()).signal;
+  const [target, reply] = tour[i];
+  await perform(
+    { live: false, steps: [{ target, caption: "" }], reply },
+    signal,
+  );
+  if (signal.aborted) return;
+  onward.hidden = false;
+  onward.innerHTML =
+    (i === tour.length - 1 ? contact : t("Next stop", "Próxima parada")) +
+    " " +
+    arrow();
+  onward.onclick = () => {
+    if (i < tour.length - 1) return void visit(i + 1);
+    cancel();
+    go("contact");
+  };
+}
+get(".tour").onclick = () => void visit(0);
+
+// ---- input ------------------------------------------------------------------
+function point(el: Element) {
+  const r = el.getBoundingClientRect();
+  cursor.to(r.left - (phone.matches ? 6 : 76), r.top + r.height * 0.3);
+}
+const list = get(".list");
+list.addEventListener("pointerover", (e) => {
+  const link = (e.target as Element).closest("a");
+  if (link && e.pointerType === "mouse" && !held) point(link);
+});
+list.addEventListener("pointerleave", () => !held && cursor.home());
+list.addEventListener("focusin", (e) => point(e.target as Element));
+list.addEventListener("focusout", () => cursor.home());
+
+document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((node) =>
+  node.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    cancel();
+    const id = node.hash.slice(1);
+    go(id);
+    history.replaceState(null, "", node.hash);
+    get("#" + id).focus({ preventScroll: true });
+  }),
+);
+// A hand on the wheel always wins over Pingo.
+for (const type of ["wheel", "touchmove"])
+  window.addEventListener(type, () => held && cancel(), { passive: true });
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  void submit();
+});
+input.addEventListener("focus", () => form.classList.add("open"));
+input.addEventListener("input", () =>
+  form.classList.toggle("open", !input.value),
+);
+form.addEventListener("focusout", (e) => {
+  if (!form.contains(e.relatedTarget as Node)) form.classList.remove("open");
+});
+get(".suggest")
+  .querySelectorAll("button")
+  .forEach((b, i) => (b.onclick = () => void submit(questions[i])));
+get(".example").onclick = () => void submit(questions[example]);
+get(".shuffle").onclick = () => {
+  example = (example + 1) % questions.length;
+  suggest();
+};
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    cancel();
+    input.blur();
+  }
+  const typingNow = e.target instanceof HTMLInputElement;
+  if (e.key === "/" && !typingNow && !e.ctrlKey && !e.metaKey) {
+    e.preventDefault();
+    input.focus({ preventScroll: true });
+  }
+});
+home.addEventListener("click", (e) => {
+  if (e.target === home && e.clientY > innerHeight * 0.4)
+    input.focus({ preventScroll: true });
+});
+// Follow the visible viewport when the on-screen keyboard opens.
+function keyboard() {
+  const v = visualViewport!;
+  const lift = innerHeight - v.height - v.offsetTop;
+  form.style.setProperty("--lift", lift > 95 ? -lift + "px" : "0px");
+  form.classList.toggle("keyboard", lift > 95);
+}
+visualViewport?.addEventListener("resize", keyboard);
+visualViewport?.addEventListener("scroll", keyboard);
+
+let grain = "";
+function layout() {
+  shown = -1;
+  measure();
+  // The address bar of a phone changes the height while scrolling. Only
+  // rebuild the lake when the grid itself has to change.
+  const now =
+    innerWidth + "x" + (phone.matches ? view : innerHeight) + cell().size;
+  if (now !== grain) {
+    grain = now;
+    field.resize();
+  }
+  scroll();
+  cursor.settle();
+}
+window.addEventListener("scroll", scroll, { passive: true });
+window.addEventListener("resize", layout);
+new ResizeObserver(() => {
+  end = last.offsetTop;
+  scroll();
+}).observe(stage);
+layout();
+void document.fonts.ready.then(() => {
+  grain = "";
+  layout();
+  const start = location.hash.slice(1);
+  if (start && document.getElementById(start))
+    get("#" + start).scrollIntoView({ behavior: "instant" });
+});
