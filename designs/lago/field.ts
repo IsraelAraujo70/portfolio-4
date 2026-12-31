@@ -250,6 +250,7 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
     dropped = -9,
     value = 0,
     since = -9,
+    gust = 0,
     awake = false,
     visible = !!slot;
   const values = new Map<string, number>();
@@ -561,6 +562,27 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
       }
     }
   }
+  // The vendor's driver keeps a whole core busy, and it blows on the lake.
+  function wind(t: number, { water, unit, base, end }: Lake) {
+    const n = round(26 * gust);
+    for (let j = 0; j < n; j++) {
+      const r = random[j * 7],
+        f = (t * (0.55 + 0.5 * r) + random[j * 13]) % 1;
+      const y = round(water - (unit * (0.15 + 2.9 * random[j * 29])) / ratio),
+        head = base + unit * (3.4 - 7 * f),
+        long = unit * (0.5 + r);
+      for (let k = 0; k < long; k++) {
+        const x = round(head + k);
+        const i = (y + round(sin(x * 0.16 + j) * 0.8)) * cols + x;
+        if (x < 0 || x >= min(cols, end) || i < 0 || i >= marks.length)
+          continue;
+        // Over his fur it only ruffles; over the sky it shows.
+        if (tones[i] >= 0) {
+          if (random[i] > 0.6) marks[i] = glyphs.indexOf("~");
+        } else pixel(i, k < 3 ? 5 : 3, 0.5, k < long * 0.6 ? "-" : "~");
+      }
+    }
+  }
   function lake(t: number, place: Lake) {
     const { water, base, k, end, bed, whole } = place;
     for (let y = water; y < rows; y++) {
@@ -585,6 +607,7 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
           sin(x * 0.19 + y * 91 + 1.6 * t + sin(0.043 * x - 1.3 * t)) * 0.45 +
           sin(x * 0.09 - y * 19 - t) * 0.36 +
           wake * 0.19 +
+          (whole ? 0 : gust * 0.75 * sin(x * 0.31 + y * 1.7 + t * 11)) +
           ripple;
         const src =
           round(water - (y - water) * 1.39 - 1 + shimmer * (1 + v * 9) * k) *
@@ -628,6 +651,7 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
     marks.set(place.hillMarks);
     animal(t, place, s === 2 && !awake);
     lake(t, place);
+    if (!place.whole && gust > 0.02) wind(t, place);
   }
 
   const stamp = (x: number, y: number, mark: number, color: number) =>
@@ -721,6 +745,8 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
     clock += min(0.06, (now - last) * 0.001);
     last = now;
     while (waves.length && clock - waves[0].t > 1.8) waves.shift();
+    const blowing = prop === "monitor" && value < 10 ? 1 : 0;
+    gust += (blowing - gust) * 0.05;
     xLight += (mouseX - xLight) * 0.064;
     yLight += (mouseY - yLight) * 0.064;
     paint();

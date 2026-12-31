@@ -96,7 +96,7 @@ get("#app").innerHTML = `
       <div class="name"></div>
       <p class="intro">${t('AI & systems engineer at <a href="#experience">Moneria</a>, a fintech. My agents click in one app while you type in another.', 'Engenheiro de IA e sistemas na fintech <a href="#experience">Moneria</a>. Meus agentes clicam num app enquanto você digita em outro.')}</p>
       <div class="pond"><canvas aria-hidden="true"></canvas></div>
-      <div class="said"><p class="answer" aria-hidden="true"></p><button type="button" class="onward" hidden></button></div>
+      <div class="said"><p class="answer" aria-hidden="true"></p><button type="button" class="onward" hidden></button><div class="line again"></div></div>
       <div class="field"></div>
       <div class="tries"><button type="button" class="example"></button><button type="button" class="shuffle" aria-label="${t("Another question", "Outra pergunta")}">↻</button></div>
     </div>
@@ -201,7 +201,7 @@ function measure() {
   };
   const big = parseFloat(getComputedStyle(name).fontSize);
   const slot = docked(get(".name")),
-    line = docked(inPlace(phone.matches ? ".line" : ".field"));
+    line = docked(inPlace(phone.matches ? ".shore .line" : ".field"));
   nameAt = [
     {
       left: (w - name.offsetWidth) / 2,
@@ -246,15 +246,13 @@ function onScreen(el: Element) {
 // is being read. It never moves while someone is writing in it.
 function anchor(afloat: boolean) {
   if (form.contains(document.activeElement)) return;
-  const near = sections.find((s) => {
-    const r = s.querySelector(".line")?.getBoundingClientRect();
-    if (!r) return false;
-    return r.bottom > 0 && r.top < innerHeight + 200;
+  const near = [...stage.querySelectorAll(".line")].find((line) => {
+    const r = line.getBoundingClientRect();
+    return r.bottom > 60 && r.top < innerHeight + 60;
   });
-  const home = afloat
+  const to = afloat
     ? null
-    : (near ?? form.closest("section") ?? get("#work"));
-  const to = home?.querySelector(".line") ?? null;
+    : (near ?? form.closest(".line") ?? get("#work .shore .line"));
   if (to === form.parentElement || (!to && form.parentElement === app)) return;
   if (to) to.append(form);
   else name.after(form);
@@ -340,8 +338,8 @@ const lines: Record<string, string> = {
     "O mesmo lance, dois caminhos, largada junta. A espera é real. Pode pular.",
   ),
   monitor: t(
-    "Drag the window. Compare InstantView with Israel’s driver.",
-    "Arraste a janela. Compare o InstantView com o driver do Israel.",
+    "With their driver it gets windy in here. Switch to Israel’s.",
+    "Com o driver deles, venta aqui. Troca pelo do Israel.",
   ),
   experience: t(
     "Israel started with small business sites in Poços de Caldas.",

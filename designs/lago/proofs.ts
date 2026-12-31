@@ -403,7 +403,7 @@ function auction(s: Scene) {
       queue.set(Math.min(1, elapsed / slow));
       alone.set(Math.min(1, elapsed / fast));
       if (auto && !finished)
-        s.point(quick ? rail : express, (quick ? queue : alone).where(), 0.74);
+        s.point(quick ? rail : express, (quick ? queue : alone).where(), 0.5);
       split.classList.toggle("done", quick);
       shared.classList.toggle("done", finished);
       if (skip.disabled !== finished) skip.disabled = finished;
@@ -435,7 +435,7 @@ function monitor(s: Scene) {
   const move = (left: number, top: number) => {
     x = Math.min(1, Math.max(0, left));
     y = Math.min(1, Math.max(0, top));
-    s.carry(x);
+    s.carry(x * 0.99 + (mode.checked ? 10 : 0));
     windowButton.style.left = x * 58 + "%";
     windowButton.style.top = y * 35 + "%";
     drivers.forEach((row, i) =>

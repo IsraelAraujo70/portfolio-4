@@ -116,7 +116,8 @@ const props: Record<string, (t: number, v: number, age: number) => void> = {
     rect(-0.36, -0.08, 0.72, 0.09, 7);
     rect(-0.82, -1.28, 1.64, 1.06, 7);
     rect(-0.73, -1.19, 1.46, 0.88, 2, 0.5);
-    const x = (v - 0.5) * 0.6;
+    // Ten or more means the new driver is on; the rest is where the window is.
+    const x = ((v % 10) - 0.5) * 0.6;
     rect(x - 0.42, -1.08, 0.84, 0.66, 25);
     oval(x + 0.2, -0.88, 0.12, 0.12, 21);
     shape(
@@ -214,7 +215,9 @@ export function drawLane(
     for (let k = 0; k <= n; k++) {
       const x = wide - 0.34 - (k - steps) * pitch;
       if (k === n) at = x;
-      ball(x, 0.58, 0.33, k === n);
+      // Whoever is answered leaves whole, getting smaller, never cut in half.
+      const r = 0.33 * min(1, max(0, (wide - x) / 0.34));
+      if (r > 0.05) ball(x, 0.91 - r, r, k === n);
     }
   }
   rect(0, 0.94, wide, 0.05, 6);

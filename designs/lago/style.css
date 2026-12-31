@@ -538,7 +538,8 @@ footer > a:last-child {
 }
 
 .shore,
-.hint {
+.hint,
+.again {
   display: none;
 }
 .pond canvas {
@@ -827,6 +828,11 @@ footer > a:last-child {
       39% 64%,
       19% 92%
     );
+  }
+  .again {
+    display: block;
+    min-height: 48px;
+    margin: 8px 0 10px -30px;
   }
   .shore.cove {
     margin: 0;
