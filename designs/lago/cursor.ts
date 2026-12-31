@@ -5,7 +5,6 @@ type Point = { x: number; y: number };
 export function createCursor(
   el: HTMLElement,
   rest: () => Point,
-  trace: (x: number, y: number) => void,
   reduced: MediaQueryList,
 ) {
   let goal: Point | undefined,
@@ -23,13 +22,14 @@ export function createCursor(
     frame = 0;
     const dt = Math.min(0.032, (now - last) / 1000);
     last = now;
+    // The pond may not have been measured yet the first time he is asked.
     const end = goal ?? rest();
+    if (!Number.isFinite(end.x + end.y)) return;
     // A spring just short of critical damping: it arrives with a little weight.
     vx += ((end.x - x) * 120 - vx * 19) * dt;
     vy += ((end.y - y) * 120 - vy * 19) * dt;
     x += vx * dt;
     y += vy * dt;
-    if (Math.hypot(vx, vy) > 90) trace(x, y);
     place();
     const base = rest();
     el.classList.toggle(
@@ -46,7 +46,9 @@ export function createCursor(
     frame = requestAnimationFrame(step);
   }
   function settle() {
-    ({ x, y } = rest());
+    const at = rest();
+    if (!Number.isFinite(at.x + at.y)) return;
+    ({ x, y } = at);
     vx = vy = 0;
     place();
   }

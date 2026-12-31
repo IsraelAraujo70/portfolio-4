@@ -1,5 +1,5 @@
 import { sculpt } from "./pingo";
-import { drawProject } from "./art";
+import { drawProp, hasProp } from "./props";
 
 const { sin, cos, min, max, round, abs, floor, sqrt } = Math;
 const clamp = (v: number) => max(0, min(1, v));
@@ -59,9 +59,10 @@ export type Pixel = (
 // Every glyph in every colour, already composited over the sky, so a frame is
 // only a memory copy. The lake and the project scenes share it.
 type Atlas = { cw: number; ch: number; width: number; tiles: Uint32Array };
-let shared: Atlas | undefined;
+const sheets = new Map<string, Atlas>();
 function makeAtlas(cw: number, ch: number): Atlas {
-  if (shared?.cw === cw && shared.ch === ch) return shared;
+  const known = sheets.get(cw + "x" + ch);
+  if (known) return known;
   const sheet = document.createElement("canvas"),
     pen = sheet.getContext("2d")!;
   sheet.width = glyphs.length * cw;
@@ -96,14 +97,16 @@ function makeAtlas(cw: number, ch: number): Atlas {
       pen.fillText(glyphs[j], x + cw * 0.5, y + ch * 0.53);
       pen.restore();
     }
-  return (shared = {
+  const atlas = {
     cw,
     ch,
     width: sheet.width,
     tiles: new Uint32Array(
       pen.getImageData(0, 0, sheet.width, sheet.height).data.buffer,
     ),
-  });
+  };
+  sheets.set(cw + "x" + ch, atlas);
+  return atlas;
 }
 export function cell() {
   const w = innerWidth,
@@ -142,120 +145,31 @@ function copy(
   }
 }
 
-// One project's scene, in its own canvas so it scrolls with the text around it.
-export function createArt(
-  canvas: HTMLCanvasElement,
-  kind: number,
-  reduced: MediaQueryList,
-) {
-  const ctx = canvas.getContext("2d", { alpha: false })!;
-  let cols = 0,
-    rows = 0,
-    ratio = 1,
-    atlas: Atlas,
-    colors: Uint8Array,
-    marks: Uint8Array,
-    random: Float32Array,
-    bitmap: ImageData,
-    out: Uint32Array;
-  let frame = 0,
-    clock = kind * 0.7,
-    last = 0,
-    visible = false,
-    mx = 0.5,
-    my = 0.5,
-    tx = 0.5,
-    ty = 0.5;
-  const pixel: Pixel = (i, c, d, s) => {
-    colors[i] = c;
-    marks[i] = s
-      ? glyphs.indexOf(s)
-      : min(14, max(1, round(d * 13 + random[i] * 2 - 1)));
-  };
-  function paint() {
-    marks.fill(0);
-    drawProject(kind, cols, rows, ratio, clock, mx, my, pixel);
-    out.fill(atlas.tiles[0]);
-    for (let i = 0; i < marks.length; i++)
-      if (marks[i])
-        copy(
-          out,
-          canvas.width,
-          canvas.height,
-          atlas,
-          (i % cols) * atlas.cw,
-          floor(i / cols) * atlas.ch,
-          marks[i],
-          colors[i],
-        );
-    ctx.putImageData(bitmap, 0, 0);
-  }
-  function resize() {
-    const box = canvas.parentElement!;
-    const { size, dpr, phone } = cell();
-    // A finer grain than the lake: these scenes are smaller on screen.
-    const s = size * (phone ? 0.8 : 0.6);
-    atlas = makeAtlas(round(s * dpr), round(s * 1.37 * dpr));
-    const nextCols = floor((box.clientWidth * dpr) / atlas.cw),
-      nextRows = floor((box.clientHeight * dpr) / atlas.ch);
-    if (!nextCols || !nextRows) return;
-    cols = nextCols;
-    rows = nextRows;
-    ratio = atlas.ch / atlas.cw;
-    canvas.width = cols * atlas.cw;
-    canvas.height = rows * atlas.ch;
-    canvas.style.width = canvas.width / dpr + "px";
-    canvas.style.height = canvas.height / dpr + "px";
-    colors = new Uint8Array(cols * rows);
-    marks = new Uint8Array(cols * rows);
-    random = new Float32Array(cols * rows);
-    for (let i = 0; i < random.length; i++) random[i] = hash(i * 7193);
-    bitmap = ctx.createImageData(canvas.width, canvas.height);
-    out = new Uint32Array(bitmap.data.buffer);
-    paint();
-  }
-  function step(now: number) {
-    frame = 0;
-    clock += min(0.06, (now - last) * 0.001);
-    last = now;
-    mx += (tx - mx) * 0.07;
-    my += (ty - my) * 0.07;
-    paint();
-    schedule();
-  }
-  function schedule() {
-    if (!frame && visible && !document.hidden && !reduced.matches)
-      frame = requestAnimationFrame(step);
-  }
-  new ResizeObserver(resize).observe(canvas.parentElement!);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    schedule();
-  }).observe(canvas);
-  window.addEventListener("pointermove", (e) => {
-    tx = e.clientX / innerWidth;
-    ty = e.clientY / innerHeight;
-  });
-  document.addEventListener("visibilitychange", schedule);
-  reduced.addEventListener("change", schedule);
-}
-
 export type Box = { left: number; top: number; width: number; height: number };
 // The same lake at two sizes: the whole window, or a pond beside the projects.
+// The pond has its own canvas with a finer grain, so that Pingo keeps his face.
 type Lake = {
+  whole: boolean;
   water: number;
   unit: number;
   base: number;
   k: number;
   end: number;
+  bed: number;
+  tall: number;
+  wide: number;
   hills: Uint8Array;
   hillMarks: Uint8Array;
 };
-export function createField(
-  canvas: HTMLCanvasElement,
-  reduced: MediaQueryList,
-  slot: () => Box,
-) {
+type Options = {
+  reduced: MediaQueryList;
+  // Where the pond sits in the window. The big lake needs it to land there.
+  slot?: () => Box;
+  prop?: string;
+};
+let model: ReturnType<typeof sculpt> | undefined;
+export function createField(canvas: HTMLCanvasElement, options: Options) {
+  const { reduced, slot } = options;
   const ctx = canvas.getContext("2d", {
     alpha: false,
     willReadFrequently: true,
@@ -277,7 +191,10 @@ export function createField(
     to: Uint32Array,
     oldMarks: Uint8Array,
     oldColors: Uint8Array;
-  const pingo = sculpt();
+  const pingo = (model ??= sculpt());
+  let prop = options.prop ?? "",
+    dropped = -9,
+    visible = !!slot;
   const waves: { x: number; y: number; t: number }[] = [];
   let xLight = 0.32,
     yLight = 0.31,
@@ -295,11 +212,13 @@ export function createField(
       : min(14, max(1, round(d * 13 + random[i] * 2 - 1)));
   };
   function resize() {
-    const w = innerWidth,
-      h = innerHeight;
-    const grain = cell(),
-      { size, dpr } = grain;
+    const w = slot ? innerWidth : canvas.parentElement!.clientWidth,
+      h = slot ? innerHeight : canvas.parentElement!.clientHeight;
+    if (!w || !h) return;
+    const grain = cell();
     phone = grain.phone;
+    const size = grain.size * (slot ? 1 : phone ? 0.72 : 0.56),
+      dpr = slot ? grain.dpr : 2;
     cols = round(w / size);
     rows = round(h / (size * 1.37));
     cw = round(size * dpr);
@@ -321,60 +240,69 @@ export function createField(
     to = from.slice();
     oldMarks = marks.slice();
     oldColors = colors.slice();
-    const unit = min(
-      cols * (phone ? 0.157 : 0.119),
-      rows * ratio * (phone ? 0.107 : 0.111),
-    );
-    full = landscape({
-      water: round(rows * (phone ? 0.639 : 0.71)),
-      unit,
-      base: cols * 0.5 + unit * 0.12,
-      k: 1,
-      end: cols,
-    });
-    const box = slot(),
-      px = w / cols,
-      small =
-        (phone ? box.height / 3.35 : min(box.width / 5.9, box.height / 4.25)) /
-        px;
+    const px = w / cols;
+    if (slot) {
+      const unit = min(
+          cols * (phone ? 0.157 : 0.119),
+          rows * ratio * (phone ? 0.107 : 0.111),
+        ),
+        water = round(rows * (phone ? 0.639 : 0.71));
+      full = landscape({
+        whole: true,
+        water,
+        unit,
+        base: cols * 0.5 + unit * 0.12,
+        k: 1,
+        end: cols,
+        bed: rows - water,
+        tall: rows,
+        wide: cols,
+      });
+    }
+    // The pond is measured in pixels, so both canvases draw it in one place.
+    const box = slot?.() ?? { left: 0, top: 0, width: w, height: h };
+    const unit = min(box.width / 6.2, box.height / 4.85) / px,
+      water = round((box.top / px + unit * 3.68) / ratio);
     pond = landscape({
-      water: round((box.top / px + small * 2.95) / ratio),
-      unit: small,
-      // On a phone his body stays off the edge, so the face can be bigger.
-      base: phone
-        ? (box.left + box.width) / px - small * 2.75
-        : box.left / px + small * 2.95,
-      k: small / unit,
+      whole: false,
+      water,
+      unit,
+      base: box.left / px + unit * 3.15,
+      k: unit / 19,
       end: (box.left + box.width) / px,
+      bed: ((box.top + box.height) / px / ratio - water) / 0.62,
+      tall: unit / 0.111 / ratio,
+      wide: (unit / 0.111) * 1.6,
     });
     paint();
   }
 
   // The pond has no frame: its letters thin out before they reach the text.
-  const bank = (x: number, end: number) =>
-    end >= cols ? 1 : clamp((end - x) / (cols * 0.07));
+  const bank = (
+    x: number,
+    { whole, end, unit }: Omit<Lake, "hills" | "hillMarks">,
+  ) => (whole ? 1 : clamp((end - x) / (unit * 1.2)));
   function landscape(shape: Omit<Lake, "hills" | "hillMarks">): Lake {
-    const { water, k, end, base } = shape;
+    const { water, whole, end, base, tall, wide } = shape;
     colors.fill(blue);
     marks.fill(0);
     const peaks = [0.212, 0.152, 0.09, 0.038],
       seeds = [90, 516, 73, 176];
     for (let x = 0; x < min(cols, end); x++) {
-      const u = k === 1 ? x / cols : 0.49 + (x - base) / (k * cols),
+      const u = whole ? x / cols : 0.49 + (x - base) / wide,
         edge = abs(u - 0.49) * 2,
-        shore = bank(x, end);
+        shore = bank(x, shape);
       for (let l = 0; l < 4; l++) {
         const t = u * 6 + seeds[l];
         const top =
           water -
-          rows *
-            k *
+          tall *
             (peaks[l] * (0.316 + edge * 0.89) +
               0.086 * (noise(t) - 0.5) +
               0.032 * (noise(t * 3) - 0.5) +
               0.016 * (noise(t * 9) - 0.5) +
               0.009 * (noise(t * 25) - 0.5));
-        for (let y = round(top); y < water; y++) {
+        for (let y = max(0, round(top)); y < water; y++) {
           const i = y * cols + x;
           const slope = (y - top) / (water - top);
           const a = random[i],
@@ -396,7 +324,11 @@ export function createField(
     return { ...shape, hills: colors.slice(), hillMarks: marks.slice() };
   }
 
-  function animal(t: number, { water, unit, base, k: size }: Lake) {
+  function animal(
+    t: number,
+    { water, unit, base, whole }: Lake,
+    asleep: boolean,
+  ) {
     const short = innerHeight <= 520 && innerWidth > innerHeight;
     const { w, h, scale, mat, depth, nx, ny, nz, ao } = pingo;
     const breath = sin(t * 1.58);
@@ -405,7 +337,11 @@ export function createField(
       lz = 0.51;
     const norm = 1 / sqrt(lx * lx + ly * ly + lz * lz);
     tones.fill(-1);
-    for (let y = water - round((unit * 2.85) / ratio); y < water + 2; y++) {
+    for (
+      let y = max(1, water - round((unit * 2.85) / ratio));
+      y < min(rows, water + 2);
+      y++
+    ) {
       const v = ((water - y) * ratio) / unit;
       for (
         let x = max(0, round(base - 2.88 * unit));
@@ -426,8 +362,9 @@ export function createField(
           v < 0.024 * sin(x * 0.43 + t) + 0.02 * cos(x * 0.74 - t)
         )
           continue;
-        const m = mat[k],
-          a = nx[k],
+        const m = mat[k];
+        if (m > 2 && !whole && hasProp(prop)) continue;
+        const a = nx[k],
           b = ny[k],
           c = nz[k];
         let light =
@@ -450,9 +387,8 @@ export function createField(
         }
         if (m === 2) {
           light = 0;
-          const blink = clamp((cos(t * 1.09) - 0.992) * 140);
-          if (size === 1 && v > 1.25 && abs(v - 1.443) > 0.091 - 0.069 * blink)
-            light = 0.44;
+          const blink = asleep ? 1 : clamp((cos(t * 1.09) - 0.992) * 140);
+          if (v > 1.25 && abs(v - 1.443) > 0.091 - 0.069 * blink) light = 0.44;
         }
         const shade =
           m === 3
@@ -466,6 +402,7 @@ export function createField(
         pixel(i, shade, 0.99 - 0.72 * light);
         if (
           m === 2 &&
+          !asleep &&
           light === 0 &&
           v > 1.433 &&
           v < 1.49 &&
@@ -477,7 +414,11 @@ export function createField(
       }
     }
     // Quantise the tangent of the local brightness contour, including silhouettes.
-    for (let y = water - round((unit * 2.85) / ratio); y <= water; y++) {
+    for (
+      let y = max(1, water - round((unit * 2.85) / ratio));
+      y <= water;
+      y++
+    ) {
       for (let i = y * cols; i < (y + 1) * cols; i++) {
         if (tones[i] < 0) continue;
         const dx = tones[i + 1] - tones[i - 1],
@@ -495,7 +436,29 @@ export function createField(
         }
       }
     }
-    if (size !== 1) return;
+    if (!whole) {
+      if (!hasProp(prop)) return;
+      // A new thing to balance falls from above and settles.
+      const age = t - dropped,
+        fall = clamp(age / 0.42),
+        bounce = age < 0.42 ? 0 : abs(sin((age - 0.42) * 9)) * 0.2;
+      const up =
+        1.9 * (1 - fall * fall) + bounce * Math.exp(-(age - 0.42) * 4.5);
+      const lift = 0.023 * breath + 0.016 * sin(t * 0.92);
+      drawProp(
+        prop,
+        base + unit * 0.74,
+        water - (unit * (1.98 + lift + up)) / ratio,
+        unit,
+        ratio,
+        t,
+        cols,
+        rows,
+        pixel,
+      );
+      return;
+    }
+    if (asleep) snore(t, base, unit, water);
     // A few birds crossing the valley.
     for (let j = 0; j < 5; j++) {
       const x = round(cols * (0.125 + 0.024 * j + sin(t * 0.13) * 0.035)),
@@ -512,17 +475,33 @@ export function createField(
       pixel(y * cols + x + 1, 6, 0.85, up ? "/" : "\\");
     }
   }
-  function lake(t: number, { water, base, k, end }: Lake) {
-    const bed =
-      k === 1 ? rows - water : (rows - full.water) * k * (phone ? 0.58 : 1);
+  // Three letters leave his nose, growing as they go.
+  function snore(t: number, base: number, unit: number, water: number) {
+    for (let j = 0; j < 3; j++) {
+      const f = (t * 0.16 + j / 3) % 1,
+        n = 3 + floor(f * 4);
+      const x = round(base + unit * (2.5 + f * 1.5 + 0.12 * sin(f * 9))),
+        y = round(water - (unit * (1.25 + f * 1.9)) / ratio);
+      for (let i = 0; i < n; i++) {
+        for (const row of [0, n - 1]) {
+          const at = (y + row) * cols + x + i;
+          if (x + i < cols && y + row > 0) pixel(at, 6, 1 - f * 0.6, "#");
+        }
+        if (x + n - 1 - i < cols && y + i > 0)
+          pixel((y + i) * cols + x + n - 1 - i, 6, 1 - f * 0.6, "#");
+      }
+    }
+  }
+  function lake(t: number, place: Lake) {
+    const { water, base, k, end, bed, whole } = place;
     for (let y = water; y < rows; y++) {
       const v = (y - water) / bed;
-      const fade = clamp(((phone ? 0.54 : 0.642) - v) * 2.8);
+      const fade = clamp(((phone && whole ? 0.54 : 0.642) - v) * 2.8);
       if (fade <= 0) break;
       for (let x = 0; x < min(cols, end); x++) {
         const i = y * cols + x;
-        if (tones[i] >= 0 || random[i] > bank(x, end)) continue;
-        const u = (k === 1 ? x - cols / 2 : x - base) / k;
+        if (tones[i] >= 0 || random[i] > bank(x, place)) continue;
+        const u = (whole ? x - cols / 2 : x - base) / k;
         const r = sqrt(0.11 * u * u + ((y - water) / k) ** 2 * 3);
         const wake = sin(r * 0.78 - 2.1 * t);
         let ripple = 0;
@@ -575,10 +554,10 @@ export function createField(
     }
   }
   function render(s: number, t: number) {
-    const place = s === 1 ? pond : full;
+    const place = slot && s !== 1 ? full : pond;
     colors.set(place.hills);
     marks.set(place.hillMarks);
-    animal(t, place);
+    animal(t, place, s === 2);
     lake(t, place);
   }
 
@@ -617,33 +596,17 @@ export function createField(
       );
     }
   }
-  // Pingo's cursor leaves a wake of characters on its way to work.
-  const trail: { x: number; y: number; t: number }[] = [];
-  function wake() {
-    const now = performance.now();
-    while (trail.length && now - trail[0].t > 620) trail.shift();
-    trail.forEach((p, i) => {
-      const age = (now - p.t) / 620;
-      for (let j = 0; j < 3; j++) {
-        const a = hash(i * 31 + j * 977 + round(p.x)) - 0.5,
-          b = hash(i * 57 + j * 331 + round(p.y)) - 0.5;
-        if (hash(round(p.x * 7 + p.y * 3) + j) < age) continue;
-        stamp(
-          round(((p.x + a * (6 + 34 * age)) / innerWidth) * canvas.width),
-          round(((p.y + b * (6 + 34 * age)) / innerHeight) * canvas.height),
-          1 + round(11 * (1 - age)),
-          j === 2 ? 3 : 20 + round(age * 2),
-        );
-      }
-    });
-  }
+  const resting = () => section === 1 && abs(phase) < 0.001;
   function paint() {
     const t = reduced.matches ? 1.2 : clock;
+    if (!cols) return;
     const position = max(0, min(2, section + phase)),
       start = floor(position),
       progress = position - start;
     framePixels.fill(sky);
-    if (reduced.matches || progress < 0.001 || progress > 0.999) {
+    if (slot && resting()) {
+      // The pond has taken over. Only a reply still crosses this canvas.
+    } else if (reduced.matches || progress < 0.001 || progress > 0.999) {
       render(section, t);
       for (let i = 0; i < marks.length; i++)
         if (marks[i])
@@ -680,7 +643,6 @@ export function createField(
       }
     }
     gather(t);
-    if (trail.length) wake();
     ctx.putImageData(bitmap, 0, 0);
   }
 
@@ -693,20 +655,25 @@ export function createField(
     xLight += (mouseX - xLight) * 0.064;
     yLight += (mouseY - yLight) * 0.064;
     paint();
+    settled = resting() && !target;
     schedule();
   }
+  let settled = false;
   function schedule() {
-    if (!frame && !document.hidden && !reduced.matches)
+    if (slot && resting() && !target && settled) return;
+    if (!frame && visible && !document.hidden && !reduced.matches)
       frame = requestAnimationFrame(animate);
   }
   function disturb(e: PointerEvent | Touch) {
     mouseX = e.clientX / innerWidth;
     mouseY = e.clientY / innerHeight;
-    if (mouseY > 0.52 && clock - lastTouch > 0.14) {
-      waves.push({ x: mouseX * cols, y: mouseY * rows, t: clock });
-      lastTouch = clock;
-      if (waves.length > 4) waves.shift();
-    }
+    if (!visible || clock - lastTouch < 0.14) return;
+    const box = canvas.getBoundingClientRect(),
+      y = ((e.clientY - box.top) / box.height) * rows;
+    if (y < (slot ? full : pond)?.water) return;
+    waves.push({ x: ((e.clientX - box.left) / box.width) * cols, y, t: clock });
+    lastTouch = clock;
+    if (waves.length > 4) waves.shift();
   }
   window.addEventListener("pointermove", disturb);
   window.addEventListener("pointerdown", disturb);
@@ -718,11 +685,20 @@ export function createField(
     paint();
     schedule();
   });
+  if (!slot) {
+    section = 1;
+    new ResizeObserver(resize).observe(canvas.parentElement!);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    }).observe(canvas);
+  }
   resize();
   schedule();
   function move(s: number, p: number) {
     section = s;
     phase = p;
+    if (!resting()) settled = false;
     if (reduced.matches) paint();
     schedule();
   }
@@ -731,19 +707,28 @@ export function createField(
     resize,
     focus(rect?: DOMRect) {
       target = rect;
+      settled = false;
+      schedule();
     },
-    trace(x: number, y: number) {
-      if (!phone && !reduced.matches)
-        trail.push({ x, y, t: performance.now() });
+    balance(id: string) {
+      if (id === prop) return;
+      prop = id;
+      dropped = clock;
+      if (reduced.matches) {
+        dropped = -9;
+        paint();
+      }
     },
     // Where Pingo's cursor rests: just in front of his nose, beside the pond.
     snout() {
-      const x = innerWidth / cols,
-        y = innerHeight / rows;
+      const box = canvas.getBoundingClientRect();
       return {
-        x: (pond.base + pond.unit * 2.56) * x,
-        y: pond.water * y - pond.unit * x * 0.34,
+        x: box.left + ((pond?.base + pond?.unit * 2.56) / cols) * box.width,
+        y:
+          box.top +
+          ((pond?.water - (pond?.unit * 0.34) / ratio) / rows) * box.height,
       };
     },
   };
 }
+export type Field = ReturnType<typeof createField>;

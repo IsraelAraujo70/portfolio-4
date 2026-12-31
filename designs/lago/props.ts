@@ -1,0 +1,175 @@
+import type { Pixel } from "./field";
+
+// What Pingo balances on his head. Drawn small on a hidden canvas whose pixels
+// are the character cells; each colour channel carries a material and a density.
+const plane = document.createElement("canvas");
+const ink = plane.getContext("2d", { willReadFrequently: true })!;
+const { min, max, abs, round, floor, ceil, sin, PI } = Math;
+const dye = (c: number, d = 1) => `rgb(${c * 7},${round(d * 255)},0)`;
+function rect(x: number, y: number, w: number, h: number, c: number, d = 1) {
+  ink.fillStyle = dye(c, d);
+  ink.fillRect(x, y, w, h);
+}
+function oval(x: number, y: number, w: number, h: number, c: number, d = 1) {
+  ink.fillStyle = dye(c, d);
+  ink.beginPath();
+  ink.ellipse(x, y, w, h, 0, 0, 2 * PI);
+  ink.fill();
+}
+function shape(points: number[], c: number, d = 1) {
+  ink.fillStyle = dye(c, d);
+  ink.beginPath();
+  for (let i = 0; i < points.length; i += 2)
+    ink.lineTo(points[i], points[i + 1]);
+  ink.closePath();
+  ink.fill();
+}
+function sign(text: string, x: number, y: number, size: number, c: number) {
+  ink.textAlign = "center";
+  ink.textBaseline = "middle";
+  ink.fillStyle = dye(c);
+  // Canvas text needs whole pixels, so draw it large and scale it down.
+  ink.save();
+  ink.translate(x, y);
+  ink.scale(size / 100, size / 100);
+  ink.font = "900 100px Arial,sans-serif";
+  ink.fillText(text, 0, 6);
+  ink.restore();
+}
+function coin(x: number, y: number) {
+  oval(x + 0.05, y + 0.02, 0.41, 0.41, 14);
+  oval(x, y, 0.41, 0.41, 19);
+  oval(x, y, 0.33, 0.33, 20, 0.8);
+  sign("$", x, y, 0.68, 7);
+}
+function bubble(x: number, y: number, c: number, side: number) {
+  rect(x - 0.52, y - 0.25, 1.04, 0.5, c, 0.95);
+  shape(
+    [
+      x - 0.3 * side,
+      y + 0.24,
+      x + 0.02 * side,
+      y + 0.24,
+      x - 0.3 * side,
+      y + 0.42,
+    ],
+    c,
+  );
+  rect(x - 0.36, y - 0.12, 0.72, 0.07, 25);
+  rect(x - 0.36, y + 0.04, 0.44, 0.07, 25);
+}
+function yuzu(x: number, y: number, r: number) {
+  oval(x, y, r, r * 0.94, 22);
+  oval(x - r * 0.08, y - r * 0.08, r * 0.86, r * 0.8, 20);
+  oval(x - r * 0.28, y - r * 0.3, r * 0.4, r * 0.34, 19);
+}
+// Origin: the top of his head. Up is negative, one unit is about half his head.
+const props: Record<string, (t: number) => void> = {
+  // The same refund, twice.
+  refund(t) {
+    coin(0, -0.38);
+    coin(0.07 * sin(t * 1.7), -1.13);
+  },
+  divein() {
+    ink.rotate(0.16);
+    rect(-0.13, -0.72, 0.26, 0.72, 7);
+    rect(-0.13, -0.5, 0.26, 0.09, 21);
+    oval(0, -1, 0.4, 0.42, 6);
+    oval(-0.05, -1.04, 0.31, 0.33, 3);
+    for (let i = -2; i < 3; i++) rect(-0.37, -1.02 + i * 0.14, 0.74, 0.035, 7);
+    rect(-0.4, -0.76, 0.8, 0.1, 7);
+  },
+  agents(t) {
+    ink.rotate(0.05 * sin(t * 1.4));
+    ink.translate(-0.1, -0.68);
+    ink.scale(1.2, 1.2);
+    const arrow = [
+      -0.35, -0.63, 0.49, 0.07, 0.065, 0.099, 0.205, 0.441, -0.023, 0.532,
+      -0.166, 0.186, -0.423, 0.48,
+    ];
+    shape(arrow, 22);
+    ink.translate(-0.015, -0.02);
+    ink.scale(0.8, 0.8);
+    shape(arrow, 21);
+  },
+  latency(t) {
+    bubble(0, -0.42, 4, 1);
+    bubble(0.05 * sin(t * 1.9), -1.1, 21, -1);
+  },
+  monitor(t) {
+    rect(-0.12, -0.24, 0.24, 0.2, 7);
+    rect(-0.36, -0.08, 0.72, 0.09, 7);
+    rect(-0.82, -1.28, 1.64, 1.06, 7);
+    rect(-0.73, -1.19, 1.46, 0.88, 2, 0.5);
+    const x = 0.24 * sin(t * 1.1);
+    rect(x - 0.42, -1.08, 0.84, 0.66, 25);
+    oval(x + 0.2, -0.88, 0.12, 0.12, 21);
+    shape(
+      [
+        x - 0.42,
+        -0.42,
+        x - 0.14,
+        -0.8,
+        x + 0.06,
+        -0.58,
+        x + 0.18,
+        -0.68,
+        x + 0.42,
+        -0.42,
+      ],
+      5,
+    );
+  },
+  // One for each place he has worked would not fit. Three does.
+  experience(t) {
+    yuzu(0, -0.31, 0.34);
+    yuzu(0.03 * sin(t * 1.5), -0.86, 0.29);
+    yuzu(0.07 * sin(t * 1.5), -1.32, 0.23);
+    shape([0.02, -1.52, 0.3, -1.68, 0.24, -1.5], 24);
+  },
+};
+export const hasProp = (id: string) => id in props;
+
+export function drawProp(
+  id: string,
+  x: number,
+  y: number,
+  unit: number,
+  ratio: number,
+  t: number,
+  cols: number,
+  rows: number,
+  pixel: Pixel,
+) {
+  const w = ceil(unit * 2.4),
+    h = ceil((unit * 2.1) / ratio);
+  if (plane.width !== w || plane.height !== h) {
+    plane.width = w;
+    plane.height = h;
+  }
+  ink.resetTransform();
+  ink.clearRect(0, 0, w, h);
+  ink.translate(w / 2, h - (unit * 0.2) / ratio);
+  ink.scale(unit, unit / ratio);
+  props[id](t);
+  const data = ink.getImageData(0, 0, w, h).data;
+  const left = round(x - w / 2),
+    top = floor(y - h + (unit * 0.2) / ratio);
+  for (let j = 0; j < h; j++)
+    for (let i = 0; i < w; i++) {
+      const k = (j * w + i) * 4,
+        cx = left + i,
+        cy = top + j;
+      if (data[k + 3] < 110 || cx < 0 || cx >= cols || cy < 0 || cy >= rows)
+        continue;
+      const dx = (data[k + 7] ?? 0) - (data[k - 1] ?? 0),
+        dy = (data[k + w * 4 + 3] ?? 0) - (data[k - w * 4 + 3] ?? 0);
+      const edge = max(abs(dx), abs(dy)) > 218;
+      pixel(
+        cy * cols + cx,
+        min(25, round(data[k] / 7)),
+        data[k + 1] / 255,
+        edge ? (abs(dx) > abs(dy) ? "|" : "-") : undefined,
+      );
+    }
+}

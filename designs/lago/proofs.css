@@ -14,7 +14,7 @@
   color: var(--dim);
 }
 .proof {
-  font-size: clamp(15px, 1.15vw, 22px);
+  font-size: clamp(15px, 1.3vw, 25px);
   padding: clamp(23px, 3.4vh, 46px) 0 clamp(10px, 1.75vh, 28px);
   --scale: min(5vw, 8vh);
   container-type: inline-size;
@@ -102,7 +102,7 @@
 }
 .proof strong {
   font-weight: 600;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.035em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -335,7 +335,7 @@
 .lane.done .rail {
   background-position: 0 0;
 }
-.done strong {
+.lane:last-child.done strong {
   color: var(--rust);
 }
 .skip-wait:disabled {

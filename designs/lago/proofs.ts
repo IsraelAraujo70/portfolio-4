@@ -95,7 +95,7 @@ class Scene {
     this.elapsed = 0;
     this.tick = (ms) => {
       if (auto && ms < 1250) {
-        if (ms > 250) this.point(target, 0.78, 0.6);
+        if (ms > 250) this.point(target, 0.94, 0.78);
         if (ms > 1080) target.classList.add("pressed");
         return false;
       }
@@ -387,7 +387,7 @@ function auction(s: Scene) {
       const elapsed = ms + (skipFirst ? slow : 0);
       const finished = elapsed >= slow + fast;
       const second = elapsed >= slow;
-      if (auto && !second) s.point(rail, Math.min(1, elapsed / slow), 0.7);
+      if (auto && !second) s.point(rail, Math.min(1, elapsed / slow), 0.95);
       if (auto && second && !finished)
         s.point(express, (elapsed - slow) / slow, 0.75);
       shared.style.setProperty(
@@ -457,7 +457,7 @@ function monitor(s: Scene) {
       mode.checked = second;
       const p = Math.min(1, second ? (ms - firstPass) / 1500 : ms / firstPass);
       move(second ? 1 - p * 0.74 : p, 0.5 + 0.44 * Math.sin(p * Math.PI * 2));
-      s.point(windowButton, 0.58, 0.43);
+      s.point(windowButton, 0.8, 0.86);
       return ms >= firstPass + 1500;
     });
   }
@@ -524,6 +524,6 @@ export type Proof = Scene;
 export function conclude(s: Scene, id: Destination) {
   const button = id === "latency" && s.find<HTMLButtonElement>(".skip-wait");
   if (!button || button.disabled) return;
-  s.point(button, 0.5, 0.7);
+  s.point(button, 0.94, 0.78);
   setTimeout(() => button.isConnected && button.click(), 700);
 }

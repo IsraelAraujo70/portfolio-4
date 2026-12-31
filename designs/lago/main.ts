@@ -21,7 +21,7 @@ import {
   t,
 } from "./content";
 import { createCursor } from "./cursor";
-import { cell, createArt, createField, type Box } from "./field";
+import { cell, createField, type Box, type Field } from "./field";
 import { arrow, pointer } from "./marks";
 import { conclude, mount, type Proof } from "./proofs";
 
@@ -43,14 +43,18 @@ const legends: Partial<Record<Destination, string>> = {
     "Simulação com o uso medido de CPU",
   ),
 };
+// On a phone the lake runs between the projects, and Pingo floats in each one.
+const shore = `<div class="shore"><div class="pond"><canvas aria-hidden="true"></canvas></div><div class="line"></div></div>`;
 const project = (p: (typeof projects)[number]) => {
   const legend = legends[p.id] ?? t("Interactive model", "Modelo interativo");
   return `<section id="${p.id}" class="project">
-  <div class="top"><div><h2>${p.title}</h2><p class="what">${p.what}</p></div><div class="art"><canvas aria-hidden="true"></canvas></div></div>
+  <h2>${p.title}</h2>
+  <p class="what">${p.what}</p>
   <div class="demo"><div class="legend">${legend}</div><div class="proof" role="group" aria-label="${legend}"></div></div>
   <p class="result">${p.result}</p>
   <p class="scope">${p.note}</p>
   <div class="links">${p.links}</div>
+  ${shore}
 </section>`;
 };
 get("#app").innerHTML = `
@@ -74,12 +78,12 @@ get("#app").innerHTML = `
 </form>
 <p class="reader" role="status"></p>
 <main>
-  <section id="home" aria-label="Israel Araújo"><p>${role} <i></i> ${t("Now at", "Hoje na")} <a href="#experience">Moneria</a> (fintech)</p></section>
+  <section id="home" aria-label="Israel Araújo"><p>${role} <i></i> ${t("Now at", "Hoje na")} <a href="#experience">Moneria</a> (fintech)<span>${t("My agents click in one app while you type in another.", "Meus agentes clicam num app enquanto você digita em outro.")}</span></p></section>
   <div class="desk">
     <div class="host">
       <div class="name"></div>
       <p class="intro">${t('AI & systems engineer at <a href="#experience">Moneria</a>, a fintech. My agents click in one app while you type in another.', 'Engenheiro de IA e sistemas na fintech <a href="#experience">Moneria</a>. Meus agentes clicam num app enquanto você digita em outro.')}</p>
-      <div class="pond"></div>
+      <div class="pond"><canvas aria-hidden="true"></canvas></div>
       <div class="said"><p class="answer" aria-hidden="true"></p><button type="button" class="onward" hidden></button></div>
       <div class="field"></div>
       <div class="tries"><button type="button" class="example"></button><button type="button" class="shuffle" aria-label="${t("Another question", "Outra pergunta")}">↻</button></div>
@@ -88,15 +92,16 @@ get("#app").innerHTML = `
       <section id="work">
         <div class="head"><h2>${work}</h2><button type="button" class="tour">${t("Let Pingo show you", "Deixa o Pingo mostrar")} ${arrow()}</button></div>
         <div class="list">${projects.map((p) => `<a href="#${p.id}"><span><b>${p.title}</b><small>${p.tag}</small></span>${arrow(90)}</a>`).join("")}</div>
+        ${shore}
       </section>
       ${projects.map(project).join("")}
-      <section id="experience" class="plain"><h2>${experience}</h2><ul>${jobs.map(([name, what, date, detail]) => `<li><h3>${name}</h3><time>${date}</time><p>${what}</p><p>${detail}</p></li>`).join("")}</ul><div class="links">${resume}</div></section>
-      <section id="open-source" class="plain"><h2>${more}</h2><ul>${others.map(([name, url, what]) => `<li><h3>${external(name, url)}</h3><p>${what}</p></li>`).join("")}</ul></section>
+      <section id="experience" class="plain"><h2>${experience}</h2><ul>${jobs.map(([name, what, date, detail]) => `<li><h3>${name}</h3><time>${date}</time><p>${what}</p><p>${detail}</p></li>`).join("")}</ul><div class="links">${resume}</div>${shore}</section>
+      <section id="open-source" class="plain"><h2>${more}</h2><ul>${others.map(([name, url, what]) => `<li><h3>${external(name, url)}</h3><p>${what}</p></li>`).join("")}</ul>${shore}</section>
     </div>
   </div>
   <section id="contact" aria-label="${contact}"><p class="reach"><a class="email" href="mailto:${email}">${email}</a>${socials}${resume}</p><p class="answer" aria-hidden="true"></p></section>
 </main>
-<footer><a href="#work" class="next"></a><div>Ouro Fino, BR <time></time></div></footer>
+<footer><a href="#work" class="next"></a><div>Ouro Fino, BR <time></time></div>${resume}</footer>
 <div id="tag" aria-hidden="true"><svg viewBox="0 0 40 42"><path d="${pointer}"/></svg><span>Pingo</span></div>`;
 
 const clock = new Intl.DateTimeFormat("pt-BR", {
@@ -108,6 +113,7 @@ const tick = () => (get("footer time").textContent = clock.format(new Date()));
 tick();
 setInterval(tick, 20000);
 
+let active = "";
 const name = get("h1"),
   form = get<HTMLFormElement>("form"),
   input = get<HTMLInputElement>("#ask"),
@@ -115,35 +121,47 @@ const name = get("h1"),
   stage = get(".stage"),
   home = get("#home"),
   last = get("#contact"),
-  canvas = get("#field"),
   footer = get("footer"),
   tag = get("#tag"),
   next = get<HTMLAnchorElement>(".next"),
+  said = get(".said"),
   onward = get<HTMLButtonElement>(".onward");
 const [beside, below] = document.querySelectorAll<HTMLElement>(".answer");
 const sections = [...stage.querySelectorAll<HTMLElement>("section")];
 for (const s of [home, last, ...sections]) s.tabIndex = -1;
 
-// Where things sit once docked, whatever the scroll position is now.
+// Where things sit once docked, whatever the scroll position is now. On a phone
+// that is the end of the list, which then rests on the bottom of the window.
 function docked(el: Element): Box {
-  const a = host.getBoundingClientRect(),
-    b = el.getBoundingClientRect();
-  const top = phone.matches ? innerHeight - a.height : 0;
-  return {
-    left: b.left,
-    top: b.top - a.top + top,
-    width: b.width,
-    height: b.height,
-  };
+  const b = el.getBoundingClientRect();
+  const top = phone.matches
+    ? b.top - get("#work").getBoundingClientRect().bottom + innerHeight
+    : b.top - host.getBoundingClientRect().top;
+  return { left: b.left, top, width: b.width, height: b.height };
 }
-const field = createField(get<HTMLCanvasElement>("#field"), reduced, () =>
-  docked(get(".pond")),
+const inPlace = (s: string) => get((phone.matches ? "#work " : ".host ") + s);
+const field = createField(get<HTMLCanvasElement>("#field"), {
+  reduced,
+  slot: () => docked(inPlace(".pond")),
+});
+const pond = createField(get<HTMLCanvasElement>(".host canvas"), { reduced });
+const shores = new Map<string, Field>(
+  sections.map((s) => [
+    s.id,
+    createField(s.querySelector<HTMLCanvasElement>(".shore canvas")!, {
+      reduced,
+      prop: s.id,
+    }),
+  ]),
 );
-const cursor = createCursor(tag, field.snout, field.trace, reduced);
+const cursor = createCursor(
+  tag,
+  () => ((phone.matches && shores.get(active)) || pond).snout(),
+  reduced,
+);
 const proofs = new Map<string, Proof>();
-projects.forEach((p, i) => {
+projects.forEach((p) => {
   const box = get("#" + p.id);
-  createArt(box.querySelector("canvas")!, i + 1, reduced);
   proofs.set(
     p.id,
     mount(box.querySelector<HTMLElement>(".proof")!, p.id, cursor),
@@ -168,7 +186,7 @@ function measure() {
   };
   const big = parseFloat(getComputedStyle(name).fontSize);
   const slot = docked(get(".name")),
-    line = docked(get(".field"));
+    line = docked(inPlace(phone.matches ? ".line" : ".field"));
   nameAt = [
     {
       left: (w - name.offsetWidth) / 2,
@@ -204,21 +222,29 @@ function measure() {
     { ...line, font: size("--ask-small") },
   ];
 }
-// On a phone the strip hides the bottom of the page: a demonstration must be
-// clear of it before it starts, or it would play to nobody.
+// A demonstration waits until it can be seen, or it would play to nobody.
 function onScreen(el: Element) {
   const r = el.getBoundingClientRect();
-  const floor = innerHeight - (phone.matches ? host.offsetHeight : 0);
-  return r.top + Math.min(r.height * 0.75, 260) < floor && r.bottom > 120;
+  return r.top + Math.min(r.height * 0.75, 260) < innerHeight && r.bottom > 120;
 }
-// The strip on a phone has room for a short invitation only.
-const prompt = () =>
-  phone.matches && document.body.classList.contains("docked")
-    ? t("Ask Pingo", "Pergunte ao Pingo")
-    : ask;
+// On a phone the question is part of the page: it waits at the end of whatever
+// is being read. It never moves while someone is writing in it.
+function anchor(afloat: boolean) {
+  if (form.contains(document.activeElement)) return;
+  const near = sections.find((s) => {
+    const r = s.querySelector(".line")!.getBoundingClientRect();
+    return r.bottom > 0 && r.top < innerHeight + 200;
+  });
+  const home = afloat ? null : (near ?? sections.find((s) => s.id === active));
+  const to = home?.querySelector(".line") ?? null;
+  if (to === form.parentElement || (!to && form.parentElement === app)) return;
+  if (to) to.append(form);
+  else name.after(form);
+  form.classList.toggle("inflow", !!to);
+}
 let request: AbortController | undefined;
-let active = "",
-  held = "",
+const app = get("#app");
+let held = "",
   shown = -1;
 function scroll() {
   const enter = clamp(scrollY / view),
@@ -239,25 +265,23 @@ function scroll() {
     get("#home p").style.opacity = String(clamp(1 - q * 5));
     footer.style.opacity = String(clamp(1 - q * 5));
     footer.style.visibility = q > 0.2 ? "hidden" : "visible";
-    const docking = q > (phone.matches ? 0.985 : 0.92);
+    const docking = q > (phone.matches ? 0.999 : 0.92);
     const settled = clamp((q - 0.86) * 9);
     stage.style.opacity = String(settled);
     // The words beside Pingo wait until his letters have landed.
     const landed = clamp((q - 0.93) * 15);
     host.style.opacity = String(landed);
     host.style.visibility = landed ? "visible" : "hidden";
-    last.style.opacity = String(leave ? clamp(1 - q * 3) : 0);
+    last.style.opacity = String(leave ? clamp(1 - q * 9) : 0);
     document.body.classList.toggle("docked", docking);
-    if (!request) input.placeholder = prompt();
-    // On a phone the pond becomes a strip that the projects slide under.
-    canvas.style.clipPath =
-      phone.matches && docking
-        ? `inset(calc(100% - ${host.offsetHeight}px) 0 0)`
-        : "";
     tag.style.opacity = String(clamp((q - 0.93) * 15));
   }
   const index = reduced.matches ? Math.round(place) : Math.floor(place + 0.5);
   field.move(index, reduced.matches ? 0 : place - index);
+  if (phone.matches) {
+    anchor(q < 0.999);
+    if (!tag.classList.contains("working")) cursor.home();
+  }
   const line = innerHeight * 0.46;
   let id = place < 0.55 ? "home" : place > 1.55 ? "contact" : "work";
   if (id === "work")
@@ -340,11 +364,14 @@ function enterSection(id: string) {
       ? `<span>↑</span>${t("Back to top", "Voltar ao início")}`
       : `<span>↓</span>${t("Explore work", "Ver projetos")}`;
   if (id !== "work") cursor.home();
+  pond.balance(id);
   if (held) return;
   below.textContent = "";
-  document.body.classList.remove("speaking");
-  onward.hidden = true;
-  if (lines[id]) say(lines[id]);
+  // On a phone his answer stays where it was given.
+  if (!phone.matches) {
+    onward.hidden = true;
+    if (lines[id]) say(lines[id]);
+  }
   const i = questions.findIndex(
     (q) => q.target === (id === "work" ? "latency" : id),
   );
@@ -411,7 +438,7 @@ function cancel() {
   held = "";
   onward.hidden = true;
   document.body.classList.remove("waiting");
-  input.placeholder = prompt();
+  input.placeholder = ask;
 }
 async function perform(plan: Answer, signal: AbortSignal) {
   const target = plan.steps.at(-1)?.target;
@@ -435,12 +462,15 @@ async function perform(plan: Answer, signal: AbortSignal) {
   }
   cursor.home();
   beside.textContent = below.textContent = "";
+  const heading =
+    phone.matches && document.querySelector(`#${id} > :first-child`);
+  if (heading) heading.after(said);
+  else host.insertBefore(said, get(".host .field"));
   go(id);
   history.replaceState(null, "", "#" + id);
   await arrive(id, signal);
   if (signal.aborted) return;
   held = "";
-  document.body.classList.add("speaking");
   say(text, true);
   // Do not suggest the question he has just answered.
   if (questions[example].target === target) {
@@ -644,7 +674,21 @@ window.addEventListener("scrollend", () => {
   if (held || reduced.matches) return;
   for (const top of [0, end - view])
     if (y > top + 4 && y < top + view - 4)
-      window.scrollTo({ top: down ? top + view : top, behavior: "smooth" });
+      return window.scrollTo({
+        top: down ? top + view : top,
+        behavior: "smooth",
+      });
+  // One project per screen: a stop that is nearly there gets there.
+  if (phone.matches || form.contains(document.activeElement)) return;
+  for (const s of sections) {
+    const off = s.getBoundingClientRect().top;
+    if (
+      Math.abs(off) > 2 &&
+      Math.abs(off) < view * 0.16 &&
+      s.offsetHeight < view * 1.04
+    )
+      return window.scrollBy({ top: off, behavior: "smooth" });
+  }
 });
 window.addEventListener("resize", layout);
 new ResizeObserver(() => {

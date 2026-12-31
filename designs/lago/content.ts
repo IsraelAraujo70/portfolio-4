@@ -157,8 +157,8 @@ export const jobs = [
     t("Software engineer", "Engenheiro de software"),
     t("Oct 2026 to now", "Out 2026 até hoje"),
     t(
-      "I built a gVisor sandbox for an engineering agent. Moving CI to EC2 Spot cut queue time from 105s to 1.9s.",
-      "Criei um ambiente isolado com gVisor para um agente de engenharia. Com o CI no EC2 Spot, a espera caiu de 105s para 1,9s.",
+      "I built a gVisor sandbox for an engineering agent. Moving CI to EC2 Spot cut queue time from 105 s to 1.9 s.",
+      "Criei um ambiente isolado com gVisor para um agente de engenharia. Com o CI no EC2 Spot, a espera caiu de 105 s para 1,9 s.",
     ),
   ],
   [
