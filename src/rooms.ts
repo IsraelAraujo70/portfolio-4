@@ -11,6 +11,8 @@ export interface Room {
 interface Toy {
   /** Called on every change. `play` is false when everything is fixed at once. */
   change(fixed: boolean, play: boolean): void;
+  /** The room came into view, or left it. Never called with reduced motion. */
+  seen?(visible: boolean): void;
 }
 type Say = (text: string) => void;
 
@@ -42,19 +44,29 @@ function script() {
 }
 
 function shop(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
-  const bill = find<HTMLOListElement>(root, ".bill ol");
+  const bill = find(root, ".bill");
+  const list = find(root, ".bill ol");
+  const stamp = find(root, ".stamp");
   const grid = find(root, ".orders");
-  const price = t("$40.00", "US$ 40,00");
-  function line(text: string, bad = false) {
+  function line(label: string, value: string, bad = false) {
     const item = document.createElement("li");
-    item.textContent = text;
+    const amount = document.createElement("b");
+    amount.textContent = value;
+    item.append(label, amount);
     item.classList.toggle("bad", bad);
-    bill.append(item);
+    list.append(item);
   }
-  find(root, ".buy").onclick = () => {
-    bill.replaceChildren();
-    line(t("The Itch, no. 12: ", "Gastura, nº 12: ") + price);
+  function buy() {
+    const price = t("$40.00", "US$ 40,00");
+    list.replaceChildren();
+    bill.classList.remove("printed");
+    void bill.offsetWidth; // Restarts the paper's animation.
+    bill.classList.add("printed");
+    line(t("Request 1", "Requisição 1"), price);
     if (fixed()) {
+      line(t("Request 2", "Requisição 2"), t("refused", "recusada"));
+      line("Total", price);
+      stamp.textContent = t("PAID ONCE", "PAGO 1×");
       say(
         t(
           "The second request found the order already taken, and left.",
@@ -63,20 +75,21 @@ function shop(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
       );
       return;
     }
-    line(t("The Itch, no. 12: ", "Gastura, nº 12: ") + price, true);
+    line(t("Request 2", "Requisição 2"), price, true);
+    line("Total", t("$80.00", "US$ 80,00"));
+    stamp.textContent = t("CHARGED 2×", "COBRADO 2×");
     say(
       t(
         "Your browser sent it again. Both requests saw an unpaid order.",
         "O navegador mandou de novo. As duas requisições viram um pedido em aberto.",
       ),
     );
-  };
+  }
+  find(root, ".buy").onclick = buy;
   return {
     change(isFixed, play) {
-      const results = orders(isFixed);
-      const twice = results.filter((n) => n > 1).length;
       grid.replaceChildren(
-        ...results.map((charges, i) => {
+        ...orders(isFixed).map((charges, i) => {
           const dot = document.createElement("i");
           dot.className = charges > 1 ? "bad" : "good";
           dot.textContent = charges + "×";
@@ -84,14 +97,11 @@ function shop(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
           return dot;
         }),
       );
-      bill.replaceChildren();
-      if (isFixed || play)
-        say(
-          t(
-            `${twice} of the ${results.length} possible orders charge twice.`,
-            `${twice} das ${results.length} ordens possíveis cobram duas vezes.`,
-          ),
-        );
+      list.replaceChildren();
+      bill.classList.remove("printed");
+      say("");
+      if (isFixed || play) buy();
+      else line(t("Waiting for your click", "Esperando o seu clique"), "…");
     },
   };
 }
@@ -198,6 +208,7 @@ function windows(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
   let timer = 0;
   // It only grabs the keyboard from someone who is typing, and gives up after
   // three times, so nobody gets stuck here.
+  yours.addEventListener("focus", () => root.classList.remove("stolen"));
   yours.addEventListener("input", () => {
     if (fixed()) return;
     clearTimeout(timer);
@@ -206,6 +217,7 @@ function windows(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
       if (fixed() || document.activeElement !== yours) return;
       thefts++;
       its.focus({ preventScroll: true });
+      root.classList.add("stolen");
       say(
         thefts < 3
           ? t(
@@ -223,6 +235,7 @@ function windows(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
     change(isFixed, play) {
       clearTimeout(timer);
       thefts = 0;
+      root.classList.remove("stolen");
       work.stop();
       for (const step of steps) step.classList.toggle("done", isFixed && !play);
       if (!isFixed) return say("");
@@ -261,13 +274,18 @@ function gavel(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
       maximumFractionDigits: 2,
     });
   }
-  function start() {
+  // `asked` is false when the wait starts by itself, to bug whoever scrolls by.
+  function start(asked = true) {
     cancelAnimationFrame(frame);
     const from = performance.now();
-    bid.disabled = true;
-    say(
-      t("Waiting for the auction to answer…", "Esperando o leilão responder…"),
-    );
+    bid.disabled = asked;
+    if (asked)
+      say(
+        t(
+          "Waiting for the auction to answer…",
+          "Esperando o leilão responder…",
+        ),
+      );
     const tick = (now: number) => {
       const limit = fixed() ? 0.69 : 21.6;
       const passed = Math.max(0, (now - from) / 1000);
@@ -277,6 +295,7 @@ function gavel(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
         return;
       }
       bid.disabled = false;
+      if (!asked) return;
       say(
         fixed()
           ? t("“You’re the highest bidder.”", "“O maior lance é o seu.”")
@@ -288,7 +307,7 @@ function gavel(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
     };
     frame = requestAnimationFrame(tick);
   }
-  bid.onclick = start;
+  bid.onclick = () => start();
   return {
     change(isFixed, play) {
       cancelAnimationFrame(frame);
@@ -297,46 +316,81 @@ function gavel(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
       show(isFixed && !play ? 0.69 : 0);
       if (isFixed && play) start();
     },
+    seen(visible) {
+      if (fixed() || bid.disabled) return;
+      if (visible) start(false);
+      else cancelAnimationFrame(frame);
+    },
   };
 }
 
 function screen(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
   const area = find(root, ".screen");
-  const pane = find<HTMLButtonElement>(root, ".pane");
+  const pane = find(root, ".pane");
   const meter = find(root, ".load");
   const number = find(root, ".load b");
   let x = 0.5;
-  let y = 0.5;
+  let y = 0.4;
   let load = 0;
-  let goal = 0;
+  let work = 0; // How long the screen keeps changing, in frames.
   let frame = 0;
+  let drifting = false;
+  let way = { x: 0.0042, y: 0.0063 };
   let grip: { x: number; y: number } | undefined;
-  function tick() {
-    load += (goal - load) * 0.12;
-    goal *= 0.97;
-    const shown = Math.round(load);
-    number.textContent = shown + "%";
-    meter.style.setProperty("--load", String(Math.min(1, load / 114)));
-    area.classList.toggle("hot", load > 60);
-    frame = load > 0.5 || goal > 0.5 ? requestAnimationFrame(tick) : 0;
-  }
-  function move(nextX: number, nextY: number) {
+  let last = 0;
+  function place(nextX: number, nextY: number) {
     x = Math.max(0, Math.min(1, nextX));
     y = Math.max(0, Math.min(1, nextY));
     pane.style.left = x * 100 + "%";
     pane.style.top = y * 100 + "%";
     pane.style.translate = `${-x * 100}% ${-y * 100}%`;
-    goal = fixed() ? 11 : 118;
+  }
+  function tick(now: number) {
+    frame = requestAnimationFrame(tick);
+    // Broken, the picture only keeps up a few times a second.
+    const pause = fixed() ? 15 : 110;
+    if (drifting && !grip && now - last > pause) {
+      const by = Math.min(8, (now - last) / 16);
+      last = now;
+      if (x + way.x * by > 1 || x + way.x * by < 0) way.x *= -1;
+      if (y + way.y * by > 1 || y + way.y * by < 0) way.y *= -1;
+      place(x + way.x * by, y + way.y * by);
+      work = 30;
+    }
+    const busy = work-- > 0;
+    const goal = busy ? (fixed() ? 10 : 114) : 0;
+    load += (goal - load) * 0.09;
+    number.textContent = Math.round(load) + "%";
+    meter.style.setProperty("--turn", (load / 114).toFixed(3));
+    meter.style.setProperty(
+      "--angle",
+      ((parseFloat(meter.style.getPropertyValue("--angle") || "0") + load / 5) %
+        360) +
+        "deg",
+    );
+    area.classList.toggle("hot", load > 60);
+    if (!busy && load < 0.5) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+  }
+  function wake() {
     if (!frame) frame = requestAnimationFrame(tick);
+  }
+  function move(nextX: number, nextY: number) {
+    drifting = false;
+    place(nextX, nextY);
+    work = 30;
+    wake();
     say(
       fixed()
         ? t(
-            "The encoder chip does the work now.",
-            "Agora quem trabalha é o chip codificador.",
+            "The hardware encoder does the work now.",
+            "Agora quem trabalha é o codificador do hardware.",
           )
         : t(
-            "A whole CPU core, to move one window.",
-            "Um núcleo inteiro da CPU, para mexer uma janela.",
+            "More than a whole CPU core, to move one window.",
+            "Mais de um núcleo inteiro da CPU, para mexer uma janela.",
           ),
     );
   }
@@ -349,11 +403,9 @@ function screen(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
     grip = { x: event.clientX - x * room().w, y: event.clientY - y * room().h };
   });
   pane.addEventListener("pointermove", (event) => {
-    if (grip)
-      move(
-        (event.clientX - grip.x) / room().w,
-        (event.clientY - grip.y) / room().h,
-      );
+    if (!grip) return;
+    const { w, h } = room();
+    move((event.clientX - grip.x) / w, (event.clientY - grip.y) / h);
   });
   const drop = () => (grip = undefined);
   pane.addEventListener("pointerup", drop);
@@ -371,9 +423,15 @@ function screen(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
   });
   return {
     change(isFixed, play) {
-      goal = Math.min(goal, 11);
+      load = Math.min(load, isFixed ? 11 : load);
       say("");
-      if (isFixed && play) move(x > 0.5 ? 0.15 : 0.85, y);
+      if (!play) return;
+      move(x, y);
+      drifting = !still.matches;
+    },
+    seen(visible) {
+      drifting = visible;
+      if (visible) wake();
     },
   };
 }
@@ -416,6 +474,10 @@ export function mountRooms(changed: () => void) {
     };
     button.onclick = () => rooms[id].set(!fixed);
     toy.change(false, false);
+    if (toy.seen && !still.matches)
+      new IntersectionObserver(([entry]) => toy.seen!(entry.isIntersecting), {
+        threshold: 0.35,
+      }).observe(find(el, ".toy"));
   }
   return rooms;
 }

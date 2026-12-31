@@ -22,10 +22,12 @@ function update() {
   const left =
     Object.values(rooms).filter((room) => !room.fixed).length +
     Number(!straight);
-  meter.style.setProperty("--left", String(left));
+  meter
+    .querySelectorAll(".dots i")
+    .forEach((dot, i) => dot.classList.toggle("done", i >= left));
   count.textContent = left
-    ? t(`${left} still bugging you`, `Gastura: ${left}`)
-    : t("Nothing left to fix", "Gastura zero");
+    ? t(`${left} bugging you`, `Gastura: ${left}`)
+    : t("Nothing bugs you", "Gastura zero");
   document.documentElement.classList.toggle("calm", !left);
 }
 function straighten(on: boolean) {

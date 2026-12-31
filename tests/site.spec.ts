@@ -15,11 +15,14 @@ test("one click charges twice until it is fixed", async ({ page }) => {
   await page.goto("/?lang=en");
   const shop = page.locator("#anabasis");
   await shop.getByRole("button", { name: "Buy for $40" }).click();
-  await expect(shop.locator(".bill li")).toHaveCount(2);
+  await expect(shop.locator(".bill li").last()).toContainText("$80.00");
+  await expect(shop.locator(".orders i.bad")).toHaveCount(18);
   await fix(page, "anabasis");
-  await expect(shop.locator(".says")).toContainText("0 of the 4");
+  await expect(shop.locator(".orders i")).toHaveCount(4);
+  await expect(shop.locator(".orders i.bad")).toHaveCount(0);
   await shop.getByRole("button", { name: "Buy for $40" }).click();
-  await expect(shop.locator(".bill li")).toHaveCount(1);
+  await expect(shop.locator(".bill li").last()).toContainText("$40.00");
+  await expect(shop.locator(".bill li").nth(1)).toContainText("refused");
 });
 
 test("the form refuses busy hands, then DiveIn fills it and asks before saving", async ({
@@ -66,7 +69,7 @@ test("fixing the auction answers the bid that was waiting", async ({
   await page.waitForTimeout(900);
   await expect(room.locator(".bid")).toBeDisabled();
   await fix(page, "auction");
-  await expect(room.locator(".clock")).toHaveText("0.69s");
+  await expect(room.locator(".clock")).toHaveText("0.69");
   await expect(room.locator(".bid")).toBeEnabled();
 });
 
@@ -90,11 +93,11 @@ test("the window moves by keyboard and stops loading the CPU once fixed", async 
 
 test("someone in a hurry fixes it all at once", async ({ page }) => {
   await page.goto("/?lang=en");
-  await expect(page.locator(".meter b")).toHaveText("6 still bugging you");
+  await expect(page.locator(".meter b")).toHaveText("6 bugging you");
   await page.locator(".frame").click();
-  await expect(page.locator(".meter b")).toHaveText("5 still bugging you");
+  await expect(page.locator(".meter b")).toHaveText("5 bugging you");
   await page.getByRole("button", { name: "I’m in a hurry" }).click();
-  await expect(page.locator(".meter b")).toHaveText("Nothing left to fix");
+  await expect(page.locator(".meter b")).toHaveText("Nothing bugs you");
   await expect(page.locator(".room.fixed")).toHaveCount(5);
 });
 
@@ -109,11 +112,16 @@ for (const lang of ["en", "pt"])
     for (const summary of await page.locator("summary").all())
       await summary.click();
     expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    expect(
       await page.evaluate(() =>
         [...document.querySelectorAll("main *, footer *, header *")]
           .filter(
             (el) =>
-              !el.closest(".desk, .screen, .frame, [hidden]") &&
+              !el.closest(".toy, .frame, [hidden]") &&
               el.checkVisibility() &&
               el.getBoundingClientRect().right > innerWidth + 1,
           )
@@ -138,7 +146,7 @@ test("Pingo works without the AI and walks through a bug", async ({ page }) => {
   await page.locator(".meter").click();
   const guide = page.getByRole("dialog", { name: "Pingo, the guide" });
   await guide.getByRole("button", { name: "Show me a bug" }).click();
-  await expect(page.locator("#anabasis .bill li")).toHaveCount(2);
+  await expect(page.locator("#anabasis .stamp")).toHaveText("CHARGED 2×");
   await guide.getByRole("button", { name: "Next →" }).click();
   await expect(page.locator("#anabasis")).toHaveClass(/fixed/);
   await page.keyboard.press("Escape");
