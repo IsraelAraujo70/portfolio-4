@@ -106,6 +106,7 @@ p { text-wrap: pretty; }
 .r-shop .now { padding-top: 0; }
 .r-desk:not(.fixed) .loose, .r-keys:not(.fixed) .loose, .r-bid:not(.fixed) .loose, .r-fan:not(.fixed) .loose { color: var(--bad); }
 .r-desk:not(.fixed) .loose, html:not(.calm) #contact .loose { color: var(--bad); rotate: 10deg; transform-origin: 0 90%; }
+:lang(pt-BR) .r-desk:not(.fixed) .loose { rotate: 4deg; }
 .r-keys:not(.fixed) .loose { translate: 0.16em 0; letter-spacing: 0.035em; rotate: -4deg; transform-origin: 100% 100%; }
 .r-bid:not(.fixed) .loose { letter-spacing: 0.2em; }
 .r-fan .loose { text-shadow: 0.04em 0 0 color-mix(in oklab, var(--c) 60%, #ef3e36), -0.04em 0 0 color-mix(in oklab, var(--c) 60%, #ef3e36); }
