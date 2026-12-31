@@ -68,6 +68,9 @@ find(".rest").onclick = () => {
 };
 find(".lang").onclick = switchLanguage;
 mountGuide(meter, rooms);
+// The one explanation open by default would push the next project away on a phone.
+if (matchMedia("(max-width: 620px)").matches)
+  find("#anabasis details").removeAttribute("open");
 find(".calm-one").onclick = () => meter.click();
 
 const copy = find<HTMLButtonElement>(".copy");

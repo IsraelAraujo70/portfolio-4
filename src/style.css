@@ -171,7 +171,7 @@ details p { padding-bottom: 14px; }
 .bill li.bad { background: #ef3e36; color: #fff; margin-inline: -14px; padding-inline: 14px; }
 .bill li:last-child:not(:first-child) { font: 800 27px/1.2 "Bricolage Grotesque Variable", sans-serif; }
 .bill li:last-child b { font-weight: 800; }
-.once { color: #0f7a48; }
+.once { font-weight: inherit; color: #0f7a48; }
 .bill::before { content: ""; position: absolute; left: 26px; bottom: 30px; width: 104px; height: 46px; background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 5px, var(--ink) 5px 6px, transparent 6px 10px, var(--ink) 10px 12px, transparent 12px 14px); }
 .stamp { position: absolute; right: 18px; bottom: 34px; padding: 5px 14px; border: 5px solid #ef3e36; color: #d42b24; font: 800 33px/1.1 "Bricolage Grotesque Variable", sans-serif; rotate: -8deg; }
 .fixed .stamp { border-color: #0f7a48; color: #0f7a48; }
@@ -194,7 +194,7 @@ details p { padding-bottom: 14px; }
 .r-desk .head { grid-column: 1 / -1; grid-row: 1; }
 .r-desk h2 { font-size: clamp(50px, 7.4vw, 118px); }
 .long { white-space: nowrap; }
-.r-desk .fix { grid-column: 10 / -1; grid-row: 1; justify-self: start; align-self: end; margin-bottom: 14px; }
+.r-desk .fix { grid-column: 10 / -1; grid-row: 1; justify-self: end; align-self: end; margin-bottom: 14px; }
 .r-desk .toy { --plate: -20px -26px; grid-column: 1 / -1; --tilt: -1.1deg; margin-top: -6px; }
 .desk { position: relative; padding: 92px clamp(18px, 6vw, 96px) 60px; background: #fffdf8; border: 14px solid var(--ink); border-radius: 26px; overflow: hidden; }
 .bar { position: absolute; inset: 0 0 auto; height: 40px; display: flex; align-items: center; gap: 22px; padding: 0 20px; font-size: 16px; border-bottom: 3px solid var(--ink); background: #f1ebdd; }
@@ -264,7 +264,7 @@ details p { padding-bottom: 14px; }
 .queue { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; margin-top: 34px; }
 .queue i { flex: 1; aspect-ratio: 1; max-width: 46px; border: 3px solid var(--ink); border-radius: 50%; background: #ef3e36; }
 .queue .served { background: transparent; opacity: 0.6; }
-.fixed .queue i { display: none; }
+.fixed .queue { display: none; }
 .queue b { padding: 6px 16px; border: 3px solid var(--ink); border-radius: 99px; background: #fffdf8; font-size: 20px; line-height: 1.2; }
 .queue b.served { opacity: 1; background: var(--ink); color: var(--paper); }
 .r-bid .says { grid-column: 3; grid-row: 1; min-height: 0; margin: 0 0 2vw; font-size: clamp(26px, 3.1vw, 50px); font-weight: 800; line-height: 1.02; letter-spacing: -0.025em; }
