@@ -98,7 +98,7 @@ test("someone in a hurry fixes it all at once", async ({ page }) => {
   await expect(page.locator(".meter b")).toHaveText("5 bugging you");
   await page.getByRole("button", { name: "I’m in a hurry" }).click();
   await expect(page.locator(".meter b")).toHaveText("Nothing bugs you");
-  await expect(page.locator(".room.fixed")).toHaveCount(5);
+  await expect(page.locator("#work .room.fixed")).toHaveCount(5);
 });
 
 for (const lang of ["en", "pt"])

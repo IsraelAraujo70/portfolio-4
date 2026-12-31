@@ -25,15 +25,14 @@ function update() {
   meter
     .querySelectorAll(".dots i")
     .forEach((dot, i) => dot.classList.toggle("done", i >= left));
+  meter.dataset.left = String(left);
   count.textContent = left
     ? t(`${left} bugging you`, `Gastura: ${left}`)
     : t("Nothing bugs you", "Gastura zero");
   document.documentElement.classList.toggle("calm", !left);
+  find("#contact").classList.toggle("fixed", !left);
   find(".rest").textContent = left
-    ? t(
-        `${left} still crooked up there. Fix them`,
-        `Ainda tem ${left} coisas tortas lá em cima. Conserta`,
-      )
+    ? t(`${left} still crooked. Fix them`, `Ainda tem ${left} tortas. Conserta`)
     : t(
         "Nothing crooked left on this page.",
         "Não sobrou nada torto nesta página.",

@@ -48,6 +48,7 @@ function shop(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
   const list = find(root, ".bill ol");
   const stamp = find(root, ".stamp");
   const grid = find(root, ".orders");
+  const legend = find(root, ".proof .fine");
   function line(label: string, value: string, bad = false) {
     const item = document.createElement("li");
     const amount = document.createElement("b");
@@ -97,6 +98,15 @@ function shop(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
           return dot;
         }),
       );
+      legend.textContent = isFixed
+        ? t(
+            "Checking and charging are now one step. Only four orders are left, and each one charges once.",
+            "Conferir e cobrar agora são um passo só. Sobraram quatro ordens, e cada uma cobra uma vez.",
+          )
+        : t(
+            "The 20 orders in which two requests can run, and how many times each one charges.",
+            "As 20 ordens em que duas requisições podem rodar, e quantas vezes cada uma cobra.",
+          );
       list.replaceChildren();
       bill.classList.remove("printed");
       say("");
