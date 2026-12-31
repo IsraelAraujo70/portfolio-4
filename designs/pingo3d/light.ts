@@ -46,13 +46,13 @@ export const floorMaterial = () => new ShaderMaterial({
     #include <colorspace_fragment>
     }`,
 });
-/** Darkness that gathers under things. One instanced quad per object. */
+/** Darkness that gathers under things. One instanced quad per object; a negative depth means round. */
 export const contactMaterial = () => new ShaderMaterial({
   transparent: true, depthWrite: false, uniforms: { ink: { value: new Color("#08201c") } },
   vertexShader: /* glsl */ `attribute vec4 pad;varying vec2 vP;varying vec4 vPad;
-    void main(){vPad=pad;vP=position.xz*(pad.xy+pad.z);vec4 w=instanceMatrix*vec4(vP.x,0.,vP.y,1.);gl_Position=projectionMatrix*viewMatrix*modelMatrix*w;}`,
+    void main(){vPad=pad;vP=position.xz*(abs(pad.xy)+pad.z);vec4 w=instanceMatrix*vec4(vP.x,0.,vP.y,1.);gl_Position=projectionMatrix*viewMatrix*modelMatrix*w;}`,
   fragmentShader: /* glsl */ `uniform vec3 ink;varying vec2 vP;varying vec4 vPad;
-    void main(){vec2 q=abs(vP)-vPad.xy+.08;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.08;float a=exp(-max(d,0.)*4.2/vPad.z)*smoothstep(vPad.z,vPad.z*.3,d);gl_FragColor=vec4(ink,a*vPad.w);
+    void main(){vec2 q=abs(vP)-vPad.xy+.08;float d=vPad.y<0.?length(vP)-vPad.x:length(max(q,0.))+min(max(q.x,q.y),0.)-.08;float a=exp(-max(d,0.)*4.2/vPad.z)*smoothstep(vPad.z,vPad.z*.3,d);gl_FragColor=vec4(ink,a*vPad.w);
     #include <colorspace_fragment>
     }`,
 });

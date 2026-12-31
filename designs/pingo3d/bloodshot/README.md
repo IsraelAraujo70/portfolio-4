@@ -15,3 +15,7 @@ python3 sculpt.py target/pingo3d && python3 sculpt.py target/pingo3d rest 0 0
 ```
 
 Then, here: `node bloodshot/pack.mjs pingo.glb set.glb assets/world.bin`. The still becomes `assets/pingo.avif`.
+
+`walk.ts` holds his path, his footfalls and everything he can stand on. After changing it, a machine or
+the layout, run `node designs/pingo3d/check.mjs http://localhost:5203/designs/pingo3d/` from the root
+(`--tune 5,6,7` searches for a stride that clears the stairs, `--words` checks only the layout).

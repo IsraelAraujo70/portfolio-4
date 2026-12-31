@@ -49,13 +49,23 @@ $("[data-lang]").addEventListener("click", (e) => {
 
 // ---------------------------------------------------------------- scroll
 const sections = PLACES.map((p) => document.getElementById(p)!); let tops: number[] = [], holds: number[] = [];
-const measure = () => { const view = $(".big").clientHeight; tops = sections.map((s) => s.getBoundingClientRect().top + scrollY); holds = sections.map((s) => Math.max(0, s.clientHeight - view)); };
+const box = (e: Element) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+const measure = () => {
+  tops = sections.map((s) => s.getBoundingClientRect().top + scrollY); holds = sections.map((s, i) => (i === sections.length - 1 ? 0 : s.clientHeight));
+  // What a phone has left for the picture: under the title, over the words.
+  world?.frameBetween(sections.map((s) => [box($("h1,h2", s)).bottom, Math.min(...[...$(".copy", s).children].map((c) => c.getBoundingClientRect()).filter((r) => r.height).map((r) => r.top)), $(".copy", s).getBoundingClientRect().left, $(".copy", s).getBoundingClientRect().right]));
+};
 /** Section index plus how far we are between it and the next. */
 function progress() { const y = scrollY; for (let i = sections.length - 1; i >= 0; i--) if (y >= tops[i]!) { const end = tops[i]! + holds[i]!; return y <= end || i === sections.length - 1 ? i : i + clamp((y - end) / (tops[i + 1]! - end)); } return 0; }
 const position = (at: number) => { const i = Math.floor(at), end = tops[i]! + holds[i]!; return at === i ? tops[i]! + (i ? holds[i]! * 0.3 : 0) : end + (at - i) * ((tops[i + 1] ?? end) - end); };
-const copies = sections.map((s) => $(".copy", s));
-/** Text steps aside before it slides under the header or into him. */
-function part(at: number) { copies.forEach((c, i) => { const o = i > at ? clamp((at - i + 0.36) * 4.2) : world?.tall ? clamp((i - at + 0.15) * 8) : clamp((i - at + 0.27) * 4.2); c.style.opacity = String(o); c.style.visibility = o ? "" : "hidden"; }); }
+/**
+ * Words keep their place on the screen and are either there or not: never faded, never sliding under
+ * the bar, the menu or a machine. The next title goes up while he is on his way to it;
+ * a number waits until its machine has settled.
+ */
+root.classList.add("staged");
+function part(at: number) { const i = Math.floor(at), t = at - i, fact = sections[i + 1]?.querySelector(".number"), title = t < 0.4 ? i : t > (fact ? (PLACES[i + 1] === "auction" ? 0.59 : 0.48) : 0.4) ? i + 1 : -1, [off, on] = innerWidth < innerHeight ? [0.3, 0.73] : [0.07, 0.73], words = t < off! ? i : t > on! ? i + 1 : -1; sections.forEach((s, k) => { s.classList.toggle("titled", k === title); s.classList.toggle("told", k === words); }); }
+sections.forEach((s, i) => s.addEventListener("focusin", () => { if (!s.classList.contains("told")) go(PLACES[i]!); }));
 const lenis = still ? null : new Lenis({ lerp: 0.11, anchors: false });
 function go(place: Place) { const y = position(PLACES.indexOf(place)), far = Math.abs(y - scrollY) / innerHeight; if (lenis) lenis.scrollTo(y, { duration: clamp(0.9 + far * 0.16, 1, 3), easing: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), force: true }); else scrollTo({ top: y, behavior: "instant" }); }
 document.addEventListener("click", (e) => {
@@ -84,11 +94,11 @@ function greet(at: number, dt: number) {
   if (place === "anabasis") act("till"); if (place === "divein") act("desk"); if (place === "auction") act("line");
 }
 function frame(now: number) {
-  requestAnimationFrame(frame); lenis?.raf(now); if (document.hidden) { last = now; return; } if (!world) { last = now; if (!still) part(progress()); return; }
-  const dt = Math.min(1, (now - last) / 1000 || 0.016); last = now; const at = progress(), i = Math.floor(at);
+  requestAnimationFrame(frame); lenis?.raf(now); if (document.hidden) { last = now; return; } const at = progress(), i = Math.floor(at); part(at);
   const away = at > 0.12, facing = sections[Math.round(at)]!; $(".talk").classList.toggle("flip", away && !facing.classList.contains("right")); root.classList.toggle("home", !away); root.classList.toggle("away", away);
+  if (!world) { last = now; return; }
+  const dt = Math.min(1, (now - last) / 1000 || 0.016); last = now;
   if (!still) {
-    part(at);
     // Without a GPU every frame is dear: draw when something changed, breathe now and then.
     if (world.lite && Math.abs(at - world.at) < 0.001 && now - drawn < (world.machine(PLACES[Math.round(at)]!)?.busy ? 350 : 1500)) { last = now - dt * 1000; return; }
     greet(at, dt); drawn = now; world.at = at; world.update(dt, clamp((scrollY - tops[i]!) / (holds[i]! || 1))); drawn = performance.now();
@@ -98,10 +108,10 @@ async function start() {
   measure(); root.classList.toggle("home", scrollY < innerHeight * 0.3);
   try {
     const [models] = await Promise.all([loadModels(), document.fonts.load("700 40px Anybody")]);
-    world = new World($<HTMLCanvasElement>("#world"), models, say, still); world.line.onClock = (s) => clock(s); world.fan.onLoad = (l) => { if (Math.abs(l - lastLoad) > 0.004 || (l < 0.02 && lastLoad >= 0.02)) loadText(l); };
+    world = new World($<HTMLCanvasElement>("#world"), models, say, still); Object.assign(window, { pingo: world }); world.line.onClock = (s) => clock(s); world.fan.onLoad = (l) => { if (Math.abs(l - lastLoad) > 0.004 || (l < 0.02 && lastLoad >= 0.02)) loadText(l); };
     world.onPingo = () => { if (!matchMedia("(pointer: coarse)").matches) input.focus({ preventScroll: true }); };
-    translate(); for (const n of ["till", "keys", "line", "fan"] as const) fix(n, false); if (still) machines().desk.settle();
-    world.at = progress(); if (still) world.at = Math.round(world.at); world.update(0.016, 0); world.update(0.016, 0); root.classList.add("ready"); Object.assign(window, { pingo: world });
+    translate(); measure(); for (const n of ["till", "keys", "line", "fan"] as const) fix(n, false); if (still) machines().desk.settle();
+    world.at = progress(); if (still) world.at = Math.round(world.at); world.update(0.016, 0); world.update(0.016, 0); root.classList.add("ready");
   } catch (e) { console.warn("The page works without its 3D scene.", e); root.classList.add("flat"); }
 }
 const free = (e: Event) => !(e.target as Element).closest?.("a,button,input,summary,.talk");
@@ -151,5 +161,5 @@ form.addEventListener("submit", async (e) => {
 });
 
 translate(); void start(); requestAnimationFrame(frame);
-document.fonts.ready.then(measure);
+document.fonts.ready.then(measure); { const watch = new ResizeObserver(() => { measure(); if (still) paint(); }); for (const s of sections) for (const c of $(".copy", s).children) watch.observe(c); }
 if (location.hash && PLACES.includes(location.hash.slice(1) as Place)) requestAnimationFrame(() => { measure(); scrollTo({ top: position(PLACES.indexOf(location.hash.slice(1) as Place)), behavior: "instant" }); });

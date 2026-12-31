@@ -14,7 +14,7 @@ export const PAINT: Record<Finish, MeshStandardMaterial> = {
 export type Target = { at: () => Vector3; r: number; hit: (p: Vector3) => void; drag?: (p: Vector3) => void };
 export type Say = (key: string, values?: Record<string, string | number>) => void;
 
-const solid = (part: Part) => { const m = new Mesh(part.geometry, PAINT[part.finish]); m.castShadow = m.receiveShadow = true; part.at.decompose(m.position, m.quaternion, m.scale); return m; };
+const solid = (part: Part) => { const m = new Mesh(part.geometry, PAINT[part.finish]); m.castShadow = m.receiveShadow = true; part.at.decompose(m.position, m.quaternion, m.scale); m.name = part.name; return m; };
 
 /** Text on a machine: a canvas with the page's own typeface. */
 class Label {
@@ -98,7 +98,7 @@ export class Till extends Machine {
   private *press(): Beat {
     this.shown.write("$0"); yield* move(0.12, (t) => { this.button.position.z = 0.65 - 0.075 * t; }, ease.out);
     this.kick = 1; yield* wait(0.12);
-    this.coin().launch(-0.5, -1, 1.75 + Math.random() * 0.25); this.shown.write("$40");
+    this.coin().launch(-0.5, -1, 1.45 + Math.random() * 0.2); this.shown.write("$40");
     if (this.fixed) {
       const held = this.coin(); held.busy = false;
       yield* move(0.16, (t) => { this.button.position.z = 0.575 + 0.075 * t; this.tip = t; }, ease.out);
@@ -108,7 +108,7 @@ export class Till extends Machine {
       yield* move(0.4, (t) => { this.tip = 1 - t; });
     } else {
       yield* move(0.14, (t) => { this.button.position.z = 0.575 + 0.075 * t; }, ease.out);
-      this.coin().launch(0.5, 1, 1.7 + Math.random() * 0.25); this.kick = 1; this.shown.write("$80"); this.say("till.twice"); yield* wait(1.1);
+      this.coin().launch(0.5, 1, 1.4 + Math.random() * 0.2); this.kick = 1; this.shown.write("$80"); this.say("till.twice"); yield* wait(1.1);
     }
   }
   override update(dt: number, time: number) {
@@ -181,7 +181,7 @@ export class Keys extends Machine {
     super(parts, stage, say); this.group.position.set(x, 0, 0);
     const board = () => new Keyboard(this.find("keys.cap"), this.add("keys.space"), this.add("keys.base"), this.add("screen.glass"));
     this.yours = board(); this.its = board(); this.yours.group.position.set(-0.55, 0.17, 1.0); this.yours.group.rotation.y = 0.1; this.its.group.position.set(0.75, 0.17, -1.75); this.its.group.rotation.y = -0.12; this.group.add(this.yours.group, this.its.group);
-    for (const [px, pz] of [[1.1, 1.45], [2.4, -1.3]] as const) { const c = this.add("keys.cup"); c.position.set(px, 0, pz); this.cups.push(c); this.pad(px, pz, 0.12, 0.12, 0, 0.18, 0.5); }
+    for (const [px, pz] of [[1.1, 1.45], [2.4, -1.3]] as const) { const c = this.add("keys.cup"); c.position.set(px, 0, pz); this.cups.push(c); this.pad(px, pz, 0.16, -0.16, 0, 0.18, 0.5); }
     this.ball = new Mesh(this.find("line.ball").geometry, PAINT.yuzu); this.ball.scale.setScalar(0.78); this.ball.castShadow = true; this.group.add(this.ball); this.focus(0, true);
     this.yours.group.updateMatrixWorld(true);
     this.targets.push({ at: this.world(this.yours.group), r: 1.35, hit: (p) => this.tap(p) }); this.pad(-0.55, 1, 1.15, 0.5, 0.1, 0.3, 0.6); this.pad(0.75, -1.75, 1.15, 0.5, -0.12, 0.3, 0.6);
@@ -225,22 +225,22 @@ export class Line extends Machine {
   constructor(parts: Part[], stage: Stage, say: Say, x: number) {
     super(parts, stage, say); this.group.position.set(x, 0, 0); for (const n of ["line.desk", "line.foot"]) this.add(n);
     this.lanes.forEach((lane, k) => {
-      lane.position.set(0.16, 0.83, k ? 0.5 : -0.46); lane.rotation.z = -this.slope; this.group.add(lane); const rail = this.add("line.rail", lane); rail.scale.x = 1.32;
-      const door = this.add("line.door"); door.position.z = lane.position.z; const posts = [-0.9, -2.9, -4.9, -6.9].map((px) => { const p = this.add("line.post"); p.position.set(px, 0.8 - px * this.slope, lane.position.z); p.scale.y = p.position.y; return p; });
+      lane.position.set(0.16, 0.83, k ? 0.5 : -0.46); lane.rotation.z = -this.slope; this.group.add(lane); const rail = this.add("line.rail", lane); rail.scale.x = k ? 0.93 : 1.16;
+      const door = this.add("line.door"); door.position.z = lane.position.z; const posts = (k ? [-0.9, -2.9, -4.9] : [-0.9, -2.7, -4.5, -6.2]).map((px) => { const p = this.add("line.post"); p.position.set(px, 0.8 - px * this.slope, lane.position.z); p.scale.y = p.position.y; return p; });
       if (k) this.frontRail = [rail, door, ...posts];
     });
     for (let i = 0; i < WAITING; i++) { const mesh = this.add("line.ball", this.lanes[0]!); this.balls.push({ mesh, s: 0.35 + i * GAP, lane: 0 }); }
     // The clerk's display: how many are in front of you.
     const glass = this.add("till.window"); glass.position.set(0.75, 1.42, 0.945); glass.scale.set(0.78, 1, 1); this.shown.mesh.position.set(0.75, 1.42, 0.98); this.group.add(this.shown.mesh); this.shown.write("17");
     this.wheel = this.add("line.wheel"); this.wheel.position.set(0.02, 1.36, -0.46); this.wheel.scale.setScalar(0.8);
-    this.targets.push({ at: () => this.group.localToWorld(new Vector3(0.7, 1.1, 0.3)), r: 1.2, hit: () => this.act() }); this.pad(0.75, 0, 0.5, 0.85); this.pad(-3.4, -0.46, 3.5, 0.02, 0, 0.16, 0.25);
+    this.targets.push({ at: () => this.group.localToWorld(new Vector3(0.7, 1.1, 0.3)), r: 1.2, hit: () => this.act() }); this.pad(0.75, 0, 0.5, 0.85); this.pad(-3.0, -0.46, 3.1, 0.02, 0, 0.16, 0.25);
   }
   act() {
     if (this.bid) return; const mesh = solid({ ...this.find("line.ball"), finish: "yuzu" }), lane = this.fixed ? 1 : 0; this.lanes[lane]!.add(mesh);
-    this.bid = { mesh, s: this.fixed ? 6.6 : 0.35 + WAITING * GAP + 0.9, lane, t: 0 }; this.gate = 0; this.say(this.fixed ? "line.go" : "line.wait", { n: WAITING }); this.onClock(0, false);
+    this.bid = { mesh, s: this.fixed ? 5.05 : 6.35, lane, t: 0 }; this.gate = 0; this.say(this.fixed ? "line.go" : "line.wait", { n: WAITING }); this.onClock(0, false);
   }
   override set(fixed: boolean) { super.set(fixed); if (this.bid) { this.bid.mesh.removeFromParent(); this.bid = null; } this.balls.forEach((b, i) => { b.s = 0.35 + i * GAP; }); this.shown.write(fixed ? "0" : "17"); this.onClock(fixed ? 0.69 : 21.6, true); this.say(fixed ? "line.two" : "line.one"); }
-  private place(b: { mesh: Mesh; s: number }) { b.mesh.position.set(-b.s, 0.173, 0); b.mesh.rotation.z = b.s / 0.165; b.mesh.visible = b.s > -0.12; }
+  private place(b: { mesh: Mesh; s: number }) { b.mesh.position.set(-b.s, 0.173, 0); b.mesh.rotation.z = b.s / 0.165; b.mesh.visible = b.s > -0.12 && b.s < 6.42; }
   override update(dt: number, time: number) {
     super.update(dt, time); this.open = toward(this.open, this.fixed ? 1 : 0, 6, dt); this.frontRail.forEach((m) => { m.visible = this.open > 0.02; }); this.lanes[1]!.scale.setScalar(Math.max(0.001, this.open));
     // One reply leaves every 1.2 s, so the bid behind seventeen of them takes 21.6.
@@ -255,7 +255,7 @@ export class Line extends Machine {
     order.forEach((b, i) => { const slot = i === 0 ? 0.35 - Math.max(0, lead - 0.72) * 1.8 : 0.35 + i * GAP; b.s = Math.abs(b.s - slot) < 0.6 ? toward(b.s, slot, 8, dt) : Math.max(slot, b.s - dt * 2.4); this.place(b); });
     if (bid) {
       bid.t += dt; const total = bid.lane ? 0.69 : 21.6;
-      if (bid.lane) { bid.s = 6.6 * (1 - ease.in(clamp(bid.t / 0.69)) * 1.03); this.place(bid); }
+      if (bid.lane) { bid.s = 5.05 * (1 - ease.in(clamp(bid.t / 0.69)) * 1.03); this.place(bid); }
       this.onClock(Math.min(bid.t, total), bid.t >= total); this.shown.write(String(bid.lane ? 0 : Math.max(0, WAITING - Math.floor(bid.t / each))));
       if (bid.t >= total) { bid.mesh.removeFromParent(); this.bid = null; this.say(bid.lane ? "line.quick" : "line.slow"); }
     }
@@ -278,7 +278,7 @@ export class Fan extends Machine {
     const pane = this.add("screen.pane", this.pane), title = this.add("screen.title", this.pane); pane.position.set(0, 0, 0); title.position.set(0, 0.26, 0.001); this.pane.position.set(-2.9, 1.64, -0.19); desk.add(this.pane);
     const cable = this.add("screen.cable"); cable.position.set(0.4, 0, -0.55);
     this.targets.push({ at: () => desk.localToWorld(new Vector3(-2.9, 1.6, -0.2)), r: 1.25, hit: (p) => this.grab(p), drag: (p) => this.grab(p) }, { at: this.world(this.block), r: 1.2, hit: () => this.say(this.fixed ? "fan.quiet" : "fan.loud") });
-    this.pad(0.35, 0, 0.62, 0.62, 0.82); this.pad(-2.55, -0.86, 0.42, 0.42, 0, 0.3, 0.5);
+    this.pad(0.35, 0, 0.62, 0.62, 0.82); this.pad(-2.55, -0.86, 0.5, -0.5, 0, 0.3, 0.5);
   }
   private grab(p: Vector3) { this.held = 2.5; this.want.set(clamp(p.x - this.group.position.x + 2.55, -0.9, 0.9), clamp(p.y - 1.64, -0.42, 0.42), 0); }
   act() { this.held = 0; }
