@@ -369,7 +369,7 @@ function gavel(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
       cancelAnimationFrame(frame);
       bid.disabled = false;
       say("");
-      bid.textContent = t("Bid $500", "Dar lance de US$\u00a0500");
+      bid.textContent = t("Bid $500", "Lance: US$\u00a0500");
       show(isFixed ? (play ? 0 : fast) : 14);
       if (isFixed && play) start();
     },

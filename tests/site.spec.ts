@@ -139,6 +139,13 @@ for (const lang of ["en", "pt"])
           .map((el) => el.tagName + "." + el.className),
       ),
     ).toEqual([]);
+    // Toys may tilt past the edge, but never the controls inside them.
+    for (const control of await page.locator("#work button:visible").all()) {
+      const box = (await control.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(
+        page.viewportSize()!.width + 2,
+      );
+    }
     if (lang === "pt")
       expect(await page.locator("body").innerText()).not.toMatch(
         /\b(the|you|fix it|below)\b/i,
