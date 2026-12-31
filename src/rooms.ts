@@ -241,8 +241,36 @@ function windows(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
       );
     }, 700);
   });
+  // The empty box types by itself: cut off while broken, whole once fixed.
+  const hint = yours.placeholder;
+  const sample = t(
+    "I was writing something here and nobody took my keyboard.",
+    "Eu estava escrevendo aqui e ninguém pegou o meu teclado.",
+  );
+  const demo = script();
+  function type() {
+    demo.run(async (signal) => {
+      for (;;) {
+        const end = fixed() ? sample.length : 24;
+        for (let i = 9; i <= end; i++) {
+          yours.placeholder = sample.slice(0, i) + "|";
+          await wait(65, signal);
+        }
+        yours.placeholder = sample.slice(0, end) + (fixed() ? "" : "—");
+        if (fixed()) return;
+        await wait(1600, signal);
+      }
+    });
+  }
   return {
+    seen(visible) {
+      if (visible) type();
+      else demo.stop();
+    },
     change(isFixed, play) {
+      demo.stop();
+      yours.placeholder = isFixed && !play ? sample : hint;
+      if (play && !still.matches) type();
       clearTimeout(timer);
       thefts = 0;
       root.classList.remove("stolen");
@@ -258,7 +286,8 @@ function windows(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
         ),
       );
       work.run(async (signal) => {
-        for (const step of steps) {
+        for (const [i, step] of steps.entries()) {
+          its.style.setProperty("--row", String(i));
           await wait(1300, signal);
           step.classList.add("done");
         }
@@ -385,7 +414,7 @@ function screen(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
     }
     const busy = work-- > 0;
     const goal = busy ? (fixed() ? 10 : 114) : 0;
-    load += (goal - load) * 0.09;
+    load += (goal - load) * 0.2;
     number.textContent = Math.round(load) + "%";
     meter.style.setProperty("--turn", (load / 114).toFixed(3));
     meter.style.setProperty(
