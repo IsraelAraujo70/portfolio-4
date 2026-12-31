@@ -396,8 +396,10 @@ form.open .suggest {
   max-width: 2100px;
 }
 .host {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: var(--gap);
+  width: 29.5vw;
   height: 100dvh;
   padding: max(13.4dvh, 84px) 0 4.6dvh;
   display: flex;
@@ -496,7 +498,12 @@ form.open .suggest {
   stroke-width: 2.4;
   overflow: visible;
 }
+/* While he works, the label would cover the very thing he is showing. */
+#tag.working span {
+  opacity: 0;
+}
 #tag span {
+  transition: opacity 0.2s;
   position: absolute;
   left: 20px;
   top: 25px;
@@ -508,6 +515,9 @@ form.open .suggest {
   padding: 4px 7px 5px;
 }
 
+.stage {
+  grid-column: 2;
+}
 .stage > section {
   min-height: 100dvh;
   padding: max(13.4dvh, 84px) 0 9dvh;
@@ -730,6 +740,7 @@ form.open .suggest {
   .host {
     position: fixed;
     inset: auto 0 0;
+    width: auto;
     height: 168px;
     padding: 0;
     z-index: 3;
@@ -747,9 +758,6 @@ form.open .suggest {
     inset: -18px 0 auto;
     height: 18px;
     background: linear-gradient(transparent, var(--sky));
-  }
-  body:not(.docked) .host {
-    visibility: hidden;
   }
   .name,
   .intro,

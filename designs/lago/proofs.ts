@@ -86,6 +86,7 @@ class Scene {
     this.cursor.to(
       Math.min(right, r.left + r.width * fx),
       r.top + r.height * fy,
+      true,
     );
   }
   play(target: HTMLElement, auto: boolean, run: Tick) {

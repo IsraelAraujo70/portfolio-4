@@ -206,6 +206,13 @@ function measure() {
     { ...line, font: size("--ask-small") },
   ];
 }
+// On a phone the strip hides the bottom of the page: a demonstration must be
+// clear of it before it starts, or it would play to nobody.
+function onScreen(el: Element) {
+  const r = el.getBoundingClientRect();
+  const floor = innerHeight - (phone.matches ? host.offsetHeight : 0);
+  return r.top + Math.min(r.height * 0.75, 260) < floor && r.bottom > 120;
+}
 let active = "",
   held = "",
   shown = -1;
@@ -228,13 +235,18 @@ function scroll() {
     get("#home p").style.opacity = String(clamp(1 - q * 5));
     footer.style.opacity = String(clamp(1 - q * 5));
     footer.style.visibility = q > 0.2 ? "hidden" : "visible";
-    const settled = clamp((q - 0.8) * 5.5);
-    host.style.opacity = stage.style.opacity = String(settled);
+    const docking = q > (phone.matches ? 0.985 : 0.92);
+    const settled = clamp((q - 0.86) * 9);
+    stage.style.opacity = String(settled);
+    // The words beside Pingo wait until his letters have landed.
+    const landed = clamp((q - 0.93) * 15);
+    host.style.opacity = String(landed);
+    host.style.visibility = landed ? "visible" : "hidden";
     last.style.opacity = String(leave ? clamp(1 - q * 3) : 0);
-    document.body.classList.toggle("docked", q > 0.92);
+    document.body.classList.toggle("docked", docking);
     // On a phone the pond becomes a strip that the projects slide under.
     canvas.style.clipPath =
-      phone.matches && q > 0.92
+      phone.matches && docking
         ? `inset(calc(100% - ${host.offsetHeight}px) 0 0)`
         : "";
     tag.style.opacity = String(clamp((q - 0.93) * 15));
@@ -249,7 +261,9 @@ function scroll() {
   if (id !== active) enterSection(id);
   // Proofs wait until the page has settled beside Pingo.
   for (const [key, proof] of proofs)
-    proof.activate(key === active && dock > 0.93 && !held);
+    proof.activate(
+      key === active && dock > 0.93 && !held && onScreen(proof.root),
+    );
 }
 const lines: Record<string, string> = {
   work: t(
@@ -605,6 +619,18 @@ function layout() {
   cursor.settle();
 }
 window.addEventListener("scroll", scroll, { passive: true });
+// Nobody should be left halfway, with Pingo in pieces: finish the crossing in
+// the direction the visitor was already going.
+let from = 0;
+window.addEventListener("scrollend", () => {
+  const y = scrollY,
+    down = y >= from;
+  from = y;
+  if (held || reduced.matches) return;
+  for (const top of [0, end - view])
+    if (y > top + 4 && y < top + view - 4)
+      window.scrollTo({ top: down ? top + view : top, behavior: "smooth" });
+});
 window.addEventListener("resize", layout);
 new ResizeObserver(() => {
   end = last.offsetTop;

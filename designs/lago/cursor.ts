@@ -14,6 +14,7 @@ export function createCursor(
     vx = 0,
     vy = 0,
     frame = 0,
+    quiet = false,
     last = 0;
   function place() {
     el.style.transform = `translate(${x}px,${y}px)`;
@@ -30,6 +31,11 @@ export function createCursor(
     y += vy * dt;
     if (Math.hypot(vx, vy) > 90) trace(x, y);
     place();
+    const base = rest();
+    el.classList.toggle(
+      "working",
+      quiet && Math.hypot(base.x - x, base.y - y) > 40,
+    );
     if (Math.hypot(end.x - x, end.y - y) > 0.3 || Math.hypot(vx, vy) > 2)
       schedule();
   }
@@ -45,7 +51,8 @@ export function createCursor(
     place();
   }
   return {
-    to(px: number, py: number) {
+    to(px: number, py: number, working = false) {
+      quiet = working;
       goal = { x: px, y: py };
       schedule();
     },
