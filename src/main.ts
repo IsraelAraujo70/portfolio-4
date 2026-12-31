@@ -32,11 +32,11 @@ function update() {
   document.documentElement.classList.toggle("calm", !left);
   find("#contact").classList.toggle("fixed", !left);
   find(".rest").textContent = left
-    ? t(`${left} still crooked. Fix them`, `Ainda tem ${left} tortas. Conserta`)
-    : t(
-        "Nothing crooked left on this page.",
-        "Não sobrou nada torto nesta página.",
-      );
+    ? t(
+        `${left} ${left > 1 ? "fixes" : "fix"} left. Take me there`,
+        `Falta${left > 1 ? "m" : ""} ${left}. Me leva lá`,
+      )
+    : t("Nothing left to fix. Your turn.", "Não sobrou nada. Sua vez.");
 }
 function straighten(on: boolean) {
   straight = on;
@@ -60,7 +60,12 @@ find(".all").onclick = () => {
   fixAll();
   find("#work").scrollIntoView();
 };
-find(".rest").onclick = fixAll;
+find(".rest").onclick = () => {
+  const next = straight
+    ? Object.values(rooms).find((room) => !room.fixed)?.el
+    : find("#top");
+  next?.scrollIntoView();
+};
 find(".lang").onclick = switchLanguage;
 mountGuide(meter, rooms);
 find(".calm-one").onclick = () => meter.click();

@@ -407,7 +407,7 @@ function screen(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
     if (drifting && !grip && now - last > pause) {
       const by = Math.min(8, (now - last) / 16);
       last = now;
-      if (x + way.x * by > 1 || x + way.x * by < 0) way.x *= -1;
+      if (x + way.x * by > 0.86 || x + way.x * by < 0) way.x *= -1;
       if (y + way.y * by > 1 || y + way.y * by < 0) way.y *= -1;
       place(x + way.x * by, y + way.y * by);
       work = 30;
@@ -419,7 +419,8 @@ function screen(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
     meter.style.setProperty("--turn", (load / 114).toFixed(3));
     meter.style.setProperty(
       "--angle",
-      ((parseFloat(meter.style.getPropertyValue("--angle") || "0") + load / 5) %
+      ((parseFloat(meter.style.getPropertyValue("--angle") || "0") +
+        (fixed() ? 0 : load / 5)) %
         360) +
         "deg",
     );

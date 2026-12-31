@@ -152,6 +152,14 @@ test("old Hail links open DiveIn", async ({ page }) => {
   await expect(page.locator("#divein h2")).toBeInViewport();
 });
 
+test("the ending leads to the next thing still broken", async ({ page }) => {
+  await page.goto("/?lang=en");
+  await page.locator(".frame").click();
+  await fix(page, "anabasis");
+  await page.getByRole("button", { name: "4 fixes left" }).click();
+  await expect(page.locator("#divein h2")).toBeInViewport();
+});
+
 test("Pingo works without the AI and walks through a bug", async ({ page }) => {
   await page.goto("/?lang=en");
   await page.locator(".meter").click();
