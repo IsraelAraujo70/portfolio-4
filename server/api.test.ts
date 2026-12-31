@@ -8,15 +8,14 @@ import { askPingo } from "./pingo.ts";
 import type { Question } from "./protocol.ts";
 
 const question: Question = {
-  mode: "ask",
-  text: "How does Hail work?",
+  text: "How does DiveIn work?",
   lang: "en",
-  focus: "hail",
+  focus: "divein",
   recent: [],
 };
 const reply: Awaited<ReturnType<typeof askPingo>> = {
-  reply: "Hail fills comic inventory by voice.",
-  steps: [{ target: "hail", caption: "See a sample." }],
+  reply: "DiveIn fills forms by voice.",
+  steps: [{ target: "divein", caption: "See a sample." }],
   cards: [],
 };
 const basic: typeof askPingo = async () => reply;

@@ -6,7 +6,7 @@ import type { Destination } from "../server/protocol.ts";
 
 export const figures = {
   bid: {
-    near: ["latency", "compute", "assistant"],
+    near: ["latency"],
     scope: "BID · p50 · AWS staging · 1,000 invited",
     scopePt: "BID · p50 · homologação AWS · 1.000 convidados",
     values: [21.6, 0.69],
@@ -14,7 +14,7 @@ export const figures = {
     digits: 2,
   },
   join: {
-    near: ["latency", "compute", "assistant"],
+    near: ["latency"],
     scope: "JOIN · p50 · AWS staging · 1,000 invited",
     scopePt: "JOIN · p50 · homologação AWS · 1.000 convidados",
     values: [18.14, 0.55],
@@ -22,7 +22,7 @@ export const figures = {
     digits: 2,
   },
   recall: {
-    near: ["latency", "compute", "assistant"],
+    near: ["latency"],
     scope: "Recall decision · AWS staging · 1,000 invited",
     scopePt: "Decisão de recall · homologação AWS · 1.000 convidados",
     values: [46.22, 0.24],
@@ -30,7 +30,7 @@ export const figures = {
     digits: 2,
   },
   terra: {
-    near: ["terra", "sonnet", "ablation"],
+    near: ["agents"],
     scope: "Terra · Linux · 12 hard tasks",
     scopePt: "Terra · Linux · 12 tarefas difíceis",
     values: [69, 100],
@@ -38,7 +38,7 @@ export const figures = {
     digits: 0,
   },
   sonnet: {
-    near: ["terra", "sonnet", "ablation"],
+    near: ["agents"],
     scope: "Sonnet 5.5 · Linux · 12 hard tasks",
     scopePt: "Sonnet 5.5 · Linux · 12 tarefas difíceis",
     values: [75, 100],
@@ -51,6 +51,14 @@ export const figures = {
     scopePt: "TLC → everystate · CI · 27 configurações",
     values: [390, 63],
     unit: "s",
+    digits: 0,
+  },
+  display: {
+    near: ["monitor"],
+    scope: "InstantView → OpenSM768 · 1080p60 · M2",
+    scopePt: "InstantView → OpenSM768 · 1080p60 · M2",
+    values: [114, 11],
+    unit: "%",
     digits: 0,
   },
   queue: {

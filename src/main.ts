@@ -1,241 +1,70 @@
-import { t, locale, switchLanguage } from "./i18n";
-import { mountChallenge, mountPassport } from "./challenges";
-import { mountWorkspace } from "./workspace";
-import { mountShowcase } from "./showcase";
-import { mountPilot } from "./pilot";
+import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource/commit-mono/400.css";
+import "./style.css";
+import { switchLanguage, t } from "./i18n";
 import { mountGuide } from "./guide";
-import { mountTour } from "./tour";
-import { mountSound } from "./sound";
-import type { StudyId } from "./studies";
-import { mountStudies, isStudyId } from "./studies";
-import { mountLake } from "./lake";
+import { mountRooms, type RoomId } from "./rooms";
 
-const clock = document.querySelector("time")!;
-const localTime = new Intl.DateTimeFormat(locale, {
-  hourCycle: "h23",
-  timeZone: "America/Sao_Paulo",
-  hour: "2-digit",
-  minute: "2-digit",
-});
-function updateTime() {
-  clock.textContent = localTime.format(new Date());
-}
-updateTime();
-setInterval(updateTime, 15000);
+const find = <T extends HTMLElement>(selector: string) =>
+  document.querySelector<T>(selector)!;
 
-const dialog = document.querySelector<HTMLDialogElement>("#project")!;
-const article = dialog.querySelector<HTMLElement>("#study-root")!;
-const buttons =
-  document.querySelectorAll<HTMLButtonElement>(".projects button");
-for (const button of buttons) {
-  button.setAttribute("aria-haspopup", "dialog");
-  button.onclick = () => {
-    pilot.dismiss();
-    if (isStudyId(button.dataset.study)) openStudy(button.dataset.study);
-  };
+// Links people already have from the previous version of this site.
+const moved: Record<string, string> = { hail: "divein", projects: "work" };
+const old = moved[location.hash.slice(1)];
+if (old) location.replace("#" + old);
+
+const frame = find<HTMLButtonElement>(".frame");
+const meter = find<HTMLButtonElement>(".meter");
+const count = find(".meter b");
+let straight = false;
+
+function update() {
+  const left =
+    Object.values(rooms).filter((room) => !room.fixed).length +
+    Number(!straight);
+  meter.style.setProperty("--left", String(left));
+  count.textContent = left
+    ? t(`${left} still bugging you`, `Gastura: ${left}`)
+    : t("Nothing left to fix", "Gastura zero");
+  document.documentElement.classList.toggle("calm", !left);
 }
-let studyController: AbortController | undefined;
-function showStudy() {
-  studyController?.abort();
-  const button = Array.from(buttons).find(
-    (item) => item.dataset.study === location.hash.slice(1),
-  );
-  if (!button || !isStudyId(button.dataset.study)) {
-    dialog.close();
-    workspace.page(location.hash.slice(1));
-    return;
-  }
-  studyController = new AbortController();
-  dialog.dataset.study = button.dataset.study;
-  dialog.querySelector(".share")!.textContent = t("Copy link", "Copiar link");
-  const id = button.dataset.study;
-  mountStudies(article, id, studyController.signal);
-  mountShowcase(article, id, studyController.signal);
-  mountChallenge(article, id, studyController.signal, (next) => {
-    if (next === "work") {
-      pilot.dismiss();
-      tour.end();
-      jump("work");
-    } else if (tour.active) {
-      const destination = Array.from(buttons).findIndex(
-        (b) => b.dataset.study === next,
-      );
-      tour.travel(destination - tour.index);
-    } else {
-      pilot.dismiss();
-      openStudy(next);
-    }
-  });
-  dialog.setAttribute(
+function straighten(on: boolean) {
+  straight = on;
+  frame.classList.toggle("straight", on);
+  frame.setAttribute(
     "aria-label",
-    button.querySelector("strong")!.textContent!,
+    on
+      ? t("Tilt the picture again", "Entortar o quadro de novo")
+      : t("Straighten the crooked picture", "Endireitar o quadro torto"),
   );
-  workspace.showProject();
-  article.scrollTop = 0;
-  pilot.dock();
-  pilot.greet();
+  update();
 }
-window.addEventListener("hashchange", () => {
-  pilot.dismiss();
-  tour.end();
-  showStudy();
-});
-dialog.onclose = () => {
-  if (!dialog.open) studyController?.abort();
-  if (!dialog.open && dialog.dataset.study === location.hash.slice(1)) {
-    const from = history.state?.origin ?? "#work";
-    history.replaceState(
-      null,
-      "",
-      location.pathname + location.search + (from.startsWith("#") ? from : ""),
-    );
-    if (document.activeElement === document.body && from === "#work") {
-      document.querySelector("#work")!.scrollIntoView();
-      const id = dialog.dataset.study;
-      // The desktop and iPhone views bring their home screen back on this same
-      // close event, after this handler; look for the app icon a frame later.
-      requestAnimationFrame(() => {
-        if (dialog.open || document.activeElement !== document.body) return;
-        Array.from(
-          document.querySelectorAll<HTMLElement>(
-            `.projects button[data-study="${id}"], .workspace [data-app="${id}"]`,
-          ),
-        )
-          .find((el) => el.checkVisibility())
-          ?.focus({ preventScroll: true });
-      });
-    }
+const rooms = mountRooms(() => update());
+update();
+frame.onclick = () => straighten(!straight);
+find(".all").onclick = () => {
+  straighten(true);
+  for (const id of Object.keys(rooms) as RoomId[]) rooms[id].set(true, false);
+  find("#work").scrollIntoView();
+};
+find(".lang").onclick = switchLanguage;
+mountGuide(meter, rooms);
+
+const copy = find<HTMLButtonElement>(".copy");
+copy.onclick = async () => {
+  const email = find<HTMLAnchorElement>(".email");
+  try {
+    await navigator.clipboard.writeText(email.textContent!);
+    copy.textContent = t("Copied", "Copiado");
+  } catch {
+    getSelection()?.selectAllChildren(email);
   }
 };
-for (const dialog of document.querySelectorAll("dialog"))
-  dialog.onclick = (e) => {
-    if (e.target !== dialog) return;
-    const rect = dialog.getBoundingClientRect();
-    if (
-      e.clientX < rect.left ||
-      e.clientX > rect.right ||
-      e.clientY < rect.top ||
-      e.clientY > rect.bottom
-    )
-      dialog.close();
-  };
 
-const header = document.querySelector("header")!;
-const lake = mountLake(header, () => {
-  header.classList.add("sailed");
-  pilot.dismiss();
-  tour.end();
-});
-function openStudy(id: StudyId) {
-  const origin = dialog.open
-    ? (history.state?.origin ?? "#work")
-    : location.hash || location.pathname + location.search;
-  if (dialog.open) history.replaceState({ origin }, "", "#" + id);
-  else history.pushState({ origin }, "", "#" + id);
-  showStudy();
-}
-const tour = mountTour(
-  header,
-  lake,
-  (target, caption) => pilot.inspect(target, caption),
-  () => pilot.interrupt(),
-  () => pilot.farewell(),
-);
-const sound = mountSound(header.querySelector<HTMLButtonElement>(".sound")!);
-function jump(id: string) {
-  const section = document.getElementById(id);
-  if (!section) return;
-  if (dialog.open) dialog.close();
-  if (workspace.page(id)) return;
-  if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
-  section.scrollIntoView({ block: "start" });
-}
-header.querySelector<HTMLButtonElement>(".studio")!.onclick = () => {
-  pilot.dismiss();
-  tour.end();
-  jump("about");
-};
-const pilot = mountPilot({ tour, lake, jump, openStudy });
-const commands = mountGuide({
-  tour: pilot.start,
-  lake,
-  openStudy,
-  sound,
-  pilot,
-  jump,
-});
-const workspace = mountWorkspace({
-  openStudy,
-  tour: pilot.start,
-  chat: () => {
-    if (!pilot.chat()) commands();
-  },
-  leaveTour: () => {
-    pilot.dismiss();
-    tour.end();
-  },
-});
-header.querySelector<HTMLButtonElement>(".boat")!.onclick = () =>
-  tour.active ? tour.openStop() : commands();
-if (matchMedia("(pointer:coarse)").matches) {
-  header.querySelector(".scribble span")!.textContent = t(
-    "Tap me!",
-    "Toque aqui!",
-  );
-  header
-    .querySelector(".boat")!
-    .setAttribute(
-      "aria-label",
-      t(
-        "Tap me! Meet Pingo, the lake guide",
-        "Toque aqui! Conheça o Pingo, o guia do lago",
-      ),
-    );
-}
-mountPassport();
-header.querySelector<HTMLButtonElement>(".lang")!.onclick = switchLanguage;
-showStudy();
 try {
   const y = Number(sessionStorage.getItem("scroll"));
   sessionStorage.removeItem("scroll");
-  if (y > 0 && !dialog.open) scrollTo({ top: y, behavior: "instant" });
+  if (y > 0) scrollTo({ top: y, behavior: "instant" });
 } catch {
   /* Nothing to restore. */
 }
-
-function copyAction(
-  button: HTMLButtonElement,
-  output: HTMLElement,
-  value: () => string,
-) {
-  let timer: number;
-  const original = output.textContent;
-  button.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(value());
-      output.textContent = t("Copied!", "Copiado!");
-    } catch {
-      output.textContent = t("Select to copy", "Selecione para copiar");
-      if (button === output) output.textContent = location.href;
-      const range = document.createRange();
-      range.selectNodeContents(
-        button === output ? output : document.querySelector(".email")!,
-      );
-      const selection = window.getSelection();
-      selection?.removeAllRanges();
-      selection?.addRange(range);
-    }
-    clearTimeout(timer);
-    timer = window.setTimeout(() => (output.textContent = original), 2400);
-  };
-}
-const share = dialog.querySelector<HTMLButtonElement>(".share")!;
-copyAction(share, share, () => location.href);
-copyAction(
-  document.querySelector(".copy")!,
-  document.querySelector(".copy-state")!,
-  () =>
-    document
-      .querySelector<HTMLAnchorElement>(".email")!
-      .href.replace("mailto:", ""),
-);

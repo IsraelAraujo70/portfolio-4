@@ -1,0 +1,421 @@
+import { locale, t } from "./i18n";
+import { orders } from "./orders";
+
+// Each room bugs the visitor until it is fixed. A toy reads `room.fixed` when
+// it acts, and gets `onFix` for what should happen the moment that changes.
+export interface Room {
+  readonly el: HTMLElement;
+  readonly fixed: boolean;
+  set(fixed: boolean, play?: boolean): void;
+}
+interface Toy {
+  /** Called on every change. `play` is false when everything is fixed at once. */
+  change(fixed: boolean, play: boolean): void;
+}
+type Say = (text: string) => void;
+
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const find = <T extends HTMLElement>(root: HTMLElement, selector: string) =>
+  root.querySelector<T>(selector)!;
+const wait = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, still.matches ? Math.min(ms, 60) : ms);
+    signal.addEventListener("abort", () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    });
+  });
+/** Runs one script at a time; starting another one stops the last. */
+function script() {
+  let current = new AbortController();
+  return {
+    stop: () => current.abort(),
+    run(play: (signal: AbortSignal) => Promise<void>) {
+      current.abort();
+      current = new AbortController();
+      const { signal } = current;
+      play(signal).catch((error: unknown) => {
+        if (!signal.aborted) throw error;
+      });
+    },
+  };
+}
+
+function shop(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
+  const bill = find<HTMLOListElement>(root, ".bill ol");
+  const grid = find(root, ".orders");
+  const price = t("$40.00", "US$ 40,00");
+  function line(text: string, bad = false) {
+    const item = document.createElement("li");
+    item.textContent = text;
+    item.classList.toggle("bad", bad);
+    bill.append(item);
+  }
+  find(root, ".buy").onclick = () => {
+    bill.replaceChildren();
+    line(t("The Itch, no. 12: ", "Gastura, nº 12: ") + price);
+    if (fixed()) {
+      say(
+        t(
+          "The second request found the order already taken, and left.",
+          "A segunda requisição viu que o pedido já tinha dono e foi embora.",
+        ),
+      );
+      return;
+    }
+    line(t("The Itch, no. 12: ", "Gastura, nº 12: ") + price, true);
+    say(
+      t(
+        "Your browser sent it again. Both requests saw an unpaid order.",
+        "O navegador mandou de novo. As duas requisições viram um pedido em aberto.",
+      ),
+    );
+  };
+  return {
+    change(isFixed, play) {
+      const results = orders(isFixed);
+      const twice = results.filter((n) => n > 1).length;
+      grid.replaceChildren(
+        ...results.map((charges, i) => {
+          const dot = document.createElement("i");
+          dot.className = charges > 1 ? "bad" : "good";
+          dot.textContent = charges + "×";
+          dot.style.setProperty("--i", String(i));
+          return dot;
+        }),
+      );
+      bill.replaceChildren();
+      if (isFixed || play)
+        say(
+          t(
+            `${twice} of the ${results.length} possible orders charge twice.`,
+            `${twice} das ${results.length} ordens possíveis cobram duas vezes.`,
+          ),
+        );
+    },
+  };
+}
+
+function desk(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
+  const table = find(root, ".desk");
+  const held = find(root, ".held");
+  const ghost = root.querySelector<SVGElement>(".ghost")!;
+  const save = find(root, ".ask-save");
+  const fields = Array.from(root.querySelectorAll<HTMLInputElement>("input"));
+  const voice = script();
+  const busy = t(
+    "Both your hands are on the comic.",
+    "Suas duas mãos estão no gibi.",
+  );
+  function refuse() {
+    if (fixed()) return;
+    say(busy);
+    if (!still.matches)
+      held.animate(
+        [{ rotate: "-6deg" }, { rotate: "6deg" }, { rotate: "-6deg" }],
+        { duration: 90, iterations: 3 },
+      );
+  }
+  table.addEventListener("pointermove", (event) => {
+    if (fixed() || event.pointerType !== "mouse") return;
+    const box = table.getBoundingClientRect();
+    held.style.left = event.clientX - box.left + "px";
+    held.style.top = event.clientY - box.top + "px";
+  });
+  find(root, ".stock").onsubmit = (event) => event.preventDefault();
+  for (const field of fields) {
+    field.addEventListener("pointerdown", refuse);
+    field.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab") refuse();
+    });
+  }
+  const values: Record<string, string> = {
+    title: t("The Itch", "Gastura"),
+    issue: "12",
+    grade: t("Near mint", "Quase nova"),
+    price: t("$40", "US$ 40"),
+  };
+  const fill = () => {
+    for (const field of fields) field.value = values[field.dataset.field!];
+  };
+  const point = (to: HTMLElement) => {
+    const box = table.getBoundingClientRect();
+    const target = to.getBoundingClientRect();
+    ghost.style.translate = `${target.left - box.left + Math.min(90, target.width / 2)}px ${target.top - box.top + target.height / 2}px`;
+  };
+  for (const button of save.querySelectorAll("button"))
+    button.onclick = () => {
+      save.hidden = true;
+      say(
+        button.dataset.save === "yes"
+          ? t(
+              "Saved. You never let go of the comic.",
+              "Salvo. E você nem soltou o gibi.",
+            )
+          : t("Fine, it stays open.", "Beleza, fica aberto."),
+      );
+    };
+  return {
+    change(isFixed, play) {
+      voice.stop();
+      save.hidden = true;
+      held.removeAttribute("style");
+      for (const field of fields) {
+        field.value = "";
+        field.readOnly = !isFixed;
+      }
+      if (!isFixed) return say("");
+      if (!play) return fill();
+      voice.run(async (signal) => {
+        say(
+          t(
+            "“The Itch, number twelve, near mint, forty dollars.”",
+            "“Gastura, número doze, quase nova, quarenta dólares.”",
+          ),
+        );
+        await wait(1100, signal);
+        for (const field of fields) {
+          point(field);
+          await wait(420, signal);
+          for (const letter of values[field.dataset.field!]) {
+            field.value += letter;
+            await wait(28, signal);
+          }
+        }
+        save.hidden = false;
+        point(save);
+      });
+    },
+  };
+}
+
+function windows(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
+  const yours = find<HTMLTextAreaElement>(root, "textarea");
+  const its = find(root, ".its");
+  const steps = Array.from(its.querySelectorAll("li"));
+  const work = script();
+  let thefts = 0;
+  let timer = 0;
+  // It only grabs the keyboard from someone who is typing, and gives up after
+  // three times, so nobody gets stuck here.
+  yours.addEventListener("input", () => {
+    if (fixed()) return;
+    clearTimeout(timer);
+    if (thefts >= 3) return;
+    timer = window.setTimeout(() => {
+      if (fixed() || document.activeElement !== yours) return;
+      thefts++;
+      its.focus({ preventScroll: true });
+      say(
+        thefts < 3
+          ? t(
+              "The agent needed the keyboard. Sorry.",
+              "O agente precisou do teclado. Foi mal.",
+            )
+          : t(
+              "Three times. You can fix this now.",
+              "Três vezes. Já pode consertar.",
+            ),
+      );
+    }, 700);
+  });
+  return {
+    change(isFixed, play) {
+      clearTimeout(timer);
+      thefts = 0;
+      work.stop();
+      for (const step of steps) step.classList.toggle("done", isFixed && !play);
+      if (!isFixed) return say("");
+      if (!play) return;
+      yours.focus({ preventScroll: true });
+      say(
+        t(
+          "Keep typing. It’s working.",
+          "Continua digitando. Ele está trabalhando.",
+        ),
+      );
+      work.run(async (signal) => {
+        for (const step of steps) {
+          await wait(1300, signal);
+          step.classList.add("done");
+        }
+        const n = yours.value.length.toLocaleString(locale);
+        say(
+          t(
+            `Done. It never touched your keyboard, and your ${n} characters are all there.`,
+            `Pronto. Ele não encostou no seu teclado, e os seus ${n} caracteres estão aí.`,
+          ),
+        );
+      });
+    },
+  };
+}
+
+function gavel(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
+  const clock = find(root, ".clock");
+  const bid = find<HTMLButtonElement>(root, ".bid");
+  let frame = 0;
+  function show(seconds: number) {
+    clock.firstChild!.textContent = seconds.toLocaleString(locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+  function start() {
+    cancelAnimationFrame(frame);
+    const from = performance.now();
+    bid.disabled = true;
+    say(
+      t("Waiting for the auction to answer…", "Esperando o leilão responder…"),
+    );
+    const tick = (now: number) => {
+      const limit = fixed() ? 0.69 : 21.6;
+      const passed = Math.max(0, (now - from) / 1000);
+      show(Math.min(passed, limit));
+      if (passed < limit) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      bid.disabled = false;
+      say(
+        fixed()
+          ? t("“You’re the highest bidder.”", "“O maior lance é o seu.”")
+          : t(
+              "“You’re the highest bidder.” You were, 21 seconds ago.",
+              "“O maior lance é o seu.” Era, há 21 segundos.",
+            ),
+      );
+    };
+    frame = requestAnimationFrame(tick);
+  }
+  bid.onclick = start;
+  return {
+    change(isFixed, play) {
+      cancelAnimationFrame(frame);
+      bid.disabled = false;
+      say("");
+      show(isFixed && !play ? 0.69 : 0);
+      if (isFixed && play) start();
+    },
+  };
+}
+
+function screen(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
+  const area = find(root, ".screen");
+  const pane = find<HTMLButtonElement>(root, ".pane");
+  const meter = find(root, ".load");
+  const number = find(root, ".load b");
+  let x = 0.5;
+  let y = 0.5;
+  let load = 0;
+  let goal = 0;
+  let frame = 0;
+  let grip: { x: number; y: number } | undefined;
+  function tick() {
+    load += (goal - load) * 0.12;
+    goal *= 0.97;
+    const shown = Math.round(load);
+    number.textContent = shown + "%";
+    meter.style.setProperty("--load", String(Math.min(1, load / 114)));
+    area.classList.toggle("hot", load > 60);
+    frame = load > 0.5 || goal > 0.5 ? requestAnimationFrame(tick) : 0;
+  }
+  function move(nextX: number, nextY: number) {
+    x = Math.max(0, Math.min(1, nextX));
+    y = Math.max(0, Math.min(1, nextY));
+    pane.style.left = x * 100 + "%";
+    pane.style.top = y * 100 + "%";
+    pane.style.translate = `${-x * 100}% ${-y * 100}%`;
+    goal = fixed() ? 11 : 118;
+    if (!frame) frame = requestAnimationFrame(tick);
+    say(
+      fixed()
+        ? t(
+            "The encoder chip does the work now.",
+            "Agora quem trabalha é o chip codificador.",
+          )
+        : t(
+            "A whole CPU core, to move one window.",
+            "Um núcleo inteiro da CPU, para mexer uma janela.",
+          ),
+    );
+  }
+  const room = () => ({
+    w: area.clientWidth - pane.offsetWidth,
+    h: area.clientHeight - pane.offsetHeight,
+  });
+  pane.addEventListener("pointerdown", (event) => {
+    pane.setPointerCapture(event.pointerId);
+    grip = { x: event.clientX - x * room().w, y: event.clientY - y * room().h };
+  });
+  pane.addEventListener("pointermove", (event) => {
+    if (grip)
+      move(
+        (event.clientX - grip.x) / room().w,
+        (event.clientY - grip.y) / room().h,
+      );
+  });
+  const drop = () => (grip = undefined);
+  pane.addEventListener("pointerup", drop);
+  pane.addEventListener("pointercancel", drop);
+  pane.addEventListener("keydown", (event) => {
+    const by = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    }[event.key];
+    if (!by) return;
+    event.preventDefault();
+    move(x + by[0] * 0.08, y + by[1] * 0.12);
+  });
+  return {
+    change(isFixed, play) {
+      goal = Math.min(goal, 11);
+      say("");
+      if (isFixed && play) move(x > 0.5 ? 0.15 : 0.85, y);
+    },
+  };
+}
+
+const toys = {
+  anabasis: shop,
+  divein: desk,
+  agents: windows,
+  auction: gavel,
+  monitor: screen,
+};
+export type RoomId = keyof typeof toys;
+
+export function mountRooms(changed: () => void) {
+  const rooms = {} as Record<RoomId, Room>;
+  for (const id of Object.keys(toys) as RoomId[]) {
+    const el = document.getElementById(id)!;
+    const says = find(el, ".says");
+    const button = find(el, ".fix");
+    let fixed = false;
+    const toy = toys[id](
+      el,
+      (text) => (says.textContent = text),
+      () => fixed,
+    );
+    rooms[id] = {
+      el,
+      get fixed() {
+        return fixed;
+      },
+      set(next, play = true) {
+        fixed = next;
+        el.classList.toggle("fixed", next);
+        button.textContent = next
+          ? t("Break it again", "Quebra de novo")
+          : t("Fix it", "Conserta");
+        toy.change(next, play);
+        changed();
+      },
+    };
+    button.onclick = () => rooms[id].set(!fixed);
+    toy.change(false, false);
+  }
+  return rooms;
+}

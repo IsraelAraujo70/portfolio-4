@@ -4,27 +4,19 @@ import type { Card } from "./cards.ts";
 export const destination = z.enum([
   "refund",
   "fix",
-  "hail",
-  "local-voice",
-  "terra",
-  "sonnet",
-  "ablation",
+  "divein",
+  "agents",
   "latency",
-  "compute",
-  "assistant",
+  "monitor",
   "work",
   "experience",
   "open-source",
   "contact",
-  "night",
-  "sunset",
-  "day",
 ]);
 export type Destination = z.infer<typeof destination>;
 
 const line = z.string().trim().min(1);
 export const requestSchema = z.strictObject({
-  mode: z.enum(["ask", "tour"]),
   text: line.max(600),
   // The page's language. Pingo answers in it, whatever language the visitor types.
   lang: z.enum(["en", "pt"]).default("en"),
