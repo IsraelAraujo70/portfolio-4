@@ -45,9 +45,12 @@ const legends: Partial<Record<Destination, string>> = {
 };
 // On a phone the lake runs between the projects, and Pingo floats in each one.
 // Only the first and the last keep the whole question; the others suggest one.
+// Pingo floats right under the demonstration, so what he carries is in sight
+// while it runs.
 const water = `<div class="pond"><canvas aria-hidden="true"></canvas></div>`;
 const shore = `<div class="shore">${water}<div class="line"></div></div>`;
-const cove = `<div class="shore cove">${water}<button type="button" class="hint"></button></div>`;
+const cove = `<div class="shore cove">${water}</div>`;
+const nudge = `<button type="button" class="hint"></button>`;
 const hooks: Partial<Record<Destination, string>> = {
   refund: t("One click. Two refunds.", "Um clique. Dois reembolsos."),
   divein: t("Look, no hands.", "Olha, sem as mãos."),
@@ -65,10 +68,11 @@ const project = (p: (typeof projects)[number]) => {
   <p class="hook">${hooks[p.id]}</p>
   <p class="what">${p.what}</p>
   <div class="demo"><div class="legend">${legend}</div><div class="proof" role="group" aria-label="${legend}"></div></div>
+  ${cove}
   <p class="result">${p.result}</p>
   <p class="scope">${p.note}</p>
   <div class="links">${p.links}</div>
-  ${cove}
+  ${nudge}
 </section>`;
 };
 get("#app").innerHTML = `
@@ -104,7 +108,7 @@ get("#app").innerHTML = `
         ${shore}
       </section>
       ${projects.map(project).join("")}
-      <section id="open-source" class="plain"><h2>${more}</h2><ul>${others.map(([name, url, what]) => `<li><h3>${external(name, url)}</h3><p>${what}</p></li>`).join("")}</ul>${cove}</section>
+      <section id="open-source" class="plain"><h2>${more}</h2><ul>${others.map(([name, url, what]) => `<li><h3>${external(name, url)}</h3><p>${what}</p></li>`).join("")}</ul>${cove}${nudge}</section>
       <section id="experience" class="plain"><h2>${experience}</h2><ul>${jobs.map(([name, what, date, detail]) => `<li><h3>${name}</h3><time>${date}</time><p>${what}</p><p>${detail}</p></li>`).join("")}</ul><div class="links">${resume}</div>${shore}</section>
     </div>
   </div>

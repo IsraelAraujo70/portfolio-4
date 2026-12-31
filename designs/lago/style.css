@@ -521,7 +521,8 @@ footer > a:last-child {
   padding: 4px 7px 5px;
 }
 
-.shore {
+.shore,
+.hint {
   display: none;
 }
 .pond canvas {
@@ -808,10 +809,15 @@ footer > a:last-child {
       19% 92%
     );
   }
+  .shore.cove {
+    margin-top: 0;
+    padding-top: 10px;
+  }
   .shore.cove .pond {
-    height: 128px;
+    height: 132px;
   }
   .hint {
+    margin-top: 18px;
     display: flex;
     align-items: center;
     gap: 0.6em;
@@ -848,7 +854,7 @@ footer > a:last-child {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    padding: 84px 0 14px;
+    padding: 84px 0 34px;
   }
   .stage > :is(#work, section:last-child) {
     min-height: 100svh;

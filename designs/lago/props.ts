@@ -60,8 +60,8 @@ function bubble(x: number, y: number, c: number, side: number) {
     ],
     c,
   );
-  rect(x - 0.36, y - 0.12, 0.72, 0.07, 25);
-  rect(x - 0.36, y + 0.04, 0.44, 0.07, 25);
+  rect(x - 0.36, y - 0.14, 0.72, 0.11, 25);
+  rect(x - 0.36, y + 0.05, 0.44, 0.11, 25);
 }
 function yuzu(x: number, y: number, r: number) {
   oval(x, y, r, r * 0.94, 22);

@@ -113,13 +113,13 @@ export function cell() {
     h = innerHeight,
     phone = w < 700 && (w < h || h > 520);
   const size = max(
-    phone ? 2.38 : 3.8,
-    min(w / 270, h / 166),
-    sqrt((w * h) / 75000),
+    phone ? 2.38 : 3.4,
+    min(w / 330, h / 203),
+    sqrt((w * h) / 108000),
   );
   const dpr = min(
     phone ? 2 : 1.5,
-    max(phone ? 1.5 : 1, devicePixelRatio),
+    max(1.5, devicePixelRatio),
     sqrt(2800000 / (w * h)),
   );
   return { size, dpr, phone };
@@ -153,7 +153,7 @@ export function createLane(canvas: HTMLCanvasElement, alone: boolean) {
   function paint() {
     const box = canvas.parentElement!;
     const { size, phone } = cell();
-    const s = size * (phone ? 0.72 : 0.56) * 2;
+    const s = size * (phone ? 0.72 : 0.68) * 2;
     const atlas = makeAtlas(round(s), round(s * 1.37));
     const cols = floor((box.clientWidth * 2) / atlas.cw),
       rows = floor((box.clientHeight * 2) / atlas.ch);
@@ -275,7 +275,7 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
     if (!w || !h) return;
     const grain = cell();
     phone = grain.phone;
-    const size = grain.size * (slot ? 1 : phone ? 0.72 : 0.56),
+    const size = grain.size * (slot ? 1 : phone ? 0.72 : 0.68),
       dpr = slot ? grain.dpr : 2;
     cols = round(w / size);
     rows = round(h / (size * 1.37));
