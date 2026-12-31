@@ -304,7 +304,7 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
           cols * (phone ? 0.157 : 0.119),
           rows * ratio * (phone ? 0.107 : 0.111),
         ),
-        water = round(rows * (phone ? 0.639 : 0.71));
+        water = round(rows * (phone ? 0.655 : 0.735));
       full = landscape({
         whole: true,
         water,

@@ -31,7 +31,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const phone = matchMedia("(max-width: 820px)");
 const role = t("AI & systems engineer", "Engenheiro de IA e sistemas");
 const work = t("Projects", "Projetos");
-const ask = t("Ask Pingo about my work", "Pergunte ao Pingo sobre mim");
+const ask = t("Ask Pingo, my AI agent", "Pergunte ao Pingo, minha IA");
 document.documentElement.lang = t("en", "pt-BR");
 document.title = "Israel Araújo · " + role;
 
@@ -45,8 +45,7 @@ const legends: Partial<Record<Destination, string>> = {
 };
 // On a phone the lake runs between the projects, and Pingo floats in each one.
 // Only the first and the last keep the whole question; the others suggest one.
-// Pingo floats right under the demonstration, so what he carries is in sight
-// while it runs.
+// Pingo opens each project, carrying what it is about.
 const water = `<div class="pond"><canvas aria-hidden="true"></canvas></div>`;
 const shore = `<div class="shore">${water}<div class="line"></div></div>`;
 const cove = `<div class="shore cove">${water}</div>`;
@@ -64,11 +63,11 @@ const hooks: Partial<Record<Destination, string>> = {
 const project = (p: (typeof projects)[number]) => {
   const legend = legends[p.id] ?? t("Interactive model", "Modelo interativo");
   return `<section id="${p.id}" class="project">
+  ${cove}
   <h2>${p.title}</h2>
   <p class="hook">${hooks[p.id]}</p>
   <p class="what">${p.what}</p>
   <div class="demo"><div class="legend">${legend}</div><div class="proof" role="group" aria-label="${legend}"></div></div>
-  ${cove}
   <p class="result">${p.result}</p>
   <p class="scope">${p.note}</p>
   <div class="links">${p.links}</div>
@@ -91,7 +90,7 @@ get("#app").innerHTML = `
 </form>
 <p class="reader" role="status"></p>
 <main>
-  <section id="home" aria-label="Israel Araújo"><p>${role} <i></i> ${t("Now at", "Hoje na")} <a href="#experience">Moneria</a> (fintech)<span>${t("My agents click in one app while you type in another.", "Meus agentes clicam num app enquanto você digita em outro.")}</span></p></section>
+  <section id="home" aria-label="Israel Araújo"><p>${role} <i></i> ${t("Now at", "Hoje na")} <a href="#experience">Moneria</a> (fintech)<span>${t("My agents click in one app while you type in another.", "Meus agentes clicam num app enquanto você digita em outro.")}</span></p><nav class="jump" aria-label="${work}">${projects.map((p) => `<a href="#${p.id}">${p.title}</a>`).join("")}</nav></section>
   <div class="desk">
     <div class="host">
       <div class="name"></div>
@@ -108,7 +107,7 @@ get("#app").innerHTML = `
         ${shore}
       </section>
       ${projects.map(project).join("")}
-      <section id="open-source" class="plain"><h2>${more}</h2><ul>${others.map(([name, url, what]) => `<li><h3>${external(name, url)}</h3><p>${what}</p></li>`).join("")}</ul>${cove}${nudge}</section>
+      <section id="open-source" class="plain">${cove}<h2>${more}</h2><ul>${others.map(([name, url, what]) => `<li><h3>${external(name, url)}</h3><p>${what}</p></li>`).join("")}</ul>${nudge}</section>
       <section id="experience" class="plain"><h2>${experience}</h2><ul>${jobs.map(([name, what, date, detail]) => `<li><h3>${name}</h3><time>${date}</time><p>${what}</p><p>${detail}</p></li>`).join("")}</ul><div class="links">${resume}</div>${shore}</section>
     </div>
   </div>
@@ -286,7 +285,8 @@ function scroll() {
     form.style.transform = `translate(${mix(c.left, d.left, q)}px,${mix(c.top, d.top, q)}px)`;
     form.style.width = mix(c.width, d.width, q) + "px";
     form.style.fontSize = mix(c.font, d.font, q) + "px";
-    get("#home p").style.opacity = String(clamp(1 - q * 5));
+    for (const el of home.children)
+      (el as HTMLElement).style.opacity = String(clamp(1 - q * 5));
     footer.style.opacity = String(clamp(1 - q * 5));
     footer.style.visibility = q > 0.2 ? "hidden" : "visible";
     const docking = q > (phone.matches ? 0.999 : 0.92);
@@ -336,8 +336,8 @@ const lines: Record<string, string> = {
     "Digite à esquerda. Eu escrevo à direita. Depois, teste com um cursor só.",
   ),
   latency: t(
-    "One bid, two routes. The wait is real. You can skip it.",
-    "Um lance, dois caminhos. A espera é em tempo real. Pode pular.",
+    "Same bid, two routes, same start. The wait is real. You can skip it.",
+    "O mesmo lance, dois caminhos, largada junta. A espera é real. Pode pular.",
   ),
   monitor: t(
     "Drag the window. Compare InstantView with Israel’s driver.",
@@ -394,7 +394,7 @@ function enterSection(id: string) {
   for (const a of document.querySelectorAll<HTMLAnchorElement>(".lang a"))
     a.hash = id;
   const group = proofs.has(id) || id === "open-source" ? "work" : id;
-  for (const a of document.querySelectorAll("nav a"))
+  for (const a of document.querySelectorAll("header nav a"))
     if (a.getAttribute("href") === "#" + group)
       a.setAttribute("aria-current", "location");
     else a.removeAttribute("aria-current");
@@ -416,10 +416,8 @@ function enterSection(id: string) {
   const i = questions.findIndex(
     (q) => q.target === (id === "work" ? "latency" : id),
   );
-  if (i >= 0) {
-    example = i;
-    suggest();
-  }
+  example = Math.max(0, i);
+  suggest();
 }
 
 // ---- Pingo talks ----------------------------------------------------------
@@ -504,7 +502,7 @@ async function perform(plan: Answer, signal: AbortSignal) {
   cursor.home();
   beside.textContent = below.textContent = "";
   const heading =
-    phone.matches && document.querySelector(`#${id} > :first-child`);
+    phone.matches && document.querySelector(`#${id} > :is(.head, h2)`);
   if (heading) heading.after(said);
   else host.insertBefore(said, get(".host .field"));
   go(id);

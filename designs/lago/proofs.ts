@@ -396,25 +396,22 @@ function auction(s: Scene) {
     alone.set(0);
     s.report(t("Bid ready", "Lance pronto"));
     s.play(bid, auto, (ms) => {
+      // Both leave together. One is home before the other has moved.
       const elapsed = ms + (skipFirst ? slow : 0);
-      const finished = elapsed >= slow + fast;
-      const second = elapsed >= slow;
+      const finished = elapsed >= slow;
+      const quick = elapsed >= fast;
       queue.set(Math.min(1, elapsed / slow));
-      alone.set(Math.max(0, Math.min(1, (elapsed - slow) / fast)));
-      if (auto && !second) s.point(rail, queue.where(), 0.74);
-      if (auto && second && !finished) s.point(express, alone.where(), 0.74);
-      shared.classList.toggle("done", second);
-      split.classList.toggle("done", finished);
-      if (skip.disabled !== second) skip.disabled = second;
-      if (finished) s.report(t("Both answered", "Respondidos"));
-      else if (second) s.report(t("Bid sent", "Lance enviado"));
-      else {
-        const remaining = Math.ceil((slow - elapsed) / 1000);
+      alone.set(Math.min(1, elapsed / fast));
+      if (auto && !finished)
+        s.point(quick ? rail : express, (quick ? queue : alone).where(), 0.74);
+      split.classList.toggle("done", quick);
+      shared.classList.toggle("done", finished);
+      if (skip.disabled !== finished) skip.disabled = finished;
+      if (finished) s.report(t("Both answered", "Os dois respondidos"));
+      else if (quick) {
+        const left = Math.ceil((slow - elapsed) / 1000);
         s.report(
-          t(
-            remaining + " s left",
-            remaining === 1 ? "Falta 1 s" : "Faltam " + remaining + " s",
-          ),
+          t(`${left} s left`, `${left === 1 ? "Falta" : "Faltam"} ${left} s`),
         );
       }
       return finished;
