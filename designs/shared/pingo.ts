@@ -11,7 +11,7 @@ export const prepared: Prepared[] = [
     reply: ["He builds AI agents that use computers, and the systems that catch their mistakes. He works at Moneria, on financial systems.", "Ele constrói agentes de IA que usam computadores, e os sistemas que pegam os erros deles. Trabalha na Moneria, com sistemas financeiros."] },
   { id: "bug", ask: ["Show me a double charge", "Me mostra uma cobrança dupla"], match: /anabasis|bug|charge|twice|refund|cobran|duas|dupl|reembols|model|tla/i, target: "refund",
     reply: ["One click, two charges: both requests looked before either wrote it down. Anabasis finds that order of events before your customer does.", "Um clique, duas cobranças: as duas requisições olharam antes de qualquer uma anotar. O Anabasis acha essa ordem antes do seu cliente."] },
-  { id: "divein", ask: ["What is DiveIn?", "O que é o DiveIn?"], match: /dive|voice|voz|mac\b|hail|fal(a|o)/i, target: "divein",
+  { id: "divein", ask: ["What is DiveIn?", "O que é o DiveIn?"], match: /dive|voice|voz|mac\b|hail/i, target: "divein",
     reply: ["A Mac app you talk to. It fills in forms and clicks for you, and asks before anything destructive.", "Um app de Mac com quem você fala. Ele preenche formulários e clica por você, e pergunta antes de algo destrutivo."] },
   { id: "agents", ask: ["Can AI use a computer?", "IA consegue usar um computador?"], match: /agent|computer|computador|\bai\b|\bia\b|cursor|teclado|keyboard/i, target: "agents",
     reply: ["Yes, without stealing yours. Israel’s fork of computer-use works in its own window while you type in another.", "Sim, sem roubar o seu. O fork do computer-use que o Israel fez trabalha na janela dele enquanto você digita em outra."] },
