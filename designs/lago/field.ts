@@ -194,6 +194,7 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
   const pingo = (model ??= sculpt());
   let prop = options.prop ?? "",
     dropped = -9,
+    awake = false,
     visible = !!slot;
   const waves: { x: number; y: number; t: number }[] = [];
   let xLight = 0.32,
@@ -480,8 +481,14 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
     for (let j = 0; j < 3; j++) {
       const f = (t * 0.16 + j / 3) % 1,
         n = 3 + floor(f * 4);
-      const x = round(base + unit * (2.5 + f * 1.5 + 0.12 * sin(f * 9))),
-        y = round(water - (unit * (1.25 + f * 1.9)) / ratio);
+      const x = round(
+          base +
+            unit *
+              ((phone ? 1.75 : 2.5) +
+                f * (phone ? 0.7 : 1.5) +
+                0.12 * sin(f * 9)),
+        ),
+        y = round(water - (unit * ((phone ? 1.9 : 1.25) + f * 1.6)) / ratio);
       for (let i = 0; i < n; i++) {
         for (const row of [0, n - 1]) {
           const at = (y + row) * cols + x + i;
@@ -557,7 +564,7 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
     const place = slot && s !== 1 ? full : pond;
     colors.set(place.hills);
     marks.set(place.hillMarks);
-    animal(t, place, s === 2);
+    animal(t, place, s === 2 && !awake);
     lake(t, place);
   }
 
@@ -709,6 +716,9 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
       target = rect;
       settled = false;
       schedule();
+    },
+    wake(on: boolean) {
+      awake = on;
     },
     balance(id: string) {
       if (id === prop) return;

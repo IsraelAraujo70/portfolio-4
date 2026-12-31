@@ -273,17 +273,15 @@ form:focus-within {
   border-color: var(--accent);
 }
 form label {
-  font-size: 1.35em;
-  line-height: 1;
-  color: var(--accent);
-  font-weight: 800;
+  width: 1.05em;
+  fill: var(--accent);
 }
 .waiting form label {
-  animation: turn 1.1s linear infinite;
+  animation: nudge 0.35s ease-in-out infinite alternate;
 }
-@keyframes turn {
+@keyframes nudge {
   to {
-    rotate: 360deg;
+    translate: 5px 3px;
   }
 }
 form input {

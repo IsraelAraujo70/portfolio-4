@@ -66,15 +66,10 @@ get("#app").innerHTML = `
 </header>
 <h1>Israel Araújo</h1>
 <form>
-  <label for="ask" aria-label="Pingo" data-pingo-open>✳</label>
+  <label for="ask" aria-label="Pingo" data-pingo-open><svg viewBox="0 0 40 42" aria-hidden="true"><path d="${pointer}"/></svg></label>
   <input id="ask" data-pingo-input type="text" maxlength="600" autocomplete="off" enterkeyhint="send" placeholder="${ask}" aria-label="${ask}">
   <button aria-label="${t("Ask", "Perguntar")}">↵</button>
-  <div class="suggest">${prepared
-    .slice(0, 3)
-    .map(
-      (p) => `<button type="button">${p.ask[lang === "pt" ? 1 : 0]}</button>`,
-    )
-    .join("")}</div>
+  <div class="suggest">${'<button type="button"></button>'.repeat(3)}</div>
 </form>
 <p class="reader" role="status"></p>
 <main>
@@ -242,6 +237,11 @@ function anchor(afloat: boolean) {
   else name.after(form);
   form.classList.toggle("inflow", !!to);
 }
+// At the end of the page he is asleep, and has to be told.
+const invitation = () =>
+  active === "contact"
+    ? t("Pingo is asleep. Wake him up", "O Pingo dormiu. Acorda ele")
+    : ask;
 let request: AbortController | undefined;
 const app = get("#app");
 let held = "",
@@ -365,6 +365,7 @@ function enterSection(id: string) {
       : `<span>↓</span>${t("Explore work", "Ver projetos")}`;
   if (id !== "work") cursor.home();
   pond.balance(id);
+  if (!request) input.placeholder = invitation();
   if (held) return;
   below.textContent = "";
   // On a phone his answer stays where it was given.
@@ -438,7 +439,7 @@ function cancel() {
   held = "";
   onward.hidden = true;
   document.body.classList.remove("waiting");
-  input.placeholder = ask;
+  input.placeholder = invitation();
 }
 async function perform(plan: Answer, signal: AbortSignal) {
   const target = plan.steps.at(-1)?.target;
@@ -608,7 +609,11 @@ form.addEventListener("submit", (e) => {
   e.preventDefault();
   void submit();
 });
-input.addEventListener("focus", () => form.classList.add("open"));
+input.addEventListener("focus", () => {
+  form.classList.add("open");
+  field.wake(true);
+});
+input.addEventListener("blur", () => field.wake(false));
 input.addEventListener("input", () =>
   form.classList.toggle("open", !input.value),
 );
@@ -617,7 +622,10 @@ form.addEventListener("focusout", (e) => {
 });
 get(".suggest")
   .querySelectorAll("button")
-  .forEach((b, i) => (b.onclick = () => void submit(questions[i])));
+  .forEach((b, i) => {
+    b.textContent = questions[i].ask[lang === "pt" ? 1 : 0];
+    b.onclick = () => void submit(questions[i]);
+  });
 get(".example").onclick = () => void submit(questions[example]);
 get(".shuffle").onclick = () => {
   example = (example + 1) % questions.length;

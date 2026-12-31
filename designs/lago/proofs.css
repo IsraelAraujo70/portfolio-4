@@ -461,8 +461,11 @@
     gap: 0.35em;
   }
   .lane {
-    grid-template-columns: 23% 1fr 27%;
-    gap: 4%;
+    grid-template-columns: 1fr 27%;
+    gap: 2px 4%;
+  }
+  .lane > span {
+    grid-column: 1/-1;
   }
   .lane strong {
     font-size: 7.5cqw;
