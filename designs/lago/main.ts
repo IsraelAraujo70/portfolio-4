@@ -125,7 +125,8 @@ const tick = () => (get("footer time").textContent = clock.format(new Date()));
 tick();
 setInterval(tick, 20000);
 
-let active = "";
+let active = "",
+  isCalm = false;
 const name = get("h1"),
   form = get<HTMLFormElement>("form"),
   input = get<HTMLInputElement>("#ask"),
@@ -178,6 +179,7 @@ projects.forEach((p) => {
     p.id,
     mount(box.querySelector<HTMLElement>(".proof")!, p.id, cursor, (v) => {
       pond.carry(p.id, v);
+      if (p.id === "monitor") calm(v >= 10);
       shores.get(p.id)!.carry(p.id, v);
     }),
   );
@@ -304,7 +306,7 @@ function scroll() {
     anchor(q < 0.999);
     if (!tag.classList.contains("working")) cursor.home();
   }
-  const line = innerHeight * 0.46;
+  const line = innerHeight * 0.58;
   let id = place < 0.55 ? "home" : place > 1.55 ? "contact" : "work";
   if (id === "work")
     for (const s of sections)
@@ -316,6 +318,14 @@ function scroll() {
       key === active && dock > 0.93 && !held && onScreen(proof.root),
     );
 }
+const windy = t(
+  "With their driver it gets windy in here. Switch to Israel’s.",
+  "Com o driver deles, venta aqui. Troca pelo do Israel.",
+);
+const still = t(
+  "Israel’s driver is on. Quiet again.",
+  "Entrou o driver do Israel. Sossegou.",
+);
 const lines: Record<string, string> = {
   work: t(
     "Pick one. Or let me drive, I have my own cursor.",
@@ -337,10 +347,7 @@ const lines: Record<string, string> = {
     "Same bid, two routes, same start. The wait is real. You can skip it.",
     "O mesmo lance, dois caminhos, largada junta. A espera é real. Pode pular.",
   ),
-  monitor: t(
-    "With their driver it gets windy in here. Switch to Israel’s.",
-    "Com o driver deles, venta aqui. Troca pelo do Israel.",
-  ),
+  monitor: windy,
   experience: t(
     "Israel started with small business sites in Poços de Caldas.",
     "O Israel começou fazendo sites para pequenos negócios em Poços de Caldas.",
@@ -386,6 +393,14 @@ for (const s of sections)
     ),
   );
 
+// The weather over the lake depends on whose driver is running.
+function calm(on: boolean) {
+  if (on === isCalm) return;
+  const [before, after] = on ? [windy, still] : [still, windy];
+  isCalm = on;
+  lines.monitor = after;
+  if (active === "monitor" && beside.textContent === before) say(after);
+}
 function enterSection(id: string) {
   active = id;
   document.body.dataset.scene = id;

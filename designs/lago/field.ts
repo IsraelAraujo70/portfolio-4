@@ -746,7 +746,7 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
     last = now;
     while (waves.length && clock - waves[0].t > 1.8) waves.shift();
     const blowing = prop === "monitor" && value < 10 ? 1 : 0;
-    gust += (blowing - gust) * 0.05;
+    gust += (blowing - gust) * (blowing ? 0.05 : 0.14);
     xLight += (mouseX - xLight) * 0.064;
     yLight += (mouseY - yLight) * 0.064;
     paint();

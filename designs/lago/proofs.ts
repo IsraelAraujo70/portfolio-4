@@ -86,6 +86,8 @@ class Scene {
   }
   point(el: HTMLElement, fx = 0.82, fy = 0.8) {
     const r = el.getBoundingClientRect();
+    // Scrolled out of sight: he does not chase it over the menu.
+    if (r.top < 90 || r.top > innerHeight) return this.cursor.home();
     const right = this.root.getBoundingClientRect().right - 24;
     this.cursor.to(
       Math.min(right, r.left + r.width * fx),

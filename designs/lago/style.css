@@ -841,8 +841,24 @@ footer > a:last-child {
   .shore.cove .pond {
     height: 118px;
   }
+  /* The list ends in water already: here he waits under the demonstration. */
+  .stage > #refund {
+    padding-top: 96px;
+  }
+  #refund > .cove {
+    order: 1;
+    padding: 8px 0 0;
+  }
+  #refund > .cove ~ :is(.result, .scope, .links, .hint) {
+    order: 2;
+  }
+  .jump a {
+    margin: 0 0.5em;
+    display: inline-block;
+  }
   .jump {
-    gap: 0 1.1em;
+    display: block;
+    text-wrap: balance;
     padding: 0 4vw;
     font-size: min(3.8vw, 2dvh);
     margin-top: 0.9dvh;

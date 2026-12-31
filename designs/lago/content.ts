@@ -100,8 +100,8 @@ export const projects: Project[] = [
       "Criei um serviço para macOS que envia cliques a outro app em segundo plano. O teclado continua seu.",
     ),
     result: t(
-      "<b>Separate test, on Linux.</b> Terra went from 69% to 100% on the 12 hard tasks. Sonnet 5.5 went from 75% to 100%.",
-      "<b>Outro teste, no Linux.</b> O Terra passou de 69% para 100% de acerto nas 12 tarefas difíceis. O Sonnet 5.5 foi de 75% para 100%.",
+      "<b>Separate test, on Linux.</b> The Terra model went from 69% to 100% on the 12 hard tasks. Sonnet 5.5 went from 75% to 100%.",
+      "<b>Outro teste, no Linux.</b> O modelo Terra passou de 69% para 100% de acerto nas 12 tarefas difíceis. O Sonnet 5.5 foi de 75% para 100%.",
     ),
     note: t(
       `The 22 tasks included 10 easy ones. Original Linux server by ${original}.`,
