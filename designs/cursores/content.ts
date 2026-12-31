@@ -1,4 +1,4 @@
-import {arrow} from "./marks";
+import { arrow } from "./marks";
 import type { Destination, Lang } from "../shared/pingo";
 
 const requested = new URLSearchParams(location.search).get("lang");
@@ -42,36 +42,114 @@ type Project = {
   links: string;
 };
 export const projects: Project[] = [
- {id:"refund",title:"Anabasis",
-  tag:t("Catch double refunds before they ship","Encontre reembolsos em dobro"),
-  what:t("I check every order of events in a model, then compare it with real requests to the service.","Verifico cada ordem de eventos no modelo e comparo com requisições reais ao serviço."),
-  result:t("My TLA+ models caught a double refund at Moneria. Switching from Java TLC to everystate cut CI from 6m30s to 1m03s across 27 configurations.", "Meus modelos TLA+ pegaram um reembolso em dobro na Moneria. Troquei o TLC em Java pelo everystate e o CI caiu de 6min30s para 1min03s em 27 configurações."),
-  note:t(`Only the model is proven. Anabasis uses a copy of Matt Carey’s ${engine} for TLA+.`,`A prova só vale para o modelo. O motor de TLA+ é uma cópia do ${engine}, de Matt Carey.`),
-  links:external(t("Visit site","Ver site"),"https://anabasis.israeldeveloper.com.br/")+external("GitHub",hub+"/anabasis")},
- {id:"divein",title:"DiveIn",
-  tag:t("Control your Mac by voice","Controle o Mac por voz"),
-  what:t("I needed to catalogue comics. Both hands were holding the comic.","Eu precisava cadastrar gibis. As duas mãos estavam segurando o gibi."),
-  result:t("Tell DiveIn what to do by voice or text. From the Mac menu bar it moves its own cursor, clicks and types across apps. It asks before destructive actions.","Fale ou escreva o pedido. Da barra de menus do Mac, o DiveIn usa um cursor próprio, clica e digita em vários apps. Ele pede confirmação antes de ações destrutivas."),
-  note:t("Built in Swift for Apple Silicon and macOS 15 or later.","Feito em Swift para Apple Silicon com macOS 15 ou mais recente."),
-  links:external(t("Download for Mac","Baixar para Mac"),hub+"/divein-releases/releases/latest")},
- {id:"agents",title:"computer-use",
-  tag:t("Let an agent click while you type","Um agente clica enquanto você digita"),
-  what:t("I added a macOS backend that sends clicks to a background app. Your keyboard stays yours.", "Criei um serviço para macOS que envia cliques a outro app em segundo plano. O teclado continua seu."),
-  result:t("In a separate Linux benchmark, Terra went from 69% to 100% on the 12 hard tasks. Sonnet 5.5 went from 75% to 100%.","Em um teste separado no Linux, o Terra passou de 69% para 100% de acerto nas 12 tarefas difíceis. O Sonnet 5.5 foi de 75% para 100%."),
-  note:t(`The 22 tasks included 10 easy ones. Original Linux server by ${original}.`,`Das 22 tarefas, 10 eram fáceis. Servidor Linux original da ${original}.`),
-  links:external("GitHub",hub+"/computer-use-linux")},
- {id:"latency",title:"InsiderXL",
-  tag:t("Bid on comics by text message","Dê lances em gibis por mensagem"),
-  what:t("I built the auction platform for Metropolis Comics / ComicConnect as its sole engineer.", "Construí sozinho a plataforma de leilões da Metropolis Comics / ComicConnect."),
-  result:t("Every bid waited behind replies to earlier bidders. I gave commands their own queue, so a new bid can go straight through.","Cada lance esperava pelas respostas aos outros participantes. Separei a fila de comandos e o lance passou a entrar direto."),
-  note:t("Median bid replies in an AWS staging load test with 1,000 invitees. Private code.","Tempo mediano de resposta a um lance. Teste de carga em homologação na AWS com 1.000 convidados. Código privado."),
-  links:`<a href="#experience">Metropolis Comics<span class="out">${arrow()}</span></a>`+resume},
- {id:"monitor",title:"OpenSM768",
-  tag:t("Run a USB display with less CPU","Use um monitor USB com menos CPU"),
-  what:t("I replaced InstantView with my own open source macOS driver for SM768 USB display adapters.","Substituí o InstantView por um driver de código aberto para macOS que fiz para adaptadores de vídeo USB SM768."),
-  result:t("The vendor’s app compressed each screen update on the CPU. I sent that work to Apple’s hardware JPEG encoder.","O app do fabricante comprimia cada atualização da tela na CPU. Passei esse trabalho para o codificador JPEG do próprio chip."),
-  note:t("Full-screen motion at 1080p60 on one M2 Mac and one adapter. Early release.","Movimento em tela cheia a 1080p60. Testei em um Mac M2 com um único adaptador. Versão inicial."),
-  links:external("GitHub",hub+"/open-sm768")}
+  {
+    id: "refund",
+    title: "Anabasis",
+    tag: t(
+      "Catch double refunds before they ship",
+      "Encontre reembolsos em dobro",
+    ),
+    what: t(
+      "I check every order of events in a model, then compare it with real requests to the service.",
+      "Verifico cada ordem de eventos no modelo e comparo com requisições reais ao serviço.",
+    ),
+    result: t(
+      "My TLA+ models caught a double refund at Moneria. Switching from Java TLC to everystate cut CI from 6m30s to 1m03s across 27 configurations.",
+      "Meus modelos TLA+ pegaram um reembolso em dobro na Moneria. Troquei o TLC em Java pelo everystate e o CI caiu de 6min30s para 1min03s em 27 configurações.",
+    ),
+    note: t(
+      `Only the model is proven. Anabasis uses a copy of Matt Carey’s ${engine} for TLA+.`,
+      `A prova só vale para o modelo. O motor de TLA+ é uma cópia do ${engine}, de Matt Carey.`,
+    ),
+    links:
+      external(
+        t("Visit site", "Ver site"),
+        "https://anabasis.israeldeveloper.com.br/",
+      ) + external("GitHub", hub + "/anabasis"),
+  },
+  {
+    id: "divein",
+    title: "DiveIn",
+    tag: t("Control your Mac by voice", "Controle o Mac por voz"),
+    what: t(
+      "I needed to catalogue comics. Both hands were holding the comic.",
+      "Eu precisava cadastrar gibis. As duas mãos estavam segurando o gibi.",
+    ),
+    result: t(
+      "Tell DiveIn what to do by voice or text. From the Mac menu bar it moves its own cursor, clicks and types across apps. It asks before destructive actions.",
+      "Fale ou escreva o pedido. Da barra de menus do Mac, o DiveIn usa um cursor próprio, clica e digita em vários apps. Ele pede confirmação antes de ações destrutivas.",
+    ),
+    note: t(
+      "Built in Swift for Apple Silicon and macOS 15 or later.",
+      "Feito em Swift para Apple Silicon com macOS 15 ou mais recente.",
+    ),
+    links: external(
+      t("Download for Mac", "Baixar para Mac"),
+      hub + "/divein-releases/releases/latest",
+    ),
+  },
+  {
+    id: "agents",
+    title: "computer-use",
+    tag: t(
+      "Let an agent click while you type",
+      "Um agente clica enquanto você digita",
+    ),
+    what: t(
+      "I added a macOS backend that sends clicks to a background app. Your keyboard stays yours.",
+      "Criei um serviço para macOS que envia cliques a outro app em segundo plano. O teclado continua seu.",
+    ),
+    result: t(
+      "In a separate Linux benchmark, Terra went from 69% to 100% on the 12 hard tasks. Sonnet 5.5 went from 75% to 100%.",
+      "Em um teste separado no Linux, o Terra passou de 69% para 100% de acerto nas 12 tarefas difíceis. O Sonnet 5.5 foi de 75% para 100%.",
+    ),
+    note: t(
+      `The 22 tasks included 10 easy ones. Original Linux server by ${original}.`,
+      `Das 22 tarefas, 10 eram fáceis. Servidor Linux original da ${original}.`,
+    ),
+    links: external("GitHub", hub + "/computer-use-linux"),
+  },
+  {
+    id: "latency",
+    title: "InsiderXL",
+    tag: t("Bid on comics by text message", "Dê lances em gibis por mensagem"),
+    what: t(
+      "I built the auction platform for Metropolis Comics / ComicConnect as its sole engineer.",
+      "Construí sozinho a plataforma de leilões da Metropolis Comics / ComicConnect.",
+    ),
+    result: t(
+      "Every bid waited behind replies to earlier bidders. I gave commands their own queue, so a new bid can go straight through.",
+      "Cada lance esperava pelas respostas aos outros participantes. Separei a fila de comandos e o lance passou a entrar direto.",
+    ),
+    note: t(
+      "Median bid replies in an AWS staging load test with 1,000 invitees. Private code.",
+      "Tempo mediano de resposta a um lance. Teste de carga em homologação na AWS com 1.000 convidados. Código privado.",
+    ),
+    links:
+      `<a href="#experience">Metropolis Comics<span class="out">${arrow()}</span></a>` +
+      resume,
+  },
+  {
+    id: "monitor",
+    title: "OpenSM768",
+    tag: t(
+      "Run a USB display with less CPU",
+      "Use um monitor USB com menos CPU",
+    ),
+    what: t(
+      "I replaced InstantView with my own open source macOS driver for SM768 USB display adapters.",
+      "Substituí o InstantView por um driver de código aberto para macOS que fiz para adaptadores de vídeo USB SM768.",
+    ),
+    result: t(
+      "The vendor’s app compressed each screen update on the CPU. I sent that work to Apple’s hardware JPEG encoder.",
+      "O app do fabricante comprimia cada atualização da tela na CPU. Passei esse trabalho para o codificador JPEG do próprio chip.",
+    ),
+    note: t(
+      "Full-screen motion at 1080p60 on one M2 Mac and one adapter. Early release.",
+      "Movimento em tela cheia a 1080p60. Testei em um Mac M2 com um único adaptador. Versão inicial.",
+    ),
+    links: external("GitHub", hub + "/open-sm768"),
+  },
 ];
 export const jobs = [
   [

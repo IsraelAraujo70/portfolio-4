@@ -5,7 +5,7 @@ export function symbol(contents: string, size = 48) {
 }
 export const pointer = "M1 1 8 37 15 26 24 40 30 36 21 22 35 21Z";
 export const pair = symbol(
-  '<path d="M15 1 48 21 35 22 37 25 18 14Z"/><path class="orange" d="M1 9 35 29 21 30 30 44 24 48 15 34 8 45Z"/>'
+  `<path d="${pointer}" transform="translate(20 0) scale(.76)"/><path class="orange" d="${pointer}" transform="translate(0 16) scale(.79)"/>`,
 );
 export const arrow = (angle = 0) =>
   symbol(

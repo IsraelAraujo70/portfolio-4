@@ -1,4 +1,4 @@
-import {mount} from "./proofs";
+import { mount } from "./proofs";
 import {
   askPingo,
   prepared,
@@ -121,8 +121,8 @@ const tour: [Destination, string][] = [
   [
     "latency",
     t(
-      "Speaking of comics, try waiting 21 seconds to find out whether your bid went through.",
-      "Já que falamos de gibis, imagina esperar 21 segundos pra saber se o seu lance entrou.",
+      "Speaking of comics, see what happens when your bid has to wait for everyone else’s reply.",
+      "Por falar em gibis, olha o que acontece quando seu lance tem que esperar pelas respostas dos outros.",
     ),
   ],
   [
@@ -178,7 +178,17 @@ function content(id: Destination) {
       : stop === tour.length - 1
         ? `<a href="#contact">${contact} ${arrow()}</a>`
         : `<button type="button" class="tour">${t("Next stop", "Próxima parada")} ${arrow()}</button>`;
-  const legend=id==="monitor"?t("Simulation based on measured CPU use","Simulação com o uso medido de CPU"):id==="latency"?t("Model · measured times","Modelo · tempos medidos"):id==="divein"?t("Model · sample dictation","Modelo · ditado de exemplo"):t("Interactive model","Modelo interativo")
+  const legend =
+    id === "monitor"
+      ? t(
+          "Simulation based on measured CPU use",
+          "Simulação com o uso medido de CPU",
+        )
+      : id === "latency"
+        ? t("Model · measured times", "Modelo · tempos medidos")
+        : id === "divein"
+          ? t("Model · sample dictation", "Modelo · ditado de exemplo")
+          : t("Interactive model", "Modelo interativo");
   return `<div class="pager">${back()}${forward}</div>
     <div class="piece">
       <h2><span class="big-mark">${mark(p.id)}</span>${p.title}</h2>
@@ -189,25 +199,52 @@ function content(id: Destination) {
       <div class="links">${p.links}</div>
     </div>`;
 }
-let dispose:(()=>void)|undefined;
-const lines:Record<Destination,string>={
- work:"",
- refund:t("I’ll press Buy once. Watch the total. Then try checking and marking together.","Vou comprar uma vez. Veja o total. Depois, tente conferir e marcar de uma vez."),
- fix:t("This time, only one request can claim the order.","Agora só um pedido consegue reservar a cobrança."),
- divein:t("I’ll fill out the form. You decide whether to save it.","Eu preencho a ficha. Você decide se quer salvar."),
- agents:t("Type on the left. I’ll take the other field. Try sharing one cursor, too.","Digite à esquerda. Eu uso o outro campo. Depois, teste com um cursor só."),
- latency:t("One bid, two routes. The wait is real. You can skip it.","Um lance, dois caminhos. A espera é em tempo real. Pode pular."),
- monitor:t("I’ll move the window twice. Try dragging it yourself.","Vou mover a janela duas vezes. Tente arrastar também."),
- experience:t("Israel started with small business sites in Poços de Caldas.","O Israel começou fazendo sites para pequenos negócios em Poços de Caldas."),
- contact:t("I can show you his email. You’ll have to write it yourself.","Eu mostro o e-mail. Você escreve a mensagem."),
- "open-source":t("Two apps and two merged pull requests.","Dois apps e dois PRs aceitos.")
-}
+let dispose: (() => void) | undefined;
+const lines: Record<Destination, string> = {
+  work: "",
+  refund: t(
+    "I’ll press Buy once. Watch the total. Then try checking and marking together.",
+    "Vou comprar uma vez. Veja o total. Depois, tente conferir e marcar de uma vez.",
+  ),
+  fix: t(
+    "This time, only one request can claim the order.",
+    "Agora só um pedido consegue reservar a cobrança.",
+  ),
+  divein: t(
+    "I’ll fill out the form. You decide whether to save it.",
+    "Eu preencho a ficha. Você decide se quer salvar.",
+  ),
+  agents: t(
+    "Type on the left. I’ll write on the right. Then try sharing a cursor.",
+    "Digite à esquerda. Eu escrevo à direita. Depois, teste com um cursor só.",
+  ),
+  latency: t(
+    "One bid, two routes. The wait is real. You can skip it.",
+    "Um lance, dois caminhos. A espera é em tempo real. Pode pular.",
+  ),
+  monitor: t(
+    "I’ll move the window twice. Try dragging it yourself.",
+    "Vou mover a janela duas vezes. Tente arrastar também.",
+  ),
+  experience: t(
+    "Israel started with small business sites in Poços de Caldas.",
+    "O Israel começou fazendo sites para pequenos negócios em Poços de Caldas.",
+  ),
+  contact: t(
+    "I can show you his email. You’ll have to write it yourself.",
+    "Eu mostro o e-mail. Você escreve a mensagem.",
+  ),
+  "open-source": t(
+    "Two apps and two merged pull requests.",
+    "Dois apps e dois PRs aceitos.",
+  ),
+};
 function show(id: Destination, fromPingo = false, initial = false) {
-  dispose?.()
-  dispose=undefined
-  if(!fromPingo)answer.textContent=lines[id]
-  document.body.classList.toggle("inner",id!=="work")
-  document.body.classList.toggle("address",id==="contact")
+  dispose?.();
+  dispose = undefined;
+  if (!fromPingo) answer.textContent = lines[id];
+  document.body.classList.toggle("inner", id !== "work");
+  get("footer div").innerHTML = id === "contact" ? "" : socials;
   current = id;
   document.body.dataset.page = id;
   stage.classList.toggle("detail", id !== "work");
@@ -220,8 +257,8 @@ function show(id: Destination, fromPingo = false, initial = false) {
   stage.innerHTML = content(id);
   stage.setAttribute("aria-label", get("#stage h2").innerText);
   guide.pointAt(null);
-  const proof=stage.querySelector<HTMLElement>(".proof")
-  if(proof) dispose=mount(proof,id)
+  const proof = stage.querySelector<HTMLElement>(".proof");
+  if (proof) dispose = mount(proof, id);
   if (!initial && !still.matches)
     stage.animate(
       [
@@ -231,9 +268,10 @@ function show(id: Destination, fromPingo = false, initial = false) {
       { duration: 350, easing: "cubic-bezier(.2,.8,.2,1)" },
     );
   if (!initial && !fromPingo) stage.focus({ preventScroll: true });
-  if (!initial || id!=="work") window.scrollTo({ top: 0, behavior: "instant" });
+  if (!initial || id !== "work")
+    window.scrollTo({ top: 0, behavior: "instant" });
 }
-history.scrollRestoration="manual"
+history.scrollRestoration = "manual";
 show(current, false, true);
 function localAnswer(text: string, fallback: Answer): Answer {
   const focus = (target: Destination, reply: string): Answer => ({
@@ -290,7 +328,7 @@ function cancel() {
   asking?.abort();
   asking = undefined;
   answer.textContent = lines[current];
-  document.body.classList.remove("answered", "waiting");
+  document.body.classList.remove("waiting");
   input.placeholder = placeholder;
 }
 get(".brand").onclick = (event) => {
@@ -328,14 +366,21 @@ stage.addEventListener("focusin", (e) => {
 get(".animal").onclick = () => input.focus();
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
-  if((e.target as HTMLElement).closest(".proof") && e.key==="Escape")return;
+  if (
+    e.target instanceof Element &&
+    e.target.closest(".proof") &&
+    e.key === "Escape"
+  ) {
+    stage.focus({ preventScroll: true });
+    return;
+  }
   if (e.key === "Escape") {
     if (document.body.classList.contains("waiting")) cancel();
     else if (document.activeElement === input) input.blur();
     else if (current !== "work") location.hash = "work";
     else cancel();
   }
-  if(e.target instanceof HTMLInputElement && e.target!==input)return;
+  if (e.target instanceof HTMLInputElement && e.target !== input) return;
   if (e.target === input) return;
   if (e.key === "/") {
     e.preventDefault();
@@ -399,7 +444,7 @@ async function request(question: string, known?: Answer, station = -1) {
   if (id && !still.matches) {
     const link = `a.project[href="#${id === "fix" ? "refund" : id}"]`;
     const anchor = stage.querySelector(link);
-    if(anchor)guide.pointAt(anchor);
+    if (anchor) guide.pointAt(anchor);
     if (anchor && !mobile.matches) {
       stage.setAttribute("aria-busy", "true");
       await new Promise((resolve) => setTimeout(resolve, 360));
@@ -411,7 +456,6 @@ async function request(question: string, known?: Answer, station = -1) {
   if (controller.signal.aborted) return;
   stage.removeAttribute("aria-busy");
   document.body.classList.remove("waiting");
-  document.body.classList.add("answered");
   input.placeholder = t("Ask another question", "Faça outra pergunta");
   answer.textContent = plan.reply;
   for (const step of plan.steps.slice(1)) {

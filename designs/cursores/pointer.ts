@@ -74,9 +74,13 @@ export function createGuide() {
       points.push(p);
     }
     ctx.clearRect(0, 0, canvas.width / ratio, canvas.height / ratio);
-    const size = document.body.classList.contains("inner") ? (small?13:22) : small
-      ? Math.min(w * 0.11, 25)
-      : Math.min(innerWidth * 0.027, 37);
+    const size = document.body.classList.contains("inner")
+      ? small
+        ? 13
+        : 22
+      : small
+        ? Math.min(w * 0.11, 25)
+        : Math.min(innerWidth * 0.027, 37);
     const length = distances[128] * progress;
     let tip = points[0];
     const count = Math.max(12, Math.round(length / (size * 0.86)));
@@ -94,7 +98,15 @@ export function createGuide() {
         y: prev.y + f * (next.y - prev.y),
       };
       // Leave a clean halo around the fruit and its leaf.
-      if (Math.hypot(tip.x+s*.42-left-w*.778,tip.y+s*.42-top+w*.014)<w*.111+s*.43 && i!==count)continue;
+      if (
+        Math.hypot(
+          tip.x + s * 0.42 - left - w * 0.778,
+          tip.y + s * 0.42 - top + w * 0.014,
+        ) <
+          w * 0.111 + s * 0.43 &&
+        i !== count
+      )
+        continue;
       ctx.save();
       ctx.translate(tip.x, tip.y);
       ctx.scale(s / 40, s / 40);
@@ -131,13 +143,18 @@ export function createGuide() {
       tx = x = left + w;
       ty = y = top;
     }
-    if (document.body.classList.contains("inner"))reach=0;
+    if (document.body.classList.contains("inner")) reach = 0;
     if (target?.isConnected && !small) {
       const end = target.getBoundingClientRect();
       tx = end.left - tag.offsetWidth - Math.min(innerWidth * 0.017, 24) - 46;
       ty = end.top + end.height / 2 - 25 + scrollY;
       // Avoid crossing the introduction to reach navigation in the header.
-      if (end.top + scrollY > 120 && tx > left + w * 0.83 && tx>document.querySelector(".intro")!.getBoundingClientRect().right+2) active = 1;
+      if (
+        end.top + scrollY > 120 &&
+        tx > left + w * 0.83 &&
+        tx > document.querySelector(".intro")!.getBoundingClientRect().right + 2
+      )
+        active = 1;
     }
     schedule();
   }
@@ -148,15 +165,26 @@ export function createGuide() {
       document.querySelector<HTMLElement>("#app")!.offsetHeight,
     );
     canvas.style.height = height + "px";
-    canvas.width = window.innerWidth * ratio;
-    canvas.height = height * ratio;
+    if (canvas.width !== Math.floor(innerWidth * ratio))
+      canvas.width = innerWidth * ratio;
+    if (canvas.height !== Math.floor(height * ratio))
+      canvas.height = height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     aim();
+    cancelAnimationFrame(frame);
+    draw(performance.now());
   }
   const observer = new ResizeObserver(resize);
   observer.observe(document.querySelector("#app")!);
   observer.observe(capy);
   window.addEventListener("resize", resize);
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!small && document.body.classList.contains("inner")) aim();
+    },
+    { passive: true },
+  );
   window.addEventListener("pointermove", (event) => {
     if (event.pointerType !== "mouse" || small || reduced.matches) return;
     desiredTilt = 0.08 * (event.clientX / innerWidth - 0.5);
