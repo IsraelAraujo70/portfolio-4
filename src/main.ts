@@ -29,6 +29,15 @@ function update() {
     ? t(`${left} bugging you`, `Gastura: ${left}`)
     : t("Nothing bugs you", "Gastura zero");
   document.documentElement.classList.toggle("calm", !left);
+  find(".rest").textContent = left
+    ? t(
+        `${left} still crooked up there. Fix them`,
+        `Ainda tem ${left} coisas tortas lá em cima. Conserta`,
+      )
+    : t(
+        "Nothing crooked left on this page.",
+        "Não sobrou nada torto nesta página.",
+      );
 }
 function straighten(on: boolean) {
   straight = on;
@@ -44,13 +53,18 @@ function straighten(on: boolean) {
 const rooms = mountRooms(() => update());
 update();
 frame.onclick = () => straighten(!straight);
-find(".all").onclick = () => {
+function fixAll() {
   straighten(true);
   for (const id of Object.keys(rooms) as RoomId[]) rooms[id].set(true, false);
+}
+find(".all").onclick = () => {
+  fixAll();
   find("#work").scrollIntoView();
 };
+find(".rest").onclick = fixAll;
 find(".lang").onclick = switchLanguage;
 mountGuide(meter, rooms);
+find(".calm-one").onclick = () => meter.click();
 
 const copy = find<HTMLButtonElement>(".copy");
 copy.onclick = async () => {

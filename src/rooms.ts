@@ -266,18 +266,34 @@ function windows(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
 
 function gavel(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
   const clock = find(root, ".clock");
+  const unit = find(root, ".unit");
+  const queue = find(root, ".queue");
   const bid = find<HTMLButtonElement>(root, ".bid");
+  const slow = 21.6;
+  const fast = 0.69;
   let frame = 0;
+  const people = Array.from({ length: 22 }, () => document.createElement("i"));
+  const you = document.createElement("b");
+  you.textContent = t("you", "você");
+  queue.append(...people, you);
   function show(seconds: number) {
-    clock.firstChild!.textContent = seconds.toLocaleString(locale, {
+    clock.textContent = seconds.toLocaleString(locale, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
+    const limit = fixed() ? fast : slow;
+    const done = seconds >= limit;
+    unit.textContent = done
+      ? t("seconds, answered", "segundos, respondido")
+      : t("seconds, still in line", "segundos, e ainda na fila");
+    const served = fixed() ? people.length : (seconds / slow) * people.length;
+    people.forEach((one, i) => one.classList.toggle("served", i < served));
+    you.classList.toggle("served", done);
   }
-  // `asked` is false when the wait starts by itself, to bug whoever scrolls by.
+  // `asked` is false when the wait goes on by itself, to bug whoever scrolls by.
   function start(asked = true) {
     cancelAnimationFrame(frame);
-    const from = performance.now();
+    const from = performance.now() - (asked ? 0 : 14_000);
     bid.disabled = asked;
     if (asked)
       say(
@@ -287,7 +303,7 @@ function gavel(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
         ),
       );
     const tick = (now: number) => {
-      const limit = fixed() ? 0.69 : 21.6;
+      const limit = fixed() ? fast : slow;
       const passed = Math.max(0, (now - from) / 1000);
       show(Math.min(passed, limit));
       if (passed < limit) {
@@ -313,7 +329,7 @@ function gavel(root: HTMLElement, say: Say, fixed: () => boolean): Toy {
       cancelAnimationFrame(frame);
       bid.disabled = false;
       say("");
-      show(isFixed && !play ? 0.69 : 0);
+      show(isFixed ? (play ? 0 : fast) : 14);
       if (isFixed && play) start();
     },
     seen(visible) {
@@ -451,6 +467,7 @@ export function mountRooms(changed: () => void) {
     const el = document.getElementById(id)!;
     const says = find(el, ".says");
     const button = find(el, ".fix");
+    const label = find(button, "span");
     let fixed = false;
     const toy = toys[id](
       el,
@@ -465,7 +482,7 @@ export function mountRooms(changed: () => void) {
       set(next, play = true) {
         fixed = next;
         el.classList.toggle("fixed", next);
-        button.textContent = next
+        label.textContent = next
           ? t("Break it again", "Quebra de novo")
           : t("Fix it", "Conserta");
         toy.change(next, play);
@@ -476,7 +493,7 @@ export function mountRooms(changed: () => void) {
     toy.change(false, false);
     if (toy.seen && !still.matches)
       new IntersectionObserver(([entry]) => toy.seen!(entry.isIntersecting), {
-        threshold: 0.35,
+        threshold: 0.15,
       }).observe(find(el, ".toy"));
   }
   return rooms;
