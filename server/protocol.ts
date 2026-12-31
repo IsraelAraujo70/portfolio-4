@@ -1,5 +1,4 @@
 import { z } from "zod";
-import type { Card } from "./cards.ts";
 
 export const destination = z.enum([
   "refund",
@@ -32,6 +31,5 @@ export const planSchema = z.strictObject({
   steps: z
     .array(z.strictObject({ target: destination, caption: line.max(280) }))
     .max(4),
-  html: z.string().max(3200),
 });
-export type Plan = Omit<z.infer<typeof planSchema>, "html"> & { cards: Card[] };
+export type Plan = z.infer<typeof planSchema>;

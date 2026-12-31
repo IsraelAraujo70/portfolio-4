@@ -15,9 +15,7 @@ function connect({ middlewares }: ViteDevServer | PreviewServer) {
     const localHost = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(
       req.headers.host ?? "",
     );
-    // PINGO_SHARE lets a preview on a private network use the AI too.
-    const trusted = process.env.PINGO_SHARE === "1" || (loopback && localHost);
-    void (trusted ? handler : offline)(req, res);
+    void (loopback && localHost ? handler : offline)(req, res);
   });
 }
 

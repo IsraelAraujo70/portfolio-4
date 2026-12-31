@@ -1,5 +1,5 @@
 import { arrow } from "./marks";
-import type { Destination, Lang } from "../shared/pingo";
+import type { Destination, Lang } from "./pingo";
 
 const requested = new URLSearchParams(location.search).get("lang");
 export const lang: Lang =
@@ -100,8 +100,8 @@ export const projects: Project[] = [
       "Criei um serviço para macOS que envia cliques a outro app em segundo plano. O teclado continua seu.",
     ),
     result: t(
-      "In a separate Linux benchmark, Terra went from 69% to 100% on the 12 hard tasks. Sonnet 5.5 went from 75% to 100%.",
-      "Em um teste separado no Linux, o Terra passou de 69% para 100% de acerto nas 12 tarefas difíceis. O Sonnet 5.5 foi de 75% para 100%.",
+      "<b>Separate test, on Linux.</b> The Terra model went from 69% to 100% on the 12 hard tasks. Sonnet 5.5 went from 75% to 100%.",
+      "<b>Outro teste, no Linux.</b> O modelo Terra passou de 69% para 100% de acerto nas 12 tarefas difíceis. O Sonnet 5.5 foi de 75% para 100%.",
     ),
     note: t(
       `The 22 tasks included 10 easy ones. Original Linux server by ${original}.`,
@@ -157,8 +157,8 @@ export const jobs = [
     t("Software engineer", "Engenheiro de software"),
     t("Oct 2026 to now", "Out 2026 até hoje"),
     t(
-      "I built a gVisor sandbox for an engineering agent. Moving CI to EC2 Spot cut queue time from 105s to 1.9s.",
-      "Criei um ambiente isolado com gVisor para um agente de engenharia. Com o CI no EC2 Spot, a espera caiu de 105s para 1,9s.",
+      "I built a gVisor sandbox for an engineering agent. Moving CI to EC2 Spot cut queue time from 105 s to 1.9 s.",
+      "Criei um ambiente isolado com gVisor para um agente de engenharia. Com o CI no EC2 Spot, a espera caiu de 105 s para 1,9 s.",
     ),
   ],
   [

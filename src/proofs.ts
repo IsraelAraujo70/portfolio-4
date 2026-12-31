@@ -1,6 +1,8 @@
 import { t, lang } from "./content";
-import { arrow, pointer } from "./marks";
-import type { Destination } from "../shared/pingo";
+import { arrow } from "./marks";
+import type { Cursor } from "./cursor";
+import { createLane } from "./field";
+import type { Destination } from "./pingo";
 import "./proofs.css";
 import enClip from "./dictation-en.mp3";
 import ptClip from "./dictation-pt.mp3";
@@ -21,33 +23,22 @@ const seconds = (ms: number) =>
 type Tick = (ms: number) => boolean;
 class Scene {
   root: HTMLElement;
-  actor = document.createElement("div");
+  cursor: Cursor;
   clip?: HTMLAudioElement;
-  private visible = false;
+  private active = false;
   private resumeClip = false;
   private frame = 0;
   private previous = 0;
   private elapsed = 0;
-  private tick?: Tick;
-  private observer: IntersectionObserver;
-  private events = new AbortController();
-  constructor(root: HTMLElement) {
+  private tick?: Tick | undefined;
+  // Tells Pingo what is going on, for the thing he has on his head.
+  carry: (v: number) => void;
+  constructor(root: HTMLElement, cursor: Cursor, carry: (v: number) => void) {
+    this.carry = carry;
     this.root = root;
-    this.actor.className = "actor";
-    this.actor.setAttribute("aria-hidden", "true");
-    this.actor.innerHTML = `<svg viewBox="0 0 40 42"><path d="${pointer}"/></svg>`;
-    document.body.append(this.actor);
-    this.observer = new IntersectionObserver(([entry]) => {
-      this.visible = entry.isIntersecting;
-      this.sync();
-    });
-    this.observer.observe(root);
-    document.addEventListener("visibilitychange", this.sync, {
-      signal: this.events.signal,
-    });
-    reduced.addEventListener("change", this.sync, {
-      signal: this.events.signal,
-    });
+    this.cursor = cursor;
+    document.addEventListener("visibilitychange", this.sync);
+    reduced.addEventListener("change", this.sync);
   }
   find<T extends HTMLElement = HTMLElement>(selector: string) {
     return this.root.querySelector<T>(selector)!;
@@ -56,10 +47,17 @@ class Scene {
     const line = this.find(".state");
     if (line.textContent !== text) line.textContent = text;
   }
+  // Only the section being read runs. Leaving it freezes the model in place.
+  activate(on: boolean) {
+    if (on === this.active) return;
+    this.active = on;
+    if (!on) this.cursor.home();
+    this.sync();
+  }
   private sync = () => {
     cancelAnimationFrame(this.frame);
     if (this.clip) {
-      if (document.hidden || !this.visible) {
+      if (document.hidden || !this.active) {
         if (!this.clip.paused) {
           this.resumeClip = true;
           this.clip.pause();
@@ -70,7 +68,7 @@ class Scene {
       }
     }
     this.previous = performance.now();
-    if (!document.hidden && this.visible && this.tick)
+    if (!document.hidden && this.active && this.tick)
       this.frame = requestAnimationFrame(this.step);
   };
   private step = (now: number) => {
@@ -83,55 +81,43 @@ class Scene {
   rest() {
     this.tick = undefined;
     cancelAnimationFrame(this.frame);
-    this.actor.removeAttribute("style");
+    if (this.active) this.cursor.home();
     this.root.querySelector(".pressed")?.classList.remove("pressed");
   }
-  point(el: HTMLElement, progress = 1, fx = 0.82, fy = 0.8) {
-    if (reduced.matches) return;
-    const start = document.querySelector("#tag")!.getBoundingClientRect();
-    const end = el.getBoundingClientRect();
-    const f = progress * progress * (3 - 2 * progress);
-    const x = start.left + (end.left + end.width * fx - start.left) * f;
-    const y =
-      start.top +
-      (end.top + end.height * fy - start.top) * f -
-      50 * Math.sin(f * Math.PI);
-    const right =
-      this.root.getBoundingClientRect().right - this.actor.offsetWidth;
-    this.actor.style.transform = `translate(${Math.min(right, x) + scrollX}px,${y + scrollY}px)`;
-    this.actor.style.opacity = "1";
+  point(el: HTMLElement, fx = 0.82, fy = 0.8) {
+    const r = el.getBoundingClientRect();
+    // Scrolled out of sight: he does not chase it over the menu.
+    if (r.top < 90 || r.top > innerHeight) return this.cursor.home();
+    const right = this.root.getBoundingClientRect().right - 24;
+    this.cursor.to(
+      Math.min(right, r.left + r.width * fx),
+      r.top + r.height * fy,
+      true,
+    );
   }
   play(target: HTMLElement, auto: boolean, run: Tick) {
     this.rest();
     this.root.dataset.phase = auto ? "before" : "during";
     this.elapsed = 0;
     this.tick = (ms) => {
-      if (auto && ms < 860) {
-        if (ms > 180)
-          this.point(target, Math.min(1, (ms - 180) / 530), 0.78, 0.6);
-        if (ms > 710) target.classList.add("pressed");
+      if (auto && ms < 1250) {
+        if (ms > 250) this.point(target, 0.94, 0.78);
+        if (ms > 1080) target.classList.add("pressed");
         return false;
       }
       target.classList.remove("pressed");
       if (this.root.dataset.phase !== "during")
         this.root.dataset.phase = "during";
-      const done = run(ms - (auto ? 860 : 0));
+      const done = run(ms - (auto ? 1250 : 0));
       if (done) this.root.dataset.phase = "after";
       return done;
     };
     this.sync();
   }
-  dispose() {
-    this.clip?.pause();
-    this.rest();
-    this.events.abort();
-    this.observer.disconnect();
-    this.actor.remove();
-  }
 }
 
 function shop(s: Scene, fixed: boolean) {
-  const refund = t("Refund $40", "Devolver US$ 40");
+  const refund = t("Refund $40", "Devolver US$\u00a040");
   const check = t("Check", "Conferir");
   const refunded = t("Already refunded", "Já devolvido");
   s.root.innerHTML = `<div class="checkout">
@@ -146,6 +132,7 @@ function shop(s: Scene, fixed: boolean) {
   function run(auto = false) {
     one.textContent = two.textContent = check;
     total.textContent = "$0";
+    s.carry(0);
     s.report(t("One payment", "Um pagamento"));
     two.classList.remove("double");
     const atomic = mode.checked;
@@ -165,7 +152,8 @@ function shop(s: Scene, fixed: boolean) {
       }
       claimed = true;
       refunds++;
-      row.textContent = t("$40 refunded", "US$ 40 devolvidos");
+      s.carry(refunds);
+      row.textContent = t("$40 refunded", "US$\u00a040 devolvidos");
       row.classList.toggle("double", refunds > 1);
       total.textContent = "$" + refunds * 40;
     };
@@ -264,7 +252,8 @@ function voice(s: Scene) {
           field.value = values[i].slice(0, count);
         }
       });
-      if (n < 3) s.point(inputs[n], 1, 0.82, 0.85);
+      s.carry(n < 3 ? 1 : 0);
+      if (n < 3) s.point(inputs[n], 0.82, 0.85);
       if (n === 3) {
         save.disabled = inputs.some((el) => !el.value);
         s.report(
@@ -313,6 +302,7 @@ function agents(s: Scene) {
     line.append(tick);
   };
   let typing = false;
+  let keys = 0;
   let armed = false;
   function play(auto = false) {
     typing = true;
@@ -335,9 +325,10 @@ function agents(s: Scene) {
         while (printed < count) {
           printed++;
           beat(marks[1]);
+          s.carry(++keys);
         }
       }
-      s.point(theirs, 1, 0.92, 0.9);
+      s.point(theirs, 0.92, 0.9);
       typing = count < phrase.length;
       if (!typing && mode.checked)
         s.report(
@@ -389,47 +380,40 @@ function auction(s: Scene) {
     t("Shared queue", "Fila única"),
     t("Two queues", "Duas filas"),
   ];
-  s.root.innerHTML = `<div class="races">${labels.map((label, i) => `<div class="lane"><span>${label}</span><div class="rail">${Array.from({ length: 23 }, () => "<i></i>").join("")}<b></b></div><strong>${seconds([slow, fast][i])} s</strong></div>`).join("")}</div>
+  s.root.innerHTML = `<div class="races">${labels.map((label, i) => `<div class="lane"><span>${label}</span><div class="rail"><canvas aria-hidden="true"></canvas></div><strong>${seconds([slow, fast][i])} s</strong></div>`).join("")}</div>
     <div class="row">${key(t("Bid", "Dar lance"))}${status}${key(t("Skip wait", "Pular espera"), "skip-wait")}</div>`;
   const [shared, split] = s.root.querySelectorAll<HTMLElement>(".lane");
   const skip = s.find<HTMLButtonElement>(".skip-wait");
   const bid = s.find(".run");
   const rail = s.find(".rail");
   const express = s.find(".lane:last-child .rail");
+  const [queue, alone] = [rail, express].map((el, i) =>
+    createLane(el.querySelector("canvas")!, i === 1),
+  );
   function run(auto = false, skipFirst = false) {
     shared.classList.remove("done");
     split.classList.remove("done");
     skip.disabled = false;
-    shared.style.setProperty("--progress", "0%");
-    split.style.setProperty("--progress", "0%");
+    queue.set(0);
+    alone.set(0);
     s.report(t("Bid ready", "Lance pronto"));
     s.play(bid, auto, (ms) => {
+      // Both leave together. One is home before the other has moved.
       const elapsed = ms + (skipFirst ? slow : 0);
-      const finished = elapsed >= slow + fast;
-      const second = elapsed >= slow;
-      if (auto && !second) s.point(rail, 1, Math.min(1, elapsed / slow), 0.7);
-      if (auto && second && !finished)
-        s.point(express, 1, (elapsed - slow) / slow, 0.75);
-      shared.style.setProperty(
-        "--progress",
-        Math.min(100, (100 * elapsed) / slow) + "%",
-      );
-      split.style.setProperty(
-        "--progress",
-        Math.max(0, (100 * Math.min(fast, elapsed - slow)) / slow) + "%",
-      );
-      shared.classList.toggle("done", second);
-      split.classList.toggle("done", finished);
-      if (skip.disabled !== second) skip.disabled = second;
-      if (finished) s.report(t("Both answered", "Respondidos"));
-      else if (second) s.report(t("Bid sent", "Lance enviado"));
-      else {
-        const remaining = Math.ceil((slow - elapsed) / 1000);
+      const finished = elapsed >= slow;
+      const quick = elapsed >= fast;
+      queue.set(Math.min(1, elapsed / slow));
+      alone.set(Math.min(1, elapsed / fast));
+      if (auto && !finished)
+        s.point(quick ? rail : express, (quick ? queue : alone).where(), 0.5);
+      split.classList.toggle("done", quick);
+      shared.classList.toggle("done", finished);
+      if (skip.disabled !== finished) skip.disabled = finished;
+      if (finished) s.report(t("Both answered", "Os dois respondidos"));
+      else if (quick) {
+        const left = Math.ceil((slow - elapsed) / 1000);
         s.report(
-          t(
-            remaining + " s left",
-            remaining === 1 ? "Falta 1 s" : "Faltam " + remaining + " s",
-          ),
+          t(`${left} s left`, `${left === 1 ? "Falta" : "Faltam"} ${left} s`),
         );
       }
       return finished;
@@ -441,30 +425,26 @@ function auction(s: Scene) {
 }
 
 function monitor(s: Scene) {
-  s.root.innerHTML = `<div class="screen"><div class="track"><button type="button" class="window" aria-label="${t("Move window with arrows or drag", "Mova a janela com as setas ou arraste")}"><span>${t("Drag", "Arraste")}</span></button></div><div class="load"><span>InstantView</span><strong>114%</strong><span>${t("of one CPU core", "de um núcleo da CPU")}</span></div></div>
-  <div class="row">${option(t("Hardware JPEG", "JPEG por hardware"))}${key(again)}</div>${status}`;
+  s.root.innerHTML = `<div class="screen"><div class="track"><button type="button" class="window" aria-label="${t("Move window with arrows or drag", "Mova a janela com as setas ou arraste")}"><span>${t("Drag", "Arraste")}</span></button></div><div class="load"><p><span>InstantView</span><strong>114%</strong></p><p><span>OpenSM768</span><strong>${t("8–11%", "8 a 11%")}</strong></p><span>${t("of one CPU core", "de um núcleo da CPU")}</span></div></div>
+  <div class="row">${option(t("Hardware JPEG", "JPEG por hardware"))}${status}${key(again)}</div>`;
   const windowButton = s.find(".window");
   const track = s.find(".track");
   const mode = s.find<HTMLInputElement>(".mode input");
-  const load = s.find(".load strong");
-  const driver = s.find(".load span");
+  const drivers = s.root.querySelectorAll(".load p");
   let x = 0.02,
     y = 0.36,
     drag = false;
   const move = (left: number, top: number) => {
     x = Math.min(1, Math.max(0, left));
     y = Math.min(1, Math.max(0, top));
+    s.carry(x * 0.99 + (mode.checked ? 10 : 0));
     windowButton.style.left = x * 58 + "%";
     windowButton.style.top = y * 35 + "%";
-    const name = mode.checked ? "OpenSM768" : "InstantView";
-    const value = mode.checked ? 8 + Math.round(x * 3) + "%" : "114%";
-    if (driver.textContent !== name) driver.textContent = name;
-    if (load.textContent !== value) load.textContent = value;
+    drivers.forEach((row, i) =>
+      row.classList.toggle("on", mode.checked === (i === 1)),
+    );
   };
-  const hint = t(
-    "Drag or use the arrow keys. Hardware uses 8–11%.",
-    "Arraste ou use as setas. Com hardware, 8 a 11%.",
-  );
+  const hint = t("Drag the window", "Arraste a janela");
   function play(auto = false) {
     mode.checked = false;
     s.report(hint);
@@ -479,7 +459,7 @@ function monitor(s: Scene) {
       mode.checked = second;
       const p = Math.min(1, second ? (ms - firstPass) / 1500 : ms / firstPass);
       move(second ? 1 - p * 0.74 : p, 0.5 + 0.44 * Math.sin(p * Math.PI * 2));
-      s.point(windowButton, 1, 0.58, 0.43);
+      s.point(windowButton, 0.8, 0.86);
       return ms >= firstPass + 1500;
     });
   }
@@ -532,25 +512,25 @@ function monitor(s: Scene) {
   s.find(".run").onclick = () => play();
   play(true);
 }
-export function mount(root: HTMLElement, id: Destination) {
-  const s = new Scene(root);
-  switch (id) {
-    case "fix":
-    case "refund":
-      shop(s, id === "fix");
-      break;
-    case "divein":
-      voice(s);
-      break;
-    case "agents":
-      agents(s);
-      break;
-    case "latency":
-      auction(s);
-      break;
-    case "monitor":
-      monitor(s);
-      break;
-  }
-  return () => s.dispose();
+export function mount(
+  root: HTMLElement,
+  id: Destination,
+  cursor: Cursor,
+  carry: (v: number) => void,
+) {
+  const s = new Scene(root, cursor, carry);
+  if (id === "refund") shop(s, false);
+  if (id === "divein") voice(s);
+  if (id === "agents") agents(s);
+  if (id === "latency") auction(s);
+  if (id === "monitor") monitor(s);
+  return s;
+}
+export type Proof = Scene;
+// When someone asks how fast a bid is, Pingo skips to the answer himself.
+export function conclude(s: Scene, id: Destination) {
+  const button = id === "latency" && s.find<HTMLButtonElement>(".skip-wait");
+  if (!button || button.disabled) return;
+  s.point(button, 0.94, 0.78);
+  setTimeout(() => button.isConnected && button.click(), 700);
 }

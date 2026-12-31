@@ -7,7 +7,6 @@
     "noEmit": true,
     "types": [
       "vite/client",
-      "dom-speech-recognition",
       "node"
     ],
     "skipLibCheck": true,

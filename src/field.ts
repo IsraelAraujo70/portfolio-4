@@ -1,4 +1,4 @@
-import { sculpt } from "./pingo";
+import { sculpt } from "./capybara";
 import { drawLane, drawProp, hasProp } from "./props";
 
 const { sin, cos, min, max, round, abs, floor, sqrt } = Math;

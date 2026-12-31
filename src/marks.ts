@@ -1,4 +1,4 @@
-import type { Destination } from "../shared/pingo";
+import type { Destination } from "./pingo";
 
 export function symbol(contents: string, size = 48) {
   return `<svg aria-hidden="true" viewBox="0 0 ${size} ${size}" fill="currentColor">${contents}</svg>`;
