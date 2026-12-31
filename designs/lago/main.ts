@@ -515,7 +515,8 @@ async function perform(plan: Answer, signal: AbortSignal) {
   cursor.home();
   beside.textContent = below.textContent = "";
   const heading =
-    phone.matches && document.querySelector(`#${id} > :is(.head, h2)`);
+    phone.matches &&
+    document.querySelector(`#${id} > :is(.head, .hook, .plain > h2)`);
   if (heading) heading.after(said);
   else host.insertBefore(said, get(".host .field"));
   go(id);
