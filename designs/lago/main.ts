@@ -44,17 +44,31 @@ const legends: Partial<Record<Destination, string>> = {
   ),
 };
 // On a phone the lake runs between the projects, and Pingo floats in each one.
-const shore = `<div class="shore"><div class="pond"><canvas aria-hidden="true"></canvas></div><div class="line"></div></div>`;
+// Only the first and the last keep the whole question; the others suggest one.
+const water = `<div class="pond"><canvas aria-hidden="true"></canvas></div>`;
+const shore = `<div class="shore">${water}<div class="line"></div></div>`;
+const cove = `<div class="shore cove">${water}<button type="button" class="hint"></button></div>`;
+const hooks: Partial<Record<Destination, string>> = {
+  refund: t("One click. Two refunds.", "Um clique. Dois reembolsos."),
+  divein: t("Look, no hands.", "Olha, sem as mãos."),
+  agents: t("You type. It clicks.", "Você digita. Ele clica."),
+  latency: t("Take a number. Or don’t.", "Pega a fila. Ou não."),
+  monitor: t(
+    "114% of a core to move a window.",
+    "114% de um núcleo pra mover uma janela.",
+  ),
+};
 const project = (p: (typeof projects)[number]) => {
   const legend = legends[p.id] ?? t("Interactive model", "Modelo interativo");
   return `<section id="${p.id}" class="project">
   <h2>${p.title}</h2>
+  <p class="hook">${hooks[p.id]}</p>
   <p class="what">${p.what}</p>
   <div class="demo"><div class="legend">${legend}</div><div class="proof" role="group" aria-label="${legend}"></div></div>
   <p class="result">${p.result}</p>
   <p class="scope">${p.note}</p>
   <div class="links">${p.links}</div>
-  ${shore}
+  ${cove}
 </section>`;
 };
 get("#app").innerHTML = `
@@ -90,8 +104,8 @@ get("#app").innerHTML = `
         ${shore}
       </section>
       ${projects.map(project).join("")}
+      <section id="open-source" class="plain"><h2>${more}</h2><ul>${others.map(([name, url, what]) => `<li><h3>${external(name, url)}</h3><p>${what}</p></li>`).join("")}</ul>${cove}</section>
       <section id="experience" class="plain"><h2>${experience}</h2><ul>${jobs.map(([name, what, date, detail]) => `<li><h3>${name}</h3><time>${date}</time><p>${what}</p><p>${detail}</p></li>`).join("")}</ul><div class="links">${resume}</div>${shore}</section>
-      <section id="open-source" class="plain"><h2>${more}</h2><ul>${others.map(([name, url, what]) => `<li><h3>${external(name, url)}</h3><p>${what}</p></li>`).join("")}</ul>${shore}</section>
     </div>
   </div>
   <section id="contact" aria-label="${contact}"><p class="reach"><a class="email" href="mailto:${email}">${email}</a>${socials}${resume}</p><p class="answer" aria-hidden="true"></p></section>
@@ -159,7 +173,10 @@ projects.forEach((p) => {
   const box = get("#" + p.id);
   proofs.set(
     p.id,
-    mount(box.querySelector<HTMLElement>(".proof")!, p.id, cursor),
+    mount(box.querySelector<HTMLElement>(".proof")!, p.id, cursor, (v) => {
+      pond.carry(p.id, v);
+      shores.get(p.id)!.carry(p.id, v);
+    }),
   );
 });
 
@@ -227,10 +244,13 @@ function onScreen(el: Element) {
 function anchor(afloat: boolean) {
   if (form.contains(document.activeElement)) return;
   const near = sections.find((s) => {
-    const r = s.querySelector(".line")!.getBoundingClientRect();
+    const r = s.querySelector(".line")?.getBoundingClientRect();
+    if (!r) return false;
     return r.bottom > 0 && r.top < innerHeight + 200;
   });
-  const home = afloat ? null : (near ?? sections.find((s) => s.id === active));
+  const home = afloat
+    ? null
+    : (near ?? form.closest("section") ?? get("#work"));
   const to = home?.querySelector(".line") ?? null;
   if (to === form.parentElement || (!to && form.parentElement === app)) return;
   if (to) to.append(form);
@@ -344,9 +364,25 @@ const questions = prepared.map((item) =>
     : item,
 );
 let example = 0;
-const suggest = () =>
-  (get(".example").textContent = questions[example].ask[lang === "pt" ? 1 : 0]);
+const wording = (i: number) => questions[i].ask[lang === "pt" ? 1 : 0];
+const suggest = () => (get(".example").textContent = wording(example));
 suggest();
+// On a phone each project ends with its own question, then with the next one.
+const hints = new Map<string, number>();
+function hint(id: string, i: number) {
+  const button = document.querySelector(`#${id} .hint`);
+  if (!button) return;
+  hints.set(id, i);
+  button.innerHTML = `<svg viewBox="0 0 40 42" aria-hidden="true"><path d="${pointer}"/></svg>${wording(i)}`;
+}
+for (const s of sections)
+  hint(
+    s.id,
+    Math.max(
+      0,
+      questions.findIndex((q) => q.target === s.id),
+    ),
+  );
 
 function enterSection(id: string) {
   active = id;
@@ -474,6 +510,7 @@ async function perform(plan: Answer, signal: AbortSignal) {
   held = "";
   say(text, true);
   // Do not suggest the question he has just answered.
+  hint(id, (questions.findIndex((q) => q.target === target) + 1) % 7);
   if (questions[example].target === target) {
     example = (example + 1) % questions.length;
     suggest();
@@ -627,6 +664,11 @@ get(".suggest")
     b.onclick = () => void submit(questions[i]);
   });
 get(".example").onclick = () => void submit(questions[example]);
+for (const s of sections) {
+  const button = s.querySelector<HTMLElement>(".hint");
+  if (button)
+    button.onclick = () => void submit(questions[hints.get(s.id) ?? 0]);
+}
 get(".shuffle").onclick = () => {
   example = (example + 1) % questions.length;
   suggest();

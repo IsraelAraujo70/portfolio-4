@@ -1,6 +1,7 @@
 import { t, lang } from "./content";
 import { arrow } from "./marks";
 import type { Cursor } from "./cursor";
+import { createLane } from "./field";
 import type { Destination } from "../shared/pingo";
 import "./proofs.css";
 import enClip from "./dictation-en.mp3";
@@ -30,7 +31,10 @@ class Scene {
   private previous = 0;
   private elapsed = 0;
   private tick?: Tick | undefined;
-  constructor(root: HTMLElement, cursor: Cursor) {
+  // Tells Pingo what is going on, for the thing he has on his head.
+  carry: (v: number) => void;
+  constructor(root: HTMLElement, cursor: Cursor, carry: (v: number) => void) {
+    this.carry = carry;
     this.root = root;
     this.cursor = cursor;
     document.addEventListener("visibilitychange", this.sync);
@@ -126,6 +130,7 @@ function shop(s: Scene, fixed: boolean) {
   function run(auto = false) {
     one.textContent = two.textContent = check;
     total.textContent = "$0";
+    s.carry(0);
     s.report(t("One payment", "Um pagamento"));
     two.classList.remove("double");
     const atomic = mode.checked;
@@ -145,6 +150,7 @@ function shop(s: Scene, fixed: boolean) {
       }
       claimed = true;
       refunds++;
+      s.carry(refunds);
       row.textContent = t("$40 refunded", "US$\u00a040 devolvidos");
       row.classList.toggle("double", refunds > 1);
       total.textContent = "$" + refunds * 40;
@@ -244,6 +250,7 @@ function voice(s: Scene) {
           field.value = values[i].slice(0, count);
         }
       });
+      s.carry(n < 3 ? 1 : 0);
       if (n < 3) s.point(inputs[n], 0.82, 0.85);
       if (n === 3) {
         save.disabled = inputs.some((el) => !el.value);
@@ -293,6 +300,7 @@ function agents(s: Scene) {
     line.append(tick);
   };
   let typing = false;
+  let keys = 0;
   let armed = false;
   function play(auto = false) {
     typing = true;
@@ -315,6 +323,7 @@ function agents(s: Scene) {
         while (printed < count) {
           printed++;
           beat(marks[1]);
+          s.carry(++keys);
         }
       }
       s.point(theirs, 0.92, 0.9);
@@ -369,35 +378,31 @@ function auction(s: Scene) {
     t("Shared queue", "Fila única"),
     t("Two queues", "Duas filas"),
   ];
-  s.root.innerHTML = `<div class="races">${labels.map((label, i) => `<div class="lane"><span>${label}</span><div class="rail">${Array.from({ length: 23 }, () => "<i></i>").join("")}<b></b></div><strong>${seconds([slow, fast][i])} s</strong></div>`).join("")}</div>
+  s.root.innerHTML = `<div class="races">${labels.map((label, i) => `<div class="lane"><span>${label}</span><div class="rail"><canvas aria-hidden="true"></canvas></div><strong>${seconds([slow, fast][i])} s</strong></div>`).join("")}</div>
     <div class="row">${key(t("Bid", "Dar lance"))}${status}${key(t("Skip wait", "Pular espera"), "skip-wait")}</div>`;
   const [shared, split] = s.root.querySelectorAll<HTMLElement>(".lane");
   const skip = s.find<HTMLButtonElement>(".skip-wait");
   const bid = s.find(".run");
   const rail = s.find(".rail");
   const express = s.find(".lane:last-child .rail");
+  const [queue, alone] = [rail, express].map((el, i) =>
+    createLane(el.querySelector("canvas")!, i === 1),
+  );
   function run(auto = false, skipFirst = false) {
     shared.classList.remove("done");
     split.classList.remove("done");
     skip.disabled = false;
-    shared.style.setProperty("--progress", "0%");
-    split.style.setProperty("--progress", "0%");
+    queue.set(0);
+    alone.set(0);
     s.report(t("Bid ready", "Lance pronto"));
     s.play(bid, auto, (ms) => {
       const elapsed = ms + (skipFirst ? slow : 0);
       const finished = elapsed >= slow + fast;
       const second = elapsed >= slow;
-      if (auto && !second) s.point(rail, Math.min(1, elapsed / slow), 0.95);
-      if (auto && second && !finished)
-        s.point(express, (elapsed - slow) / slow, 0.75);
-      shared.style.setProperty(
-        "--progress",
-        Math.min(100, (100 * elapsed) / slow) + "%",
-      );
-      split.style.setProperty(
-        "--progress",
-        Math.max(0, (100 * Math.min(fast, elapsed - slow)) / slow) + "%",
-      );
+      queue.set(Math.min(1, elapsed / slow));
+      alone.set(Math.max(0, Math.min(1, (elapsed - slow) / fast)));
+      if (auto && !second) s.point(rail, queue.where(), 0.74);
+      if (auto && second && !finished) s.point(express, alone.where(), 0.74);
       shared.classList.toggle("done", second);
       split.classList.toggle("done", finished);
       if (skip.disabled !== second) skip.disabled = second;
@@ -422,7 +427,7 @@ function auction(s: Scene) {
 
 function monitor(s: Scene) {
   s.root.innerHTML = `<div class="screen"><div class="track"><button type="button" class="window" aria-label="${t("Move window with arrows or drag", "Mova a janela com as setas ou arraste")}"><span>${t("Drag", "Arraste")}</span></button></div><div class="load"><p><span>InstantView</span><strong>114%</strong></p><p><span>OpenSM768</span><strong>${t("8–11%", "8 a 11%")}</strong></p><span>${t("of one CPU core", "de um núcleo da CPU")}</span></div></div>
-  <div class="row">${option(t("Hardware JPEG", "JPEG por hardware"))}${key(again)}</div>${status}`;
+  <div class="row">${option(t("Hardware JPEG", "JPEG por hardware"))}${status}${key(again)}</div>`;
   const windowButton = s.find(".window");
   const track = s.find(".track");
   const mode = s.find<HTMLInputElement>(".mode input");
@@ -433,16 +438,14 @@ function monitor(s: Scene) {
   const move = (left: number, top: number) => {
     x = Math.min(1, Math.max(0, left));
     y = Math.min(1, Math.max(0, top));
+    s.carry(x);
     windowButton.style.left = x * 58 + "%";
     windowButton.style.top = y * 35 + "%";
     drivers.forEach((row, i) =>
       row.classList.toggle("on", mode.checked === (i === 1)),
     );
   };
-  const hint = t(
-    "Drag or use the arrow keys. Switch the driver.",
-    "Arraste ou use as setas. Troque o driver.",
-  );
+  const hint = t("Drag the window", "Arraste a janela");
   function play(auto = false) {
     mode.checked = false;
     s.report(hint);
@@ -510,8 +513,13 @@ function monitor(s: Scene) {
   s.find(".run").onclick = () => play();
   play(true);
 }
-export function mount(root: HTMLElement, id: Destination, cursor: Cursor) {
-  const s = new Scene(root, cursor);
+export function mount(
+  root: HTMLElement,
+  id: Destination,
+  cursor: Cursor,
+  carry: (v: number) => void,
+) {
+  const s = new Scene(root, cursor, carry);
   if (id === "refund") shop(s, false);
   if (id === "divein") voice(s);
   if (id === "agents") agents(s);

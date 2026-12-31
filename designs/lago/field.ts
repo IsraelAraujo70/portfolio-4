@@ -1,5 +1,5 @@
 import { sculpt } from "./pingo";
-import { drawProp, hasProp } from "./props";
+import { drawLane, drawProp, hasProp } from "./props";
 
 const { sin, cos, min, max, round, abs, floor, sqrt } = Math;
 const clamp = (v: number) => max(0, min(1, v));
@@ -145,6 +145,60 @@ function copy(
   }
 }
 
+// One lane of the auction, in the same characters as the lake.
+export function createLane(canvas: HTMLCanvasElement, alone: boolean) {
+  const ctx = canvas.getContext("2d", { alpha: false })!;
+  let progress = 0,
+    at = 0;
+  function paint() {
+    const box = canvas.parentElement!;
+    const { size, phone } = cell();
+    const s = size * (phone ? 0.72 : 0.56) * 2;
+    const atlas = makeAtlas(round(s), round(s * 1.37));
+    const cols = floor((box.clientWidth * 2) / atlas.cw),
+      rows = floor((box.clientHeight * 2) / atlas.ch);
+    if (!cols || !rows) return;
+    const w = cols * atlas.cw,
+      h = rows * atlas.ch;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const bitmap = ctx.createImageData(w, h),
+      out = new Uint32Array(bitmap.data.buffer).fill(atlas.tiles[0]);
+    at = drawLane(
+      cols,
+      rows,
+      atlas.ch / atlas.cw,
+      progress,
+      alone,
+      (i, c, d, m) =>
+        copy(
+          out,
+          w,
+          h,
+          atlas,
+          (i % cols) * atlas.cw,
+          floor(i / cols) * atlas.ch,
+          m
+            ? glyphs.indexOf(m)
+            : max(1, min(14, round(d * 12 + hash(i) * 3 - 1))),
+          c,
+        ),
+    );
+    ctx.putImageData(bitmap, 0, 0);
+  }
+  new ResizeObserver(paint).observe(canvas.parentElement!);
+  return {
+    set(p: number) {
+      if (p === progress) return;
+      progress = p;
+      paint();
+    },
+    where: () => at,
+  };
+}
+
 export type Box = { left: number; top: number; width: number; height: number };
 // The same lake at two sizes: the whole window, or a pond beside the projects.
 // The pond has its own canvas with a finer grain, so that Pingo keeps his face.
@@ -194,8 +248,11 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
   const pingo = (model ??= sculpt());
   let prop = options.prop ?? "",
     dropped = -9,
+    value = 0,
+    since = -9,
     awake = false,
     visible = !!slot;
+  const values = new Map<string, number>();
   const waves: { x: number; y: number; t: number }[] = [];
   let xLight = 0.32,
     yLight = 0.31,
@@ -381,6 +438,9 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
             0.18 * clamp(0.46 - v) -
             0.128 +
             0.18 * clamp((u - 1.55) * 3);
+        // Whatever he carries rests on him: a little shade where it touches.
+        if (!m && !whole && v > 1.84 && abs(u - 0.74) < 0.3 && hasProp(prop))
+          light -= 0.26;
         if (m === 1) light = 0.245 + 0.335 * light;
         if (m === 0 && u > 1.35 && v < 0.95 && v > 0.38) {
           if (random[i] > 0.924) light -= 0.24;
@@ -398,7 +458,7 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
               ? light > 0.66
                 ? 24
                 : 23
-              : copper + round(8 * clamp(1 - light));
+              : copper + min(m ? 8 : 6, round(8 * clamp(1 - light)));
         tones[i] = light;
         pixel(i, shade, 0.99 - 0.72 * light);
         if (
@@ -448,8 +508,10 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
       const lift = 0.023 * breath + 0.016 * sin(t * 0.92);
       drawProp(
         prop,
+        value,
+        reduced.matches ? 9 : t - since,
         base + unit * 0.74,
-        water - (unit * (1.98 + lift + up)) / ratio,
+        water - (unit * (1.92 + lift + up)) / ratio,
         unit,
         ratio,
         t,
@@ -723,11 +785,21 @@ export function createField(canvas: HTMLCanvasElement, options: Options) {
     balance(id: string) {
       if (id === prop) return;
       prop = id;
+      value = values.get(id) ?? 0;
       dropped = clock;
       if (reduced.matches) {
         dropped = -9;
         paint();
       }
+    },
+    // What the demonstration is doing, so that he can carry it.
+    carry(id: string, v: number) {
+      if (values.get(id) === v) return;
+      values.set(id, v);
+      if (id !== prop) return;
+      value = v;
+      since = clock;
+      if (reduced.matches) paint();
     },
     // Where Pingo's cursor rests: just in front of his nose, beside the pond.
     snout() {

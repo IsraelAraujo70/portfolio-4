@@ -14,7 +14,7 @@
   color: var(--dim);
 }
 .proof {
-  font-size: clamp(15px, 1.3vw, 25px);
+  font-size: clamp(16px, min(1.45vw, 2.45dvh), 30px);
   padding: clamp(23px, 3.4vh, 46px) 0 clamp(10px, 1.75vh, 28px);
   --scale: min(5vw, 8vh);
   container-type: inline-size;
@@ -108,7 +108,7 @@
 }
 .checkout {
   display: grid;
-  grid-template-columns: max-content 13% auto 25%;
+  grid-template-columns: max-content 11% 1fr auto;
   align-items: center;
   margin: 8px 0;
 }
@@ -126,7 +126,7 @@
 .ledger {
   display: grid;
   gap: 1em;
-  font-size: clamp(16px, 3.1cqw, 30px);
+  font-size: clamp(16px, 2.75cqw, 30px);
   justify-content: start;
   padding-left: 0.55em;
   font-weight: 610;
@@ -138,7 +138,7 @@
   color: var(--rust);
 }
 .total {
-  font-size: clamp(60px, 11.5cqw, 106px);
+  font-size: clamp(60px, 12.2cqw, 150px);
   text-align: right;
 }
 .speech,
@@ -154,7 +154,7 @@
   gap: 4%;
 }
 .speech p {
-  font-size: clamp(22px, 4.7cqw, 44px);
+  font-size: clamp(22px, 5.6cqw, 62px);
   letter-spacing: -0.045em;
   line-height: 1.15;
   text-wrap: balance;
@@ -267,7 +267,7 @@
 }
 .lane strong {
   justify-self: end;
-  font-size: clamp(28px, 6.5cqw, 64px);
+  font-size: clamp(28px, 7.4cqw, 80px);
   letter-spacing: -0.04em;
   white-space: nowrap;
 }
@@ -276,64 +276,13 @@
 }
 .rail {
   position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 3px;
-  height: 2.4em;
-  background: linear-gradient(
-    0deg,
-    transparent 48%,
-    var(--line) 48% 52%,
-    transparent 52%
-  );
+  height: clamp(46px, 9.4cqw, 92px);
 }
-.rail i {
-  flex: 1;
-  height: 82%;
-  background: var(--ink);
-}
-.lane:last-child .rail i {
-  height: 28%;
-  align-self: start;
-}
-.lane:last-child .rail {
-  background-position: 0 0.35em;
-}
-.rail b {
+.rail canvas {
   position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: var(--progress);
-  background: var(--ground);
-  box-shadow: inset 0 -1px var(--line);
-}
-.lane:last-child:not(.done) .rail b {
-  top: 39%;
-}
-.rail b:after {
-  content: "";
-  position: absolute;
-  right: -5px;
-  top: -8%;
-  bottom: -8%;
-  width: 10px;
-  background: var(--orange);
-}
-.done .rail b {
-  top: 50%;
-  height: 5px;
-  transform: translateY(-50%);
-  background: var(--orange);
-  box-shadow: none;
-}
-.done .rail i,
-.done .rail b:after {
-  visibility: hidden;
-}
-.lane.done .rail {
-  background-position: 0 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .lane:last-child.done strong {
   color: var(--rust);
@@ -346,7 +295,7 @@
 }
 .track {
   position: relative;
-  height: clamp(110px, 17cqw, 160px);
+  height: clamp(110px, 20.5cqw, 230px);
   background: radial-gradient(circle, #7fb2d0 1px, transparent 1.4px) 0 0/12px
     12px;
 }
@@ -407,9 +356,9 @@
   transition: color 0.2s;
 }
 .load strong {
-  font-size: clamp(26px, 6cqw, 54px);
-  letter-spacing: -0.05em;
-  transform-origin: left;
+  font-size: clamp(28px, 8cqw, 84px);
+  letter-spacing: -0.035em;
+  word-spacing: 0.08em;
 }
 .load p.on {
   color: var(--ink);
@@ -469,14 +418,6 @@
   }
   .lane strong {
     font-size: 7.5cqw;
-  }
-  .rail {
-    gap: 2px;
-    height: 27px;
-  }
-  .rail b:after {
-    width: 6px;
-    right: -3px;
   }
   .stock {
     gap: 5%;
