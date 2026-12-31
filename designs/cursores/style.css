@@ -139,7 +139,9 @@ header .brand {
 }
 .out {
   display: inline-block;
-  margin-left: 0.15em;
+  margin-left: 0.16em;
+  width:1em;
+  vertical-align:-.13em;
   transition: transform 0.2s;
 }
 a:hover .out {
@@ -215,17 +217,17 @@ small a,
   z-index: 2;
 }
 .fruit {
-  width: 21%;
+  width: 18%;
   position: absolute;
-  left: 65.5%;
-  bottom: 77.75%;
-  transform: rotate(9deg);
+  left: 68.7%;
+  bottom: 73.5%;
+  transform: rotate(3deg);
   transform-origin: bottom;
   z-index: 2;
   transition: transform 0.55s cubic-bezier(0.16, 1.7, 0.33, 1);
 }
 .animal:hover .fruit {
-  transform: rotate(-13deg) translateY(-10%);
+  transform: rotate(-9deg);
 }
 .waiting .fruit {
   animation: bounce 0.45s infinite alternate ease-in;
@@ -265,7 +267,12 @@ form {
 }
 form:focus-within {
   border-color: var(--orange);
+  box-shadow:0 1px 0 var(--orange);
 }
+form:focus-within button{color:var(--orange)}
+form:has(input:focus:placeholder-shown):before{content:"";height:1.15em;border-left:3px solid var(--orange);margin-right:.32em}
+form input:focus:placeholder-shown{caret-color:transparent}
+form input:focus::placeholder{color:var(--dim)}
 input {
   outline: 0;
   min-width: 0;
@@ -322,12 +329,6 @@ form button:hover {
   content: "Pingo  ↘  ";
   font-weight: 720;
 }
-.answered .animal {
-  width: min(22vw, 28vh);
-}
-.answered .host {
-  max-height: none;
-}
 .animal:focus-visible {
   outline-offset: 6px;
 }
@@ -344,18 +345,18 @@ form button:hover {
 }
 
 .list {
-  margin: 3.5vh 0;
+  margin: 2vh 0;
   display: grid;
 }
 .project {
-  font-size: clamp(38px, 4.03vw, 72px);
+  font-size: clamp(34px, 3.62vw, 70px);
   letter-spacing: -0.051em;
   line-height: 1.12;
   font-weight: 590;
   display: grid;
   align-items: center;
   grid-template-columns: 1.34em auto 1em;
-  padding: clamp(12px, 1.8vh, 23px) 0;
+  padding: clamp(9px, 1.24vh, 19px) 0;
   transition: transform 0.25s cubic-bezier(0.2, 0.75, 0.2, 1);
 }
 .mark {
@@ -416,30 +417,6 @@ footer div,
 .detail p {
   line-height: 1.4;
   text-wrap: pretty;
-}
-.signature {
-  display: flex;
-  align-items: center;
-  gap: 1.2em;
-  margin-top: 5vh;
-}
-.signature span {
-  color: var(--dim);
-  font-size: 0.9em;
-}
-.big-mark {
-  width: clamp(65px, 7vw, 128px);
-  color: var(--orange);
-}
-.big-mark .orange {
-  fill: var(--ink);
-}
-.piece h2 {
-  margin-top: 1.5vh;
-}
-.what {
-  font-size: 1.25em;
-  letter-spacing: -0.045em;
 }
 .result,
 .scope,
@@ -517,8 +494,8 @@ small {
     margin: 2vh 0;
   }
   .project {
-    padding: 1.4vh 0;
-    font-size: min(4.1vw, 7vh);
+    padding: 1vh 0;
+    font-size: min(3.5vw, 6.4vh);
   }
 }
 @media (max-width: 820px) {
@@ -614,12 +591,6 @@ small {
   .detail h2 {
     font-size: clamp(40px, 12vw, 62px);
     margin: 30px 0 20px;
-  }
-  .signature {
-    margin-top: 34px;
-  }
-  .piece h2 {
-    margin-top: 16px;
   }
   .links {
     column-gap: 20px;
@@ -746,44 +717,67 @@ small {
   .tour {
     font-size: 15px;
   }
-  .animal {
-    scroll-margin-top: 20px;
-  }
-  .answered .animal {
-    width: min(37vw, 165px);
-  }
-  .answered .host {
-    gap: 16px;
-  }
-  .answered #stage {
-    margin-top: 15px;
-  }
-  .answered .signature {
-    float: left;
-    margin: 0 12px 0 0;
-  }
-  .answered .signature span {
-    display: none;
-  }
-  .answered .big-mark {
-    width: 41px;
-  }
-  .answered .piece {
-    margin-top: 23px;
-  }
-  .answered .piece h2 {
-    font-size: clamp(32px, 10vw, 50px);
-  }
-  .answered .what {
-    font-size: 1.1em;
-  }
-  .answered .tries {
-    display: none;
-  }
-  .answered #tag {
-    font-size: 11px;
-  }
-  .answered .answer {
-    margin: 4px 0 14px;
-  }
+
 }
+
+.caption{display:block;font-size:clamp(15px,1.2vw,20px);font-weight:510;line-height:1.3;color:var(--dim);letter-spacing:-.025em;margin-top:.2em}
+.project .mark,.project .go{align-self:start;margin-top:.18em}
+.answer{margin:0}
+.links svg:not(.out svg){width:1em;display:inline-block;vertical-align:-.2em}
+.inner main{grid-template-columns:30% 61%;align-items:start;padding-block:clamp(32px,6vh,80px) 3vh}
+.inner .host{align-self:start;gap:0;max-height:none;position:sticky;top:24px}
+.inner h1{font-size:clamp(34px,3.5vw,68px)}
+.inner .intro p{font-size:clamp(16px,1.3vw,23px);line-height:1.33;min-height:4.3em}
+.inner .animal{width:min(16vw,24vh,258px);margin:clamp(18px,3vh,48px) auto}
+.inner .answer{font-size:clamp(16px,1.31vw,23px);min-height:5.3em}
+.inner .question{margin-top:1.25em}
+.inner form input{font-size:clamp(17px,1.55vw,26px)}
+.inner form button{width:34px}
+.inner #tag{font-size:12px;padding:4px 7px}
+.inner .tries{font-size:clamp(14px,1.02vw,17px)}
+.inner .shuffle{flex:none;width:34px;padding:9px 6px}
+.detail .pager,.detail>.back{height:40px;font-size:clamp(16px,1.12vw,21px)}
+.detail h2{display:flex;align-items:center;gap:.27em;font-size:clamp(44px,4.7vw,85px);margin:clamp(19px,3.2vh,46px) 0 16px}
+.big-mark{width:.85em;color:var(--orange)}
+.big-mark .orange{fill:var(--ink)}
+.detail .what{font-size:clamp(18px,1.55vw,28px);line-height:1.3;letter-spacing:-.032em;max-width:40em}
+.detail .result,.detail .scope{font-size:clamp(16px,1.18vw,21px);margin-top:.65em;max-width:48em}
+.detail .result{margin-top:1.3em}
+.detail .links{margin-top:.6em}
+.jobs li{padding:.78em 0}
+.address footer div{display:none}
+@media(min-width:821px) and (max-width:1080px){
+  .inner main{grid-template-columns:33% 61%;padding-inline:0}
+  .inner .intro p{min-height:5.4em}
+  .inner .answer{min-height:6.6em}
+  .inner .animal{width:17.5vw}
+  .inner form input{font-size:16px}
+  .inner .tries{font-size:13px}
+}
+@media(min-width:821px) and (max-height:780px){
+  .inner main{padding-block:3vh}
+  .inner .animal{width:min(15vw,21vh);margin:2vh auto}
+  .inner .answer{min-height:4em}
+  .inner .question{margin-top:.7em}
+  .inner .detail h2{font-size:clamp(42px,4vw,67px);margin:14px 0}
+}
+@media(max-width:820px){
+  .caption{font-size:clamp(13px,3.65vw,16px);text-wrap:pretty}
+  .project{grid-template-columns:1.18em minmax(0,1fr) .75em}
+  .inner main{padding-top:18px}
+  .inner .host{display:grid;grid-template-columns:34% 1fr;gap:0 6%;position:static;align-items:center}
+  .inner .intro{display:none}
+  .inner .animal{width:73%;margin:0 0 0 10%}
+  .inner #tag{font-size:10px;padding:3px 4px}
+  .inner .answer{font-size:clamp(14px,3.85vw,18px);min-height:6.5em;align-content:center;line-height:1.26}
+  .inner .question{grid-column:1/-1;margin-top:10px}
+  .inner form input{font-size:clamp(17px,4.8vw,22px)}
+  .inner .tries{font-size:14px}
+  .inner .tries button{padding-block:8px}
+  .inner #stage{margin-top:17px}
+  .inner .pager,.detail>.back{height:32px;font-size:15px}
+  .inner .detail h2{font-size:clamp(34px,10vw,54px);margin:22px 0 12px}
+  .inner .detail .what{font-size:17px}
+  .inner .detail .scope,.inner .detail .result{font-size:15px}
+}
+

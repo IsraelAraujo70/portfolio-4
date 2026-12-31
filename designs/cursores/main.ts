@@ -1,3 +1,4 @@
+import {mount} from "./proofs";
 import {
   askPingo,
   prepared,
@@ -56,11 +57,11 @@ get("#app").innerHTML = `
       <p>${t('AI & systems engineer at <a href="#experience">Moneria</a>, a fintech. My agents can click in one app while you type in another.', 'Engenheiro de IA e sistemas na fintech <a href="#experience">Moneria</a>. Meus agentes clicam num app enquanto você digita em outro.')}</p>
     </div>
     <button class="animal" type="button" aria-label="${ask}. ${alt}" data-pingo-open>
-      <img class="capy" src="./pingo.webp" width="1340" height="952" alt="${alt}">
+      <img class="capy" src="./pingo.webp" width="1475" height="1070" alt="${alt}">
       <img class="fruit" src="./yuzu.webp" alt="">
     </button>
+    <div class="answer" role="status" aria-live="polite"></div>
     <section class="question" aria-label="Pingo">
-      <div class="answer" role="status" aria-live="polite"></div>
       <form>
         <input id="ask" type="text" maxlength="600" autocomplete="off" required enterkeyhint="send" aria-label="${ask}" placeholder="${placeholder}" data-pingo-input />
         <button type="submit" aria-label="${t("Send", "Enviar")}">${arrow()}</button>
@@ -153,7 +154,7 @@ const index = `
 <div class="index">
   <div class="index-head"><h2>${t("Selected projects", "Projetos em destaque")}</h2><button class="tour" type="button">${pair}${t("Pingo’s tour", "Tour do Pingo")}</button></div>
   <div class="list">
-  ${projects.map((p) => `<a class="project" href="#${p.id}"><span class="mark">${mark(p.id)}</span><span>${p.title}</span><span class="go">${arrow()}</span></a>`).join("")}
+  ${projects.map((p) => `<a class="project" href="#${p.id}"><span class="mark">${mark(p.id)}</span><span>${p.title}<span class="caption">${p.tag}</span></span><span class="go">${arrow()}</span></a>`).join("")}
   </div>
   <a class="more" href="#open-source">${more} ${arrow()}</a>
 </div>`;
@@ -163,9 +164,9 @@ function back() {
 function content(id: Destination) {
   if (id === "work") return index;
   if (id === "experience")
-    return `${back()}<h2>${experience}</h2><ul class="jobs">${jobs.map(([name, role, date, detail]) => `<li><h3>${name}</h3><time>${date}</time><p>${role}</p><p>${detail}</p></li>`).join("")}</ul><div class="links">${resume}<a href="#contact">${contact} →</a></div>`;
+    return `${back()}<h2>${experience}</h2><ul class="jobs">${jobs.map(([name, role, date, detail]) => `<li><h3>${name}</h3><time>${date}</time><p>${role}</p><p>${detail}</p></li>`).join("")}</ul><div class="links">${resume}<a href="#contact">${contact} ${arrow()}</a></div>`;
   if (id === "contact")
-    return `${back()}<h2>${contact}</h2><div class="bio"><p>Israel Araújo de Oliveira<br>Ouro Fino, Minas Gerais, ${t("Brazil", "Brasil")}</p><p>${t("I’m studying software engineering at UNINTER. I speak Brazilian Portuguese and work in English.", "Curso Engenharia de Software na UNINTER. Sou brasileiro e também trabalho em inglês.")}</p></div><a class="email" href="mailto:${email}">${email}</a><div class="links">${socials}${resume}</div>${credit}`;
+    return `${back()}<h2>${contact}</h2><div class="bio"><p>Israel Araújo de Oliveira<br>Ouro Fino, Minas Gerais, ${t("Brazil", "Brasil")}</p><p>${t("I’m studying software engineering at UNINTER. I speak Brazilian Portuguese and work in English.", "Curso Engenharia de Software na UNINTER. Sou brasileiro e também trabalho em inglês.")}</p></div><a class="email" href="mailto:${email}">${email}</a><div class="links">${socials}</div>${credit}`;
   if (id === "open-source")
     return `${back()}<h2>${more}</h2><ul class="others">${others.map(([name, url, what]) => `<li><h3>${external(name, url)}</h3><p>${what}</p></li>`).join("")}</ul>`;
   const i = projects.findIndex((p) => p.id === (id === "fix" ? "refund" : id));
@@ -177,17 +178,36 @@ function content(id: Destination) {
       : stop === tour.length - 1
         ? `<a href="#contact">${contact} ${arrow()}</a>`
         : `<button type="button" class="tour">${t("Next stop", "Próxima parada")} ${arrow()}</button>`;
+  const legend=id==="monitor"?t("Simulation based on measured CPU use","Simulação com o uso medido de CPU"):id==="latency"?t("Model · measured times","Modelo · tempos medidos"):id==="divein"?t("Model · sample dictation","Modelo · ditado de exemplo"):t("Interactive model","Modelo interativo")
   return `<div class="pager">${back()}${forward}</div>
     <div class="piece">
-      <div class="signature"><div class="big-mark">${mark(p.id)}</div><span>${p.tag}</span></div>
-      <h2>${p.title}</h2>
+      <h2><span class="big-mark">${mark(p.id)}</span>${p.title}</h2>
       <p class="what">${p.what}</p>
+      <div class="demo"><div class="legend">${legend}</div><section class="proof" aria-label="${legend}"></section></div>
       <p class="result">${p.result}</p>
       <p class="scope">${p.note}</p>
       <div class="links">${p.links}</div>
     </div>`;
 }
+let dispose:(()=>void)|undefined;
+const lines:Record<Destination,string>={
+ work:"",
+ refund:t("I’ll press Buy once. Watch the total. Then try checking and marking together.","Vou comprar uma vez. Veja o total. Depois, tente conferir e marcar de uma vez."),
+ fix:t("This time, only one request can claim the order.","Agora só um pedido consegue reservar a cobrança."),
+ divein:t("I’ll fill out the form. You decide whether to save it.","Eu preencho a ficha. Você decide se quer salvar."),
+ agents:t("Type on the left. I’ll take the other field. Try sharing one cursor, too.","Digite à esquerda. Eu uso o outro campo. Depois, teste com um cursor só."),
+ latency:t("One bid, two routes. The wait is real. You can skip it.","Um lance, dois caminhos. A espera é em tempo real. Pode pular."),
+ monitor:t("I’ll move the window twice. Try dragging it yourself.","Vou mover a janela duas vezes. Tente arrastar também."),
+ experience:t("Israel started with small business sites in Poços de Caldas.","O Israel começou fazendo sites para pequenos negócios em Poços de Caldas."),
+ contact:t("I can show you his email. You’ll have to write it yourself.","Eu mostro o e-mail. Você escreve a mensagem."),
+ "open-source":t("Two apps and two merged pull requests.","Dois apps e dois PRs aceitos.")
+}
 function show(id: Destination, fromPingo = false, initial = false) {
+  dispose?.()
+  dispose=undefined
+  if(!fromPingo)answer.textContent=lines[id]
+  document.body.classList.toggle("inner",id!=="work")
+  document.body.classList.toggle("address",id==="contact")
   current = id;
   document.body.dataset.page = id;
   stage.classList.toggle("detail", id !== "work");
@@ -199,7 +219,9 @@ function show(id: Destination, fromPingo = false, initial = false) {
   });
   stage.innerHTML = content(id);
   stage.setAttribute("aria-label", get("#stage h2").innerText);
-  guide.pointAt(fromPingo ? stage.querySelector("h2") : null);
+  guide.pointAt(null);
+  const proof=stage.querySelector<HTMLElement>(".proof")
+  if(proof) dispose=mount(proof,id)
   if (!initial && !still.matches)
     stage.animate(
       [
@@ -209,16 +231,9 @@ function show(id: Destination, fromPingo = false, initial = false) {
       { duration: 350, easing: "cubic-bezier(.2,.8,.2,1)" },
     );
   if (!initial && !fromPingo) stage.focus({ preventScroll: true });
-  if (mobile.matches && id !== "work") {
-    const target = fromPingo ? get(".animal") : stage;
-    requestAnimationFrame(() =>
-      target.scrollIntoView({
-        block: "start",
-        behavior: still.matches ? "instant" : "smooth",
-      }),
-    );
-  } else if (!initial) window.scrollTo({ top: 0, behavior: "instant" });
+  if (!initial || id!=="work") window.scrollTo({ top: 0, behavior: "instant" });
 }
+history.scrollRestoration="manual"
 show(current, false, true);
 function localAnswer(text: string, fallback: Answer): Answer {
   const focus = (target: Destination, reply: string): Answer => ({
@@ -262,21 +277,19 @@ function localAnswer(text: string, fallback: Answer): Answer {
         "No modelo pequeno, conferir e marcar o pagamento vira um passo só. Nas quatro ordens de eventos a cobrança acontece uma vez.",
       ),
     );
-  // The shared offline matcher treats “does” as biography even for a named project.
-  const specific = prepared.find((p) => p.id !== "who" && p.match.test(text));
-  return specific ? answerFrom(specific, lang) : fallback;
+  return fallback;
 }
 function cancel() {
   stop = -1;
   if (stage.hasAttribute("aria-busy")) {
     stage.removeAttribute("aria-busy");
     stage.classList.toggle("detail", current !== "work");
-    stage.innerHTML = content(current);
+    stage.querySelector(".picked")?.classList.remove("picked");
     guide.pointAt(null);
   }
   asking?.abort();
   asking = undefined;
-  answer.replaceChildren();
+  answer.textContent = lines[current];
   document.body.classList.remove("answered", "waiting");
   input.placeholder = placeholder;
 }
@@ -315,12 +328,14 @@ stage.addEventListener("focusin", (e) => {
 get(".animal").onclick = () => input.focus();
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  if((e.target as HTMLElement).closest(".proof") && e.key==="Escape")return;
   if (e.key === "Escape") {
     if (document.body.classList.contains("waiting")) cancel();
     else if (document.activeElement === input) input.blur();
     else if (current !== "work") location.hash = "work";
     else cancel();
   }
+  if(e.target instanceof HTMLInputElement && e.target!==input)return;
   if (e.target === input) return;
   if (e.key === "/") {
     e.preventDefault();
@@ -383,17 +398,8 @@ async function request(question: string, known?: Answer, station = -1) {
   const id = plan.steps[0]?.target;
   if (id && !still.matches) {
     const link = `a.project[href="#${id === "fix" ? "refund" : id}"]`;
-    if (
-      !mobile.matches &&
-      current !== "work" &&
-      projects.some((p) => p.id === id)
-    ) {
-      stage.setAttribute("aria-busy", "true");
-      stage.classList.remove("detail");
-      stage.innerHTML = index;
-    }
     const anchor = stage.querySelector(link);
-    guide.pointAt(anchor);
+    if(anchor)guide.pointAt(anchor);
     if (anchor && !mobile.matches) {
       stage.setAttribute("aria-busy", "true");
       await new Promise((resolve) => setTimeout(resolve, 360));

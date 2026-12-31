@@ -3,13 +3,13 @@ import type { Destination } from "../shared/pingo";
 export function symbol(contents: string, size = 48) {
   return `<svg aria-hidden="true" viewBox="0 0 ${size} ${size}" fill="currentColor">${contents}</svg>`;
 }
-export const pointer = "M1 1 9 39 16 26 25 40 31 36 22 23 37 22Z";
+export const pointer = "M1 1 8 37 15 26 24 40 30 36 21 22 35 21Z";
 export const pair = symbol(
-  `<path d="${pointer}" transform="translate(12 1) scale(.88)"/><path d="${pointer}" transform="translate(0 10) scale(.88)" class="orange" stroke="var(--ground)" stroke-width="2"/>`,
+  '<path d="M15 1 48 21 35 22 37 25 18 14Z"/><path class="orange" d="M1 9 35 29 21 30 30 44 24 48 15 34 8 45Z"/>'
 );
 export const arrow = (angle = 0) =>
   symbol(
-    `<path d="M4 12h16m-7-7 7 7-7 7" transform="rotate(${angle} 12 12)" fill="none" stroke="currentColor" stroke-width="1.65"/>`,
+    `<path d="M4 12h16m-7-7 7 7-7 7" transform="rotate(${angle} 12 12)" fill="none" stroke="currentColor" stroke-width="1.8"/>`,
     24,
   );
 const repeat = (count: number, f: (i: number) => string) =>
